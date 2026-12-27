@@ -18,6 +18,10 @@ verify_jwt = false
 [functions.send-support-email]
 verify_jwt = false
 
+[functions.sendgrid-delivery]
+# External requests authenticated by SendGrid's signed event webhook.
+verify_jwt = false
+
 [functions.send-marketplace-email]
 verify_jwt = false
 

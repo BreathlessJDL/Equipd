@@ -4,15 +4,14 @@
  *
  * Google tag loads only when:
  * - the user consents to the analytics category, and
- * - we are in production, or local analytics is explicitly enabled
- *   via VITE_ENABLE_ANALYTICS=true.
+ * - this is the live site, or an explicitly enabled test build uses separate tag and stream IDs.
  *
  * Script loads with the Google tag ID (GT-…). GA4 events are configured and
  * sent explicitly to the connected measurement ID (G-…). Do not load gtag.js
  * with the G- ID (that URL 404s).
  */
 
-import { sanitizeAnalyticsPagePath } from './analyticsPagePath.js'
+import { analyticsPageContext, sanitizeAnalyticsPagePath } from './analyticsPagePath.js'
 
 export { sanitizeAnalyticsPagePath }
 
@@ -47,13 +46,15 @@ export function getGaMeasurementId() {
   return getGa4MeasurementId()
 }
 
-/**
- * Production always may send (when consented + ID present).
- * Local / non-production stays silent unless VITE_ENABLE_ANALYTICS=true.
- */
+// A production build can also run on localhost or a preview domain.
 export function shouldSendAnalytics() {
-  if (viteEnv.PROD) return true
+  if (typeof window === 'undefined') return false
+  if (viteEnv.PROD && ['www.equipd.co.uk', 'equipd.co.uk'].includes(window.location.hostname)) {
+    return true
+  }
   return viteEnv.VITE_ENABLE_ANALYTICS === 'true'
+    && Boolean(viteEnv.VITE_GOOGLE_TAG_ID?.trim() && viteEnv.VITE_GA_MEASUREMENT_ID?.trim())
+    && getGoogleTagId() !== GOOGLE_TAG_ID && getGa4MeasurementId() !== GA4_MEASUREMENT_ID
 }
 
 export function isGoogleAnalyticsReady() {
@@ -90,7 +91,6 @@ export function ensureGtag() {
   }
 
   function gtag() {
-    // eslint-disable-next-line prefer-rest-params
     window.dataLayer.push(arguments)
   }
   gtag.__equipdGtag = true
@@ -139,6 +139,10 @@ export function clearGoogleAnalyticsCookies() {
   }
 }
 
+export function suspendAnalytics() {
+  setGaDisabled(true)
+}
+
 function disableGoogleAnalytics() {
   setGaDisabled(true)
   googleAnalyticsConfigured = false
@@ -156,18 +160,18 @@ function initGoogleAnalytics() {
 
   setGaDisabled(false)
 
+  if (googleAnalyticsConfigured) return true
   const gtag = ensureGtag()
   injectGtagScript(googleTagId)
 
-  if (!googleAnalyticsConfigured) {
-    gtag('js', new Date())
-    // Configure the GA4 destination explicitly. Script still loads via GT-…
-    // Do not also config GT-MK48KZH9 for analytics (avoids Ads-only / duplicate routing).
-    gtag('config', ga4MeasurementId, {
-      send_page_view: false,
-    })
-    googleAnalyticsConfigured = true
-  }
+  gtag('js', new Date())
+  // Configure the GA4 destination explicitly. Script still loads via GT-…
+  // Do not also config GT-MK48KZH9 for analytics (avoids Ads-only / duplicate routing).
+  gtag('config', ga4MeasurementId, {
+    send_page_view: false,
+    ...analyticsPageContext(),
+  })
+  googleAnalyticsConfigured = true
 
   if (!initialPageViewSent) {
     trackPageView(`${window.location.pathname}${window.location.search}`)
@@ -184,15 +188,10 @@ function initGoogleAnalytics() {
 export function trackPageView(pagePath) {
   if (!isGoogleAnalyticsReady()) return false
 
-  const path = sanitizeAnalyticsPagePath(
-    pagePath || `${window.location.pathname}${window.location.search}`,
-  )
   const ga4MeasurementId = getGa4MeasurementId()
   window.gtag('event', 'page_view', {
     send_to: ga4MeasurementId,
-    page_path: path,
-    page_location: `${window.location.origin}${path}`,
-    page_title: document.title,
+    ...analyticsPageContext(pagePath),
   })
   return true
 }
@@ -208,6 +207,7 @@ export function trackEvent(eventName, params = {}) {
   try {
     window.gtag('event', eventName, {
       ...params,
+      ...analyticsPageContext(),
       send_to: getGa4MeasurementId(),
     })
     return true

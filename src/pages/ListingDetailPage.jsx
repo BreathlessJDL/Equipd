@@ -48,6 +48,7 @@ import { isSoldListingStatus } from '../lib/listingSoldLifecycle'
 import { fetchApprovedEquipmentProductForListing } from '../lib/equipmentProducts'
 import { fetchPublicProfile } from '../lib/profiles'
 import { fetchListingSavedCount } from '../lib/savedListings'
+import { useCookieConsent } from '../hooks/useCookieConsent'
 import { trackViewItem } from '../lib/buyerConversionAnalytics'
 import { canReportListing, REPORT_TYPES } from '../lib/reports'
 
@@ -254,11 +255,12 @@ function ListingDetailPage() {
     }
   }, [listing?.id, listing?.saved_count])
 
+  const { analyticsReady } = useCookieConsent()
   useEffect(() => {
-    if (!listing?.id) return
+    if (!analyticsReady || !listing?.id) return
     if (isListingOwner(listing, user?.id)) return
     trackViewItem(listing)
-  }, [listing, user?.id])
+  }, [analyticsReady, listing, user?.id])
 
   useEffect(() => {
     if (loading || !slug || !listing || listing.status !== 'active') return undefined

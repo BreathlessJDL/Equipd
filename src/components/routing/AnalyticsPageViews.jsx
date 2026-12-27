@@ -12,16 +12,17 @@ import { isCategoryEnabled } from '../../lib/cookieConsent'
  */
 function AnalyticsPageViews() {
   const location = useLocation()
-  const { consent } = useCookieConsent()
+  const { consent, analyticsReady } = useCookieConsent()
   const lastTrackedPathRef = useRef(null)
-  const analyticsGranted = isCategoryEnabled(consent, 'analytics')
+  const analyticsGranted = analyticsReady && isCategoryEnabled(consent, 'analytics')
 
   useEffect(() => {
     if (!analyticsGranted || !isGoogleAnalyticsReady()) {
       return
     }
 
-    const pagePath = `${location.pathname}${location.search}`
+    // Query-only filters and checkout cleanup do not open another screen.
+    const pagePath = location.pathname
 
     // Initial view is sent by analytics.init; skip until the route actually changes.
     if (lastTrackedPathRef.current === null) {
@@ -33,7 +34,7 @@ function AnalyticsPageViews() {
 
     lastTrackedPathRef.current = pagePath
     trackPageView(pagePath)
-  }, [analyticsGranted, location.pathname, location.search])
+  }, [analyticsGranted, location.pathname])
 
   useEffect(() => {
     if (!analyticsGranted) {

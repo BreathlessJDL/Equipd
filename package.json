@@ -89,6 +89,7 @@
     "email:test-sendgrid-subject": "node scripts/sendgrid-subject-api-test.mjs",
     "email:patch-sendgrid-subjects": "node scripts/sendgrid-patch-template-subjects.mjs --phase5",
     "email:verify-logo": "node scripts/verify-email-logo-url.mjs",
+    "test:sendgrid-delivery": "node scripts/test-sendgrid-delivery.mjs",
     "test:marketplace-email": "node scripts/test-marketplace-email.mjs",
     "test:equipment-item-saved-email": "node scripts/test-equipment-item-saved-email.mjs",
     "test:e2e": "playwright test",

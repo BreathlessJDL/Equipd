@@ -219,11 +219,12 @@ export function logSendGridMailPayload(log, payload, context = {}) {
  * @param {string|string[]} params.to
  * @param {string} params.templateKey
  * @param {Record<string, unknown>} params.dynamicData
+ * @param {string} [params.emailLogId]
  * @param {string} [params.replyTo]
  * @param {{ getEnv: (key: string) => string | undefined, sendViaApi: Function, log: Function }} deps
  */
 export async function sendTransactionalEmail(
-  { to, templateKey, dynamicData, replyTo },
+  { to, templateKey, dynamicData, replyTo, emailLogId },
   { getEnv, sendViaApi, log },
 ) {
   try {
@@ -291,6 +292,10 @@ export async function sendTransactionalEmail(
       replyTo: sender.replyTo,
     })
 
+    // Correlate without sharing a user ID, address or message content in custom args.
+    if (emailLogId && ['message_received', 'offer_received', 'counter_offer_received'].includes(templateKey)) {
+      mailPayload.personalizations[0].custom_args = { equipd_email_log_id: emailLogId }
+    }
     logSendGridMailPayload(log, mailPayload, { templateKey })
 
     const sendResult = await sendViaApi({

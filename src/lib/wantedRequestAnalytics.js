@@ -6,8 +6,13 @@ import { WANTED_REQUEST_ANALYTICS_EVENTS } from './wantedRequestConstants'
  * @param {Record<string, unknown>} [params]
  */
 export function trackWantedRequestEvent(eventName, params = {}) {
+  // GA4 interprets "source" as campaign attribution. This is an internal placement.
+  const { source, ...details } = params
+  // Free text belongs only in the dedicated, filtered search event.
+  delete details.search_term
   return trackEvent(eventName, {
-    ...params,
+    ...details,
+    wanted_placement: source,
     feature: 'wanted_request',
   })
 }

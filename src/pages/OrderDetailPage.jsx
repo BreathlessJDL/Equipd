@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useParams, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useParams, useSearchParams } from 'react-router-dom'
 import BuyerOrderConfirmation from '../components/BuyerOrderConfirmation'
 import CollectionQrPanel from '../components/CollectionQrPanel'
 import CollectionBuyerHandoverPanel from '../components/orders/CollectionBuyerHandoverPanel'
@@ -43,6 +43,7 @@ import {
 } from '../lib/offers'
 import { buildOrderTimeline } from '../lib/orderTimeline'
 import { formatPaymentStatus, isPaymentComplete } from '../lib/payments'
+import { useCookieConsent } from '../hooks/useCookieConsent'
 import { trackPurchase } from '../lib/buyerConversionAnalytics'
 import {
   canBuyerConfirmCourierDelivery,
@@ -230,9 +231,9 @@ function OrderDetailPage() {
   const [supportError, setSupportError] = useState('')
   const [reviewsError, setReviewsError] = useState('')
   const hasLoadedRef = useRef(false)
-  const handledPaymentSuccessRef = useRef(false)
-  const paymentSuccessPollRef = useRef(null)
-  const [checkoutSuccessNotice, setCheckoutSuccessNotice] = useState(false)
+  const { analyticsReady } = useCookieConsent()
+  const { state } = useLocation()
+  const checkoutSuccessNotice = state?.checkoutReturnId === orderId
 
   const loadOrder = useCallback(async ({ refresh = false } = {}) => {
     if (!orderId) return
@@ -368,53 +369,30 @@ function OrderDetailPage() {
   }, [adminLoading, loadOrder, user?.id])
 
   useEffect(() => {
-    if (searchParams.get('payment') !== 'success' || handledPaymentSuccessRef.current) {
+    if (searchParams.get('payment') !== 'success') {
       return undefined
     }
-
-    handledPaymentSuccessRef.current = true
-    setCheckoutSuccessNotice(true)
 
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('payment')
     nextParams.delete('session_id')
-    setSearchParams(nextParams, { replace: true })
+    setSearchParams(nextParams, { replace: true, state: { ...state, checkoutReturnId: orderId } })
+  }, [orderId, searchParams, setSearchParams, state])
 
-    if (isPaymentComplete(order?.payment)) {
-      return undefined
-    }
-
-    const pollDelaysMs = [2000, 5000, 10000]
-
-    function pollAfterPayment(attempt = 0) {
-      loadOrder({ refresh: true })
-
-      if (attempt >= pollDelaysMs.length - 1) {
-        paymentSuccessPollRef.current = null
-        return
-      }
-
-      paymentSuccessPollRef.current = window.setTimeout(() => {
-        pollAfterPayment(attempt + 1)
-      }, pollDelaysMs[attempt + 1] - pollDelaysMs[attempt])
-    }
-
-    paymentSuccessPollRef.current = window.setTimeout(() => {
-      pollAfterPayment(0)
-    }, pollDelaysMs[0])
-
-    return () => {
-      if (paymentSuccessPollRef.current) {
-        window.clearTimeout(paymentSuccessPollRef.current)
-      }
-    }
-  }, [loadOrder, order?.payment, searchParams, setSearchParams])
+  // Removing the return parameters must not cancel the pending confirmation checks.
+  useEffect(() => {
+    if (!checkoutSuccessNotice || order?.id !== orderId || order.payment?.status !== 'pending') return
+    const timers = [2000, 5000, 10000].map((delay) =>
+      window.setTimeout(() => loadOrder({ refresh: true }), delay),
+    )
+    return () => timers.forEach((timer) => window.clearTimeout(timer))
+  }, [checkoutSuccessNotice, loadOrder, orderId, order?.id, order?.payment?.status])
 
   const participantRole = order ? getOrderViewerRole(order, user?.id) : null
   const viewerRole = participantRole ?? (isAdmin ? 'admin' : null)
 
   useEffect(() => {
-    if (viewerRole !== 'buyer' || !order) return
+    if (!analyticsReady || adminLoading || isAdmin || viewerRole !== 'buyer' || order?.id !== orderId) return
     if (!isPaymentComplete(order.payment)) return
     trackPurchase({
       payment: order.payment,
@@ -422,7 +400,7 @@ function OrderDetailPage() {
       listing: order.listing,
       viewerRole: 'buyer',
     })
-  }, [order, viewerRole])
+  }, [analyticsReady, adminLoading, isAdmin, order, orderId, viewerRole])
 
   const timeline = useMemo(() => {
     if (!order) return null

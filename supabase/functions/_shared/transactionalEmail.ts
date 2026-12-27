@@ -4,6 +4,7 @@ export type SendTransactionalEmailParams = {
   to: string | string[]
   templateKey: string
   dynamicData: Record<string, unknown>
+  emailLogId?: string
   replyTo?: string
 }
 

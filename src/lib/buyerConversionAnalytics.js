@@ -30,9 +30,6 @@ const MAX_LIST_ITEMS = 12
 const MAX_SEARCH_TERM = 80
 const MAX_CITY = 60
 
-const BLOCKED_PARAM_PATTERN =
-  /email|phone|address|message|user_id|buyer_id|seller_id|token|secret|password|credential|intent_id|session_id|postcode|street|^name$|_name$/i
-
 const ALLOWED_PARAM_KEYS = new Set([
   'item_id',
   'item_brand',
@@ -44,7 +41,8 @@ const ALLOWED_PARAM_KEYS = new Set([
   'quantity',
   'currency',
   'value',
-  'tax',
+  'buyer_protection_fee',
+  'item_name',
   'items',
   'listing_id',
   'location_city',
@@ -114,7 +112,7 @@ function compact(object) {
 export function sanitizeEventParams(params = {}) {
   const next = {}
   for (const [key, value] of Object.entries(params)) {
-    if (!ALLOWED_PARAM_KEYS.has(key) && BLOCKED_PARAM_PATTERN.test(key)) continue
+    if (!ALLOWED_PARAM_KEYS.has(key)) continue
     if (typeof value === 'object' && value !== null && !Array.isArray(value)) continue
     next[key] = value
   }
@@ -129,6 +127,7 @@ export function buildGa4Item(listing, extras = {}) {
   const category = listing.category?.name || listing.category?.slug || listing.category_name || undefined
   return compact({
     item_id: String(listing.id),
+    item_name: category || 'Gym equipment',
     item_brand: listing.brand ? String(listing.brand).slice(0, 80) : undefined,
     item_category: category ? String(category).slice(0, 80) : undefined,
     price: penceToGa4Value(listing.price_pence ?? listing.price),
@@ -170,14 +169,15 @@ export function trackViewItem(listing) {
   const item = buildGa4Item(listing)
   if (!item) return false
   if (viewedItemIds.has(item.item_id)) return false
-  viewedItemIds.add(item.item_id)
   const value = item.price
-  return safeTrack(BUYER_CONVERSION_EVENTS.VIEW_ITEM, {
+  const sent = safeTrack(BUYER_CONVERSION_EVENTS.VIEW_ITEM, {
     currency: value != null ? GA4_CURRENCY : undefined,
     value,
     items: [item],
     ...listingContextParams(listing),
   })
+  if (sent) viewedItemIds.add(item.item_id)
+  return sent
 }
 
 export function trackViewItemList({ listings = [], itemListId, itemListName } = {}) {
@@ -188,13 +188,14 @@ export function trackViewItemList({ listings = [], itemListId, itemListName } = 
   if (!items.length) return false
   const signature = `${itemListId || ''}:${items.map((item) => item.item_id).join(',')}`
   if (viewedListSignatures.has(signature)) return false
-  viewedListSignatures.add(signature)
-  return safeTrack(BUYER_CONVERSION_EVENTS.VIEW_ITEM_LIST, {
+  const sent = safeTrack(BUYER_CONVERSION_EVENTS.VIEW_ITEM_LIST, {
     item_list_id: itemListId || undefined,
     item_list_name: itemListName || undefined,
     items,
     page_type: currentPageType(),
   })
+  if (sent) viewedListSignatures.add(signature)
+  return sent
 }
 
 export function trackSelectItem(listing, { itemListId, itemListName } = {}) {
@@ -252,12 +253,48 @@ export function trackBeginCheckout({ listing, payment, isBuyer = true } = {}) {
   })
   const value = itemsValue(item ? [item] : [])
     ?? penceToGa4Value(payment?.item_subtotal_pence ?? listing?.price_pence)
-  return safeTrack(BUYER_CONVERSION_EVENTS.BEGIN_CHECKOUT, {
+  const sent = safeTrack(BUYER_CONVERSION_EVENTS.BEGIN_CHECKOUT, {
     currency: value != null ? GA4_CURRENCY : undefined,
     value,
     items: item ? [item] : undefined,
     ...listingContextParams(listing),
   })
+  if (sent && payment?.id && payment.status === 'pending') {
+    try {
+      window.sessionStorage.setItem(CHECKOUT_KEY, JSON.stringify({
+        paymentId: String(payment.id),
+        startedAt: Date.now(),
+      }))
+    } catch {
+      // Storage restrictions must never block checkout.
+    }
+  }
+  return sent
+}
+
+// This tab must have started a consented checkout. A return URL is not evidence of payment.
+const CHECKOUT_KEY = 'equipd.ga4.checkout'
+const CHECKOUT_WINDOW_MS = 2 * 60 * 60 * 1000
+
+export function clearCheckoutTracking() {
+  try {
+    window.sessionStorage.removeItem(CHECKOUT_KEY)
+  } catch {
+    // Session storage may be unavailable.
+  }
+}
+
+function matchesCheckout(payment) {
+  try {
+    const checkout = JSON.parse(window.sessionStorage.getItem(CHECKOUT_KEY))
+    if (checkout?.paymentId !== String(payment.id)) return false
+    const age = Date.now() - checkout.startedAt
+    const paidAt = Date.parse(payment.paid_at)
+    return Number.isFinite(checkout.startedAt) && age >= 0 && age <= CHECKOUT_WINDOW_MS
+      && paidAt >= checkout.startedAt - 60000 && paidAt <= Date.now() + 60000
+  } catch {
+    return false
+  }
 }
 
 function purchaseStorage() {
@@ -325,24 +362,26 @@ export function resetPurchaseDedupeForTesting() {
  * on transaction_id.
  */
 export function trackPurchase({ payment, order, listing, viewerRole } = {}) {
-  if (viewerRole && viewerRole !== 'buyer') return false
+  if (viewerRole !== 'buyer' || listing?.is_test_data) return false
   if (payment?.status !== 'paid') return false
   const paymentId = payment?.id
-  if (!paymentId || hasTrackedPurchase(paymentId)) return false
+  if (!paymentId || !matchesCheckout(payment) || hasTrackedPurchase(paymentId)) return false
+  if (!order || order.payment_id !== paymentId || !payment.listing_id
+      || order.listing_id !== payment.listing_id || !payment.buyer_id
+      || order.buyer_id !== payment.buyer_id || !payment.seller_id
+      || order.seller_id !== payment.seller_id) return false
 
-  const itemListing = listing || order?.listing || null
+  const itemListing = listing || order.listing || { id: payment.listing_id }
+  if (itemListing.id !== payment.listing_id || itemListing.is_test_data) return false
   const quantity = Number(payment.quantity || order?.quantity || 1) || 1
-  const item = buildGa4Item(itemListing, {
-    quantity,
-    price: penceToGa4Value(
-      payment.agreed_unit_price_pence
-        ?? payment.listing_unit_price_pence
-        ?? itemListing?.price_pence,
-    ),
-  })
-  const value = itemsValue(item ? [item] : [])
-    ?? penceToGa4Value(payment.item_subtotal_pence ?? order?.item_subtotal_pence)
-  const tax = penceToGa4Value(
+  const subtotal = penceToGa4Value(payment.item_subtotal_pence ?? order.item_subtotal_pence)
+  const price = subtotal != null ? subtotal / quantity : penceToGa4Value(
+    payment.agreed_unit_price_pence ?? order.agreed_unit_price_pence,
+  )
+  if (!Number.isInteger(quantity) || quantity < 1 || !(price > 0)) return false
+  const item = buildGa4Item(itemListing, { quantity, price })
+  const value = subtotal ?? itemsValue([item])
+  const buyerProtectionFee = penceToGa4Value(
     payment.buyer_protection_fee_pence ?? order?.buyer_protection_fee_pence,
   )
 
@@ -350,11 +389,14 @@ export function trackPurchase({ payment, order, listing, viewerRole } = {}) {
     transaction_id: String(paymentId),
     currency: GA4_CURRENCY,
     value,
-    tax,
+    buyer_protection_fee: buyerProtectionFee,
     items: item ? [item] : undefined,
     ...listingContextParams(itemListing),
     page_type: currentPageType(),
   })
-  if (sent) markPurchaseTracked(paymentId)
+  if (sent) {
+    markPurchaseTracked(paymentId)
+    clearCheckoutTracking()
+  }
   return sent
 }

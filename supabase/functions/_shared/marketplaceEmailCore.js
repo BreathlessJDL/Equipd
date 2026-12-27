@@ -2261,6 +2261,7 @@ export async function sendMarketplaceEmail(eventKey, payload, deps) {
     }
 
     const sendResult = await sendFn({
+      emailLogId: reservation.logId,
       to: recipientEmail,
       templateKey: composed.templateKey,
       dynamicData: composed.dynamicData,

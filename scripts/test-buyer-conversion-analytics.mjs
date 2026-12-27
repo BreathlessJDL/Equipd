@@ -100,8 +100,9 @@ check('analytics consent still defaults off', () => {
 })
 
 check('does not send listing titles, emails, or payment credentials', () => {
-  assert.doesNotMatch(moduleSource, /item_name/)
-  assert.match(moduleSource, /email\|phone/)
+  assert.doesNotMatch(moduleSource, /item_name:\s*listing\.title/)
+  assert.doesNotMatch(files.hub, /trackPurchase/)
+  assert.match(moduleSource, /!ALLOWED_PARAM_KEYS.has/)
   assert.doesNotMatch(moduleSource, /stripe_session|client_secret|seller_net/)
   assert.doesNotMatch(moduleSource, /stripe_checkout_session_id|stripe_payment_intent_id|stripe_charge_id/)
 })
@@ -121,6 +122,11 @@ function installStorage() {
   const store = new Map()
   globalThis.window = {
     location: { pathname: '/listings/demo-listing' },
+    sessionStorage: {
+      getItem: (key) => store.get('session:' + key) ?? null,
+      setItem: (key, value) => store.set('session:' + key, value),
+      removeItem: (key) => store.delete('session:' + key),
+    },
     localStorage: {
       getItem(key) {
         return store.has(key) ? store.get(key) : null
@@ -251,7 +257,8 @@ await checkAsync('purchase fires once per paid payment and ignores seller/unpaid
   const analytics = await loadConversionModule()
   analytics.resetPurchaseDedupeForTesting()
   const payment = {
-    id: 'pay-1',
+    id: 'pay-1', paid_at: new Date().toISOString(),
+    listing_id: listing.id, buyer_id: 'buyer', seller_id: 'seller',
     status: 'paid',
     buyer_total_pence: 130000,
     agreed_unit_price_pence: 125000,
@@ -259,33 +266,35 @@ await checkAsync('purchase fires once per paid payment and ignores seller/unpaid
     quantity: 1,
   }
 
-  assert.equal(analytics.trackPurchase({
-    payment: { ...payment, status: 'pending' },
-    listing,
-    viewerRole: 'buyer',
-  }), false)
-  assert.equal(analytics.trackPurchase({
-    payment,
-    listing,
-    viewerRole: 'seller',
-  }), false)
-  assert.equal(analytics.trackPurchase({
-    payment,
-    listing,
-    viewerRole: 'buyer',
-  }), true)
-  assert.equal(analytics.trackPurchase({
-    payment,
-    listing,
-    viewerRole: 'buyer',
-  }), false)
-
+  const order = { payment_id: payment.id, listing_id: listing.id, buyer_id: 'buyer', seller_id: 'seller' }
+  const args = { payment, order, listing, viewerRole: 'buyer' }
+  assert.equal(analytics.trackPurchase(args), false, 'old paid order opened without checkout')
+  const start = () => analytics.trackBeginCheckout({ listing, payment: { ...payment, status: 'pending' } })
+  assert.equal(start(), true)
+  globalThis.__gaEvents = []
+  for (const change of [{ status: 'pending' }, { paid_at: null }, { paid_at: '2020-01-01' }, { buyer_id: 'other' }, { id: 'other' }]) {
+    assert.equal(analytics.trackPurchase({ ...args, payment: { ...payment, ...change } }), false)
+  }
+  assert.equal(analytics.trackPurchase({ ...args, viewerRole: 'seller' }), false)
+  const marker = window.sessionStorage.getItem('equipd.ga4.checkout')
+  analytics.clearCheckoutTracking()
+  assert.equal(analytics.trackPurchase(args), false)
+  window.sessionStorage.setItem('equipd.ga4.checkout', marker)
+  assert.equal(analytics.trackPurchase(args), true)
+  assert.equal(analytics.trackPurchase(args), false)
   assert.equal(globalThis.__gaEvents.length, 1)
   assert.equal(globalThis.__gaEvents[0].eventName, 'purchase')
   assert.equal(globalThis.__gaEvents[0].params.transaction_id, 'pay-1')
+  assert.equal(window.sessionStorage.getItem('equipd.ga4.checkout'), null)
+  window.sessionStorage.setItem('equipd.ga4.checkout', marker)
+  const refreshed = await loadConversionModule()
+  assert.equal(refreshed.trackPurchase(args), false)
+  assert.doesNotMatch(JSON.stringify(globalThis.__gaEvents), /buyer_id|seller_id|paid_at|payment_id/)
+  assert.equal(globalThis.__gaEvents[0].params.items[0].item_name, listing.category.name)
   assert.equal(globalThis.__gaEvents[0].params.currency, 'GBP')
   assert.equal(globalThis.__gaEvents[0].params.value, 1250)
-  assert.equal(globalThis.__gaEvents[0].params.tax, 50)
+  assert.equal(globalThis.__gaEvents[0].params.tax, undefined)
+  assert.equal(globalThis.__gaEvents[0].params.buyer_protection_fee, 50)
   assert.equal(globalThis.__gaEvents[0].params.items[0].item_id, 'listing-1')
   assert.equal(globalThis.__gaEvents[0].params.items[0].price, 1250)
   assert.equal(globalThis.__gaEvents[0].params.items[0].quantity, 1)

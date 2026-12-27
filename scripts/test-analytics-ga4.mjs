@@ -82,12 +82,14 @@ check('strips lat/lng from GA4 page paths', () => {
     throw new Error('trackPageView must sanitize page paths before sending to GA4')
   }
   const stripped = sanitizeAnalyticsPagePath('/browse?location=Current+location&lat=53.8&lng=-1.5&radius=25')
-  if (stripped !== '/browse?location=Current+location&radius=25') {
+  if (stripped !== '/browse?radius=25') {
     throw new Error(`Expected stripped browse path, got ${stripped}`)
   }
-  if (sanitizeAnalyticsPagePath('/browse?search=rower') !== '/browse?search=rower') {
-    throw new Error('Non-coordinate query params must be preserved')
-  }
+  assert.equal(sanitizeAnalyticsPagePath('/browse?search=rower&location=Leeds'), '/browse')
+  assert.equal(sanitizeAnalyticsPagePath('/orders/collect/SECRET?code=SECRET'), '/orders')
+  assert.equal(sanitizeAnalyticsPagePath('/auth/callback?code=SECRET'), '/auth')
+  assert.equal(sanitizeAnalyticsPagePath('/messages/SECRET'), '/messages')
+  assert.equal(sanitizeAnalyticsPagePath('/browse?utm_source=google&email=private'), '/browse?utm_source=google')
 })
 
 check('App mounts AnalyticsPageViews for all users', () => {
@@ -196,6 +198,37 @@ function layerEntries() {
   return window.dataLayer.map((entry) => Array.from(entry))
 }
 
+await checkAsync('production bundles on local and preview hosts cannot pollute live GA', async () => {
+  for (const host of ['localhost', '127.0.0.1', 'equipd-preview.vercel.app']) {
+    installDomStub()
+    window.location.hostname = host
+    const analytics = await loadAnalyticsModule({ prod: true, enableAnalytics: true })
+    analytics.applyConsentedAnalytics({ categories: { analytics: true } })
+    assert.equal(analytics.isGoogleAnalyticsReady(), false)
+  }
+})
+
+await checkAsync('Wanted placements cannot replace campaign source', async () => {
+  const code = readFileSync(join(root, 'src/lib/wantedRequestAnalytics.js'), 'utf8')
+    .replace(/^import .*analytics'.*$/m, 'const trackEvent = (name, params) => params')
+    .replace(/^import .*wantedRequestConstants'.*$/m, 'const WANTED_REQUEST_ANALYTICS_EVENTS = {}')
+  const wanted = await import('data:text/javascript,' + encodeURIComponent(code))
+  const params = wanted.trackWantedRequestCtaViewed({ source: 'homepage', surface: 'floating', search_term: 'private' })
+  assert.deepEqual(params, { feature: 'wanted_request', wanted_placement: 'homepage', surface: 'floating' })
+})
+
+await checkAsync('suspending tracking during identity checks suppresses events without a second page view on resume', async () => {
+  installDomStub()
+  const analytics = await loadAnalyticsModule()
+  const grant = { categories: { analytics: true } }
+  analytics.applyConsentedAnalytics(grant)
+  analytics.suspendAnalytics()
+  assert.equal(analytics.trackEvent('submit_offer'), false)
+  analytics.applyConsentedAnalytics(grant)
+  assert.equal(analytics.trackEvent('submit_offer'), true)
+  assert.equal(layerEntries().filter(entry => entry[1] === 'page_view').length, 1)
+})
+
 await checkAsync('first visit: analytics not loaded without consent', async () => {
   installDomStub()
   const analytics = await loadAnalyticsModule({ prod: true })
@@ -203,6 +236,19 @@ await checkAsync('first visit: analytics not loaded without consent', async () =
   analytics.applyConsentedAnalytics(null)
   assert.equal(analytics.isGoogleAnalyticsReady(), false)
   assert.equal(document.querySelector(`script[data-google-tag-id="${GOOGLE_TAG_ID}"]`), null)
+})
+
+await checkAsync('private URLs never enter config, page views or custom events', async () => {
+  installDomStub()
+  window.location.pathname = '/orders/collect/SECRET'
+  window.location.search = '?code=SECRET'
+  document.title = 'SECRET'
+  document.referrer = 'https://www.equipd.co.uk/messages/SECRET'
+  const analytics = await loadAnalyticsModule({ prod: true })
+  analytics.applyConsentedAnalytics({ categories: { analytics: true } })
+  assert.equal(analytics.trackEvent('test_event'), true)
+  assert.ok(layerEntries().some(entry => entry[1] === 'page_view'))
+  assert.doesNotMatch(JSON.stringify(layerEntries()), /SECRET/)
 })
 
 await checkAsync('Accept all: loads GT script, configs GA4 once, one page_view send_to GA4', async () => {
