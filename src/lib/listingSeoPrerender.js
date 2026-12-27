@@ -1,3 +1,4 @@
+import { isActivePublicListingCandidate } from './listingDiscoveryEligibility.js'
 import {
   buildListingBreadcrumbItems,
   buildListingBreadcrumbSchema,
@@ -181,9 +182,10 @@ function buildSimilarLinks(listing, equipmentProduct, activeListings = []) {
     (equipmentProduct?.sibling_product_ids ?? []).filter(Boolean),
   )
   return rankSimilarListingCandidates(
-    activeListings,
+    activeListings.filter(isActivePublicListingCandidate),
     {
       listingId: listing?.id,
+      createdAt: listing?.created_at,
       equipmentProductId: listing?.equipment_product_id || equipmentProduct?.id || null,
       siblingProductIds,
       brand: listing?.brand || equipmentProduct?.brand || null,

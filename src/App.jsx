@@ -43,6 +43,7 @@ const AdminOrdersPage = lazy(() => import('./pages/AdminOrdersPage'))
 const AdminPriceGuideImportPage = lazy(() => import('./pages/AdminPriceGuideImportPage'))
 const AdminSupportPage = lazy(() => import('./pages/AdminSupportPage'))
 const AddListingPage = lazy(() => import('./pages/AddListingPage'))
+const ListingDirectoryPage = lazy(() => import('./pages/ListingDirectoryPage'))
 const BrowsePage = lazy(() => import('./pages/BrowsePage'))
 const BrandsPage = lazy(() => import('./pages/BrandsPage'))
 const BrandPage = lazy(() => import('./pages/BrandPage'))
@@ -103,6 +104,7 @@ function App() {
             <Routes>
           <Route element={<AppShell />}>
             <Route index element={<HomePage />} />
+            <Route path="browse/all" element={<ListingDirectoryPage />} />
             <Route path="browse" element={<BrowsePage />} />
             <Route path="wanted" element={<Navigate to="/hub?section=wanted" replace />} />
             <Route path="brands" element={<BrandsPage />} />

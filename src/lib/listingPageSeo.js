@@ -25,6 +25,19 @@ function normalizeWhitespace(value) {
   return String(value ?? '').replace(/\s+/g, ' ').trim()
 }
 
+function meaningfulLabel(value) {
+  const label = normalizeWhitespace(value)
+  return /^(?:other|unknown|n\/?a|none|null|not specified|not applicable|unbranded|[-*?.]+)$/i.test(label) ? '' : label
+}
+
+function cleanSellerTitle(value) {
+  const title = stripTrailingForSale(stripLeadingUsed(meaningfulLabel(value)))
+  return title
+    .replace(/(?:\s+|\s*[-–—|,]\s*)(?:quick sale(?: needed)?|ono)$/i, '')
+    .replace(/(?:\s+|\s*[-–—|,]\s*)(?:rrp\s*)?£\s*\d[\d,.]*(?:\s*ono|\s*\/\/\s*reduced)?$/i, '')
+    .trim() || title
+}
+
 function collapseDuplicateSpaces(value) {
   return normalizeWhitespace(value)
 }
@@ -101,35 +114,36 @@ function resolveEquipmentType(listing, equipmentProduct) {
  * Priority: brand + model / canonical name → cleaned seller title; then type if helpful.
  */
 export function buildListingSeoProductName(listing, equipmentProduct = null) {
-  const brand = normalizeWhitespace(listing?.brand)
-  const model = normalizeWhitespace(listing?.model)
-  const canonical = resolveCanonicalProductName(equipmentProduct)
-  const sellerTitle = stripTrailingForSale(stripLeadingUsed(listing?.title))
-  const equipmentType = resolveEquipmentType(listing, equipmentProduct)
+  const brand = meaningfulLabel(listing?.brand)
+  const model = meaningfulLabel(listing?.model)
+  const canonical = meaningfulLabel(resolveCanonicalProductName(equipmentProduct))
+  const sellerTitle = cleanSellerTitle(listing?.title)
+  const equipmentType = meaningfulLabel(resolveEquipmentType(listing, equipmentProduct))
 
+  const includesBrand = value => textIncludesPhrase(value.replace(/[-\s]/g, ''), brand.replace(/[-\s]/g, ''))
   let core = null
 
   if (canonical) {
-    core = brand && !textIncludesPhrase(canonical, brand)
+    core = brand && !includesBrand(canonical)
       ? `${brand} ${canonical}`
       : canonical
   } else if (brand && model) {
-    core = textIncludesPhrase(model, brand) ? model : `${brand} ${model}`
+    core = includesBrand(model) ? model : `${brand} ${model}`
   } else if (model) {
     core = model
   } else if (brand && sellerTitle) {
-    core = textIncludesPhrase(sellerTitle, brand) ? sellerTitle : `${brand} ${sellerTitle}`
+    core = includesBrand(sellerTitle) ? sellerTitle : `${brand} ${sellerTitle}`
   } else if (sellerTitle) {
     core = sellerTitle
   } else if (brand) {
     core = brand
   }
 
-  if (!core) return null
+  if (!core) return equipmentType || null
 
   if (
     equipmentType
-    && !textIncludesPhrase(core, equipmentType)
+    && !textIncludesPhrase(core.replace(/[-\s]/g, ''), equipmentType.replace(/[-\s]/g, '').replace(/s$/i, ''))
     && equipmentType.length <= 40
   ) {
     core = `${core} ${equipmentType}`
@@ -148,7 +162,7 @@ export function buildListingPageSeoTitle(listing, {
   sold = false,
 } = {}) {
   const productName = buildListingSeoProductName(listing, equipmentProduct)
-  const fallback = stripTrailingForSale(stripLeadingUsed(listing?.title)) || 'Gym Equipment'
+  const fallback = cleanSellerTitle(listing?.title) || 'Gym Equipment'
   const base = stripTrailingForSale(stripLeadingUsed(productName || fallback))
 
   if (sold) {
@@ -206,7 +220,7 @@ export function buildListingImageAltText(listing, {
   photoIndex = null,
 } = {}) {
   const productName = buildListingSeoProductName(listing, equipmentProduct)
-  const fallback = stripTrailingForSale(stripLeadingUsed(listing?.title)) || 'Gym equipment'
+  const fallback = cleanSellerTitle(listing?.title) || 'Gym equipment'
   let alt = productName || fallback
   if (!textIncludesPhrase(alt, 'used')) {
     alt = `Used ${alt}`

@@ -328,6 +328,23 @@ const CARD_LISTING_IMAGE_FIELDS = 'listing_images(id, storage_path, sort_order)'
 /** Marketplace browse reads — excludes seller-only hidden import rows. */
 const PUBLIC_BROWSE_LISTINGS_SOURCE = 'listings_public_browse'
 
+// Lightweight public directory, fetched only on /browse/all. The view enforces seller and import visibility.
+export async function fetchListingDirectory(signal) {
+  const rows = []
+  const size = 500
+  for (let start = 0; ; start += size) {
+    const { data, error } = await supabase.from(PUBLIC_BROWSE_LISTINGS_SOURCE)
+      .select('id,slug,title,status,price_pence,is_test_data,quantity_available,category:categories(name)')
+      .eq('status', 'active')
+      .order('id')
+      .range(start, start + size - 1)
+      .abortSignal(signal)
+    if (error) throw error
+    rows.push(...data)
+    if (data.length < size) return rows
+  }
+}
+
 const CARD_LISTING_FIELDS_LEGACY = `id, slug, title, brand, model, price_pence, condition, location, latitude, longitude, status, seller_id, rating, collection_available, courier_available, created_at, updated_at`
 
 const CARD_LISTING_FIELDS = `${CARD_LISTING_FIELDS_LEGACY}, location_name, city, county, postcode`
@@ -754,6 +771,7 @@ function appendRecommendedListings(collected, seen, listings, limit) {
 
 async function fetchRecommendedBatch({
   listingId,
+  before,
   categoryId = '',
   brand = '',
   equipmentProductId = '',
@@ -777,6 +795,8 @@ async function fetchRecommendedBatch({
       .order('created_at', { ascending: false })
       .limit(limit),
   )
+
+  if (before) query = query.lt('created_at', before)
 
   if (equipmentProductId) {
     query = query.eq('equipment_product_id', equipmentProductId)
@@ -913,6 +933,7 @@ export async function fetchActiveListingsForMappedEquipmentProduct(
  */
 export async function fetchRecommendedListings({
   listingId,
+  createdAt,
   categoryId = '',
   brand = '',
   equipmentProductId = '',
@@ -929,7 +950,7 @@ export async function fetchRecommendedListings({
 
   const collected = []
   const seen = new Set([listingId])
-  const trimmedBrand = brand?.trim() ?? ''
+  const trimmedBrand = /^other$/i.test(brand?.trim()) ? '' : brand?.trim() ?? ''
   const trimmedProductId = String(equipmentProductId ?? '').trim()
   const trimmedFamily = String(productFamily ?? '').trim()
 
@@ -971,11 +992,15 @@ export async function fetchRecommendedListings({
     appendRecommendedListings(collected, seen, data, limit)
   }
 
-  if (collected.length < limit && categoryId) {
+  // Match prerender ranking. Prefer older peers, then wrap to recent listings.
+  // Fetch a full batch because matches from higher tiers may already be in seen.
+  for (const before of Date.parse(createdAt) ? [createdAt, null] : [null]) {
+    if (collected.length >= limit || !categoryId) break
     const { data, error } = await fetchRecommendedBatch({
       listingId,
       categoryId,
-      limit: limit - collected.length,
+      before,
+      limit,
     })
     if (error) return { data: collected, error }
     appendRecommendedListings(collected, seen, data, limit)

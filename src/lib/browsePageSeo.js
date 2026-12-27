@@ -2,6 +2,7 @@
  * /browse SEO document — Node-safe prerender for the marketplace index.
  */
 
+import { DIRECTORY_PATH, DIRECTORY_TITLE, DIRECTORY_DESCRIPTION, listingDirectoryGroups } from './listingDirectory.js'
 import { BUY_EQUIPMENT_TYPES, BUY_USED_GYM_EQUIPMENT_OG_IMAGE, BUY_USED_GYM_EQUIPMENT_PATH } from './buyUsedGymEquipmentPage.js'
 import { EQUIPD_SITE_ORIGIN } from './brandCatalogueCore.js'
 import { buildBreadcrumbSchema } from './breadcrumbStructuredData.js'
@@ -132,6 +133,7 @@ export function buildBrowsePageSeoDocument({ listings = [] } = {}) {
   <section aria-labelledby="seo-browse-listings-heading">
     <h2 id="seo-browse-listings-heading">Live marketplace listings</h2>
     ${renderLandingListingsHtml({ listings: selected, emptyMessage: BROWSE_LISTINGS_EMPTY })}
+    <p><a href="${DIRECTORY_PATH}">All listings by category</a></p>
   </section>
   <section aria-labelledby="seo-browse-types-heading">
     <h2 id="seo-browse-types-heading">Browse by equipment type</h2>
@@ -163,4 +165,39 @@ export function buildBrowsePageSeoDocument({ listings = [] } = {}) {
 
 export function mapBrowseListingsForSeo(listings = []) {
   return mapLandingListingsForSeo(selectBrowsePageListings(listings))
+}
+
+export function buildListingDirectoryDocument(listings) {
+  const groups = listingDirectoryGroups(listings)
+  const title = formatPageTitle(DIRECTORY_TITLE)
+  const url = absoluteUrl(DIRECTORY_PATH)
+  const nav = groups.map(({ name }, i) => `<a href="#category-${i}">${escapeHtml(name)}</a>`).join(' ')
+  const sections = groups.map(({ name, items }, i) => {
+    const links = items.map(({ path, title, price }) =>
+      `<li><a href="${escapeHtml(path)}">${escapeHtml(title)} <strong>${escapeHtml(price)}</strong></a></li>`,
+    ).join('')
+    return `<section id="category-${i}"><h2>${escapeHtml(name)}</h2><ul>${links}</ul></section>`
+  }).join('')
+  return {
+    path: DIRECTORY_PATH,
+    canonicalPath: DIRECTORY_PATH,
+    title,
+    description: DIRECTORY_DESCRIPTION,
+    robots: 'index, follow, max-image-preview:large',
+    openGraph: {
+      ...buildBrowsePageOpenGraph(),
+      'og:url': url,
+      'og:title': title,
+      'twitter:title': title,
+      'og:description': DIRECTORY_DESCRIPTION,
+      'twitter:description': DIRECTORY_DESCRIPTION,
+    },
+    jsonLd: [{ '@context': 'https://schema.org', '@type': 'CollectionPage', url, name: DIRECTORY_TITLE }],
+    bodyHtml: `<article class="seo-prerender">
+      <a href="/browse">Back to Browse</a>
+      <h1>${DIRECTORY_TITLE}</h1><p>${DIRECTORY_DESCRIPTION}</p>
+      <nav aria-label="Jump to category">${nav}</nav>
+      ${sections || '<p>No listings available right now.</p>'}
+    </article>`,
+  }
 }

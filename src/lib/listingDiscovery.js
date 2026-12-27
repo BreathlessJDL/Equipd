@@ -276,7 +276,7 @@ export function getSimilarListingMatchRank(candidate, {
 
   const candidateBrand = normalizeWhitespace(candidate.brand)
   const sourceBrand = normalizeWhitespace(brand)
-  const brandMatch = Boolean(sourceBrand && candidateBrand
+  const brandMatch = Boolean(sourceBrand && !/^other$/i.test(sourceBrand) && candidateBrand
     && sourceBrand.toLowerCase() === candidateBrand.toLowerCase())
 
   const categoryMatch = Boolean(
@@ -304,6 +304,7 @@ export function getSimilarListingMatchRank(candidate, {
  * any client-side fallback; production fetch uses ordered DB batches.
  */
 export function rankSimilarListingCandidates(candidates, context, { limit = 12 } = {}) {
+  const sourceTime = Date.parse(context?.createdAt)
   const scored = []
   const seen = new Set()
 
@@ -318,7 +319,12 @@ export function rankSimilarListingCandidates(candidates, context, { limit = 12 }
 
   scored.sort((a, b) => {
     if (a.rank !== b.rank) return a.rank - b.rank
-    return b.created - a.created
+    // Walk backwards through category peers rather than always linking the newest batch.
+    if (a.rank === 4 && sourceTime) {
+      const older = entry => entry.created > 0 && entry.created < sourceTime
+      if (older(a) !== older(b)) return older(a) ? -1 : 1
+    }
+    return b.created - a.created || String(a.candidate.id).localeCompare(String(b.candidate.id))
   })
 
   return scored.slice(0, Math.max(0, limit)).map((entry) => entry.candidate)

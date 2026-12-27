@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
-import { useSearchParams } from 'react-router-dom'
+import { DIRECTORY_PATH } from '../lib/listingDirectory'
+import { Link, useSearchParams } from 'react-router-dom'
 import MarketplaceBrowseShell from '../components/browse/MarketplaceBrowseShell'
 import BrowseActiveFilterChips from '../components/browse/BrowseActiveFilterChips'
 import HomeDiscoverySection from '../components/home/HomeDiscoverySection'
@@ -197,6 +198,9 @@ function BrowsePage() {
             />
           </div>
 
+          <div className="listing-browse__directory">
+            <Link to={DIRECTORY_PATH}>All listings by category <span aria-hidden="true">→</span></Link>
+          </div>
           <div className="listing-browse__location-discovery">
             <HomeDiscoverySection />
           </div>

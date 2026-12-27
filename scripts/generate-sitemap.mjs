@@ -180,6 +180,7 @@ async function main() {
   const entries = []
   entries.push(urlEntry(`${EQUIPD_SITE_ORIGIN}/`))
   entries.push(urlEntry(`${EQUIPD_SITE_ORIGIN}/browse`))
+  entries.push(urlEntry(`${EQUIPD_SITE_ORIGIN}/browse/all`))
   entries.push(urlEntry(`${EQUIPD_SITE_ORIGIN}/valuation`))
   entries.push(urlEntry(`${EQUIPD_SITE_ORIGIN}/about`))
   entries.push(urlEntry(`${EQUIPD_SITE_ORIGIN}/help`))

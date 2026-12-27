@@ -50,7 +50,7 @@ import { buildRefurbishedHomeGymEquipmentSeoDocument } from '../src/lib/refurbis
 import { buildAllEquipmentLandingSeoDocuments } from '../src/lib/equipmentLandingPages.js'
 import { buildAllLocationPageSeoDocuments } from '../src/lib/locations.js'
 import { buildValuationSeoDocument } from '../src/lib/valuationPageSeo.js'
-import { buildBrowsePageSeoDocument } from '../src/lib/browsePageSeo.js'
+import { buildBrowsePageSeoDocument, buildListingDirectoryDocument } from '../src/lib/browsePageSeo.js'
 import { buildHomePageSeoDocument } from '../src/lib/homePageSeo.js'
 import { getSupabaseEnv, loadLocalEnv } from './lib/loadLocalEnv.mjs'
 
@@ -362,6 +362,7 @@ async function main() {
       written.push({
         path: document.path,
         type: route.type,
+        ...(route.type === 'listing' ? { listingStatus: listingMap.get(route.listingId).status } : {}),
         file: outPath,
         title: document.title,
       })
@@ -388,6 +389,7 @@ async function main() {
     buildRefurbishedHomeGymEquipmentSeoDocument({ listings: activeListings }),
     ...buildAllEquipmentLandingSeoDocuments({ listings: activeListings }),
     buildBrowsePageSeoDocument({ listings: activeListings }),
+    buildListingDirectoryDocument(activeListings),
     buildValuationSeoDocument(),
     ...buildAllLocationPageSeoDocuments({ listings: activeListings }),
   ]

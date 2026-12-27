@@ -6,6 +6,7 @@ export function useListingRecommendations(listing, equipmentProduct = null) {
   const [loading, setLoading] = useState(true)
 
   const listingId = listing?.id
+  const createdAt = listing?.created_at
   const categoryId = listing?.category_id ?? listing?.category?.id
   const brand = listing?.brand
   const equipmentProductId = listing?.equipment_product_id || equipmentProduct?.id || null
@@ -25,6 +26,7 @@ export function useListingRecommendations(listing, equipmentProduct = null) {
 
       const { data } = await fetchRecommendedListings({
         listingId,
+        createdAt,
         categoryId,
         brand,
         equipmentProductId,
@@ -42,7 +44,7 @@ export function useListingRecommendations(listing, equipmentProduct = null) {
     return () => {
       active = false
     }
-  }, [listingId, categoryId, brand, equipmentProductId, productFamily])
+  }, [listingId, createdAt, categoryId, brand, equipmentProductId, productFamily])
 
   return { recommendations, loading }
 }
