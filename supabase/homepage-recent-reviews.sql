@@ -33,6 +33,9 @@ as $$
   from public.reviews r
   inner join public.orders o on o.id = r.order_id
   inner join public.listings l on l.id = o.listing_id
+  where l.id <> 'd73e64f8-3e21-48e3-b22c-5be9ee3c61e4'::uuid
+    and l.id not between 'f4f4f4f4-0006-4006-8006-000000000001'::uuid
+      and 'f4f4f4f4-0006-4006-8006-000000000014'::uuid
   order by r.created_at desc
   limit greatest(1, least(coalesce(p_limit, 8), 20));
 $$;

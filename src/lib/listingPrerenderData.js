@@ -1,3 +1,4 @@
+import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 import { buildListingImagePublicUrl, enrichListingImagesForPrerender } from './listingImagePublicUrl.js'
 
 export const PUBLIC_LISTING_RENDER_SELECT = `
@@ -116,7 +117,7 @@ export async function fetchPublicReadableListingBySlug(supabase, slug, { supabas
     .maybeSingle()
 
   if (error) throw error
-  if (!data) return null
+  if (!data || isHistoricalQaListingId(data.id)) return null
   const [marked] = await attachSellerMarketplaceHiddenFlags(supabase, [data])
   return enrichListingForPrerender(marked, supabaseUrl)
 }
@@ -130,7 +131,7 @@ export async function fetchPublicReadableListings(supabase, { supabaseUrl, statu
       .order('created_at', { ascending: false })
       .range(from, to),
   )
-  const marked = await attachSellerMarketplaceHiddenFlags(supabase, rows)
+  const marked = await attachSellerMarketplaceHiddenFlags(supabase, rows.filter(row => !isHistoricalQaListingId(row.id)))
   return marked.map((row) => enrichListingForPrerender(row, supabaseUrl))
 }
 

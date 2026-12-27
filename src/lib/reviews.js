@@ -1,3 +1,4 @@
+import { isQaCarouselReviewId } from '../../supabase/functions/_shared/historicalQaListings.js'
 import { getListingPrimaryImageUrl } from './listingImages'
 import { formatOrderReference, ORDER_FULFILMENT_STATUSES } from './orders'
 import { getProfileDisplayName, fetchPublicProfilesByIds } from './profiles'
@@ -390,7 +391,7 @@ export async function fetchRecentReviews({ limit = 6, includeOrderListing = fals
       p_limit: limit,
     })
 
-    return { data: (data ?? []).map(normalizeHomepageReviewRow), error }
+    return { data: (data ?? []).filter(row => !isQaCarouselReviewId(row.id)).map(normalizeHomepageReviewRow), error }
   }
 
   const { data, error } = await supabase

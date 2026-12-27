@@ -1,3 +1,4 @@
+import { isHistoricalQaListingSlug } from './historicalQaListings.js'
 /**
  * IndexNow shared core (Node + Deno).
  * Eligibility, material-change decisions, batching, request building, retries.
@@ -223,7 +224,7 @@ export function isEligiblePublicUrl(url) {
   if (lower.startsWith('/listings/')) {
     const slug = lower.slice('/listings/'.length)
     if (!slug || slug.includes('/')) return false
-    if (slug === 'new') return false
+    if (slug === 'new' || isHistoricalQaListingSlug(slug)) return false
     return true
   }
   if (lower === '/browse' || lower === '/valuation' || lower === '/about' || lower === '/help') {

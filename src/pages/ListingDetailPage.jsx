@@ -1,3 +1,4 @@
+import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import '../components/ListingDetail.css'
@@ -42,7 +43,7 @@ import {
   getListingValuationHref,
   resolveListingProductMapping,
 } from '../lib/listingDiscovery'
-import { buildListingPageSeo } from '../lib/listingPageSeo'
+import { buildListingPageSeo, getListingCanonicalPath } from '../lib/listingPageSeo'
 import { buildListingProductSchema } from '../lib/listingPageStructuredData'
 import { isSoldListingStatus } from '../lib/listingSoldLifecycle'
 import { fetchApprovedEquipmentProductForListing } from '../lib/equipmentProducts'
@@ -62,9 +63,11 @@ function ListingDetailPage() {
     latitude: profileLocation.latitude,
     longitude: profileLocation.longitude,
   }
-  const [listing, setListing] = useState(null)
-  const [loading, setLoading] = useState(true)
-  const [loadError, setLoadError] = useState('')
+  const [loadedListing, setListing] = useState(null)
+  const [lookup, setLookup] = useState(null)
+  const loading = !lookup || lookup.slug !== slug
+  const loadError = loading ? null : lookup?.error
+  const listing = !loading && loadedListing?.slug === slug ? loadedListing : null
   const [startingConversation, setStartingConversation] = useState(false)
   const [messageError, setMessageError] = useState('')
   const [offers, setOffers] = useState([])
@@ -84,19 +87,16 @@ function ListingDetailPage() {
     [listing, equipmentProduct],
   )
 
+  // Preserve the server robots tag during loading and transient fetch errors.
+  // Only a successful lookup can establish that a listing is missing.
+  const pendingMeta = loading || Boolean(loadError)
   usePageMeta({
-    title: listing
-      ? listingSeo.titleForHook
-      : (loading ? null : 'Listing Not Found'),
-    description: listing
-      ? listingSeo.description
-      : (loading
-        ? null
-        : 'This listing could not be found on Equipd.'),
-    canonicalPath: listing ? listingSeo.canonicalPath : null,
-    noIndex: loading || !listing || listingSeo.noIndex,
-    robotsContent: listing ? listingSeo.robotsContent : (loading ? null : 'noindex, follow'),
-    openGraph: listing ? listingSeo.openGraph : null,
+    title: pendingMeta ? null : listingSeo.titleForHook,
+    description: pendingMeta ? null : listingSeo.description,
+    canonicalPath: listingSeo.canonicalPath || getListingCanonicalPath({ slug }),
+    noIndex: pendingMeta ? null : listingSeo.noIndex,
+    robotsContent: pendingMeta ? null : listingSeo.robotsContent,
+    openGraph: listingSeo.openGraph,
   })
 
   const listingBreadcrumbContext = useMemo(() => {
@@ -192,29 +192,16 @@ function ListingDetailPage() {
     let active = true
 
     async function loadListing() {
-      setLoading(true)
-      setLoadError('')
-
-      const { data, error } = await fetchListingBySlug(slug)
-
-      if (!active) return
-
-      if (error) {
-        setLoadError(getListingErrorMessage(error))
+      try {
+        const { data, error } = await fetchListingBySlug(slug)
+        if (!active) return
+        setListing(error || isHistoricalQaListingId(data?.id) ? null : data)
+        setLookup({ slug, error: error ? getListingErrorMessage(error) : null })
+      } catch (error) {
+        if (!active) return
         setListing(null)
-        setLoading(false)
-        return
+        setLookup({ slug, error: getListingErrorMessage(error) })
       }
-
-      if (!data) {
-        setLoadError('Listing not found.')
-        setListing(null)
-        setLoading(false)
-        return
-      }
-
-      setListing(data)
-      setLoading(false)
     }
 
     loadListing()
@@ -360,7 +347,7 @@ function ListingDetailPage() {
     }
 
     if (!listingResult.error && listingResult.data) {
-      setListing(listingResult.data)
+      setListing((current) => current?.slug === slug ? listingResult.data : current)
     }
   }
 
@@ -420,7 +407,7 @@ function ListingDetailPage() {
   if (loadError || !listing) {
     return (
       <section className="page-stub">
-        <h2 className="page-stub__title">Listing not found</h2>
+        <h2 className="page-stub__title">{loadError ? 'Listing temporarily unavailable' : 'Listing not found'}</h2>
         <ErrorState>{loadError || 'This listing could not be found.'}</ErrorState>
         <p className="page-stub__lead">
           <Link to="/">Back to browse</Link>

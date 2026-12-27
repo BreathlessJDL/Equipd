@@ -1,3 +1,4 @@
+import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 /**
  * Listing page SEO metadata and image alt helpers.
  * Node-safe (no DOM / Supabase). Sellers do not enter separate SEO text.
@@ -230,7 +231,7 @@ export function getListingCanonicalUrl(listing) {
 }
 
 function isListingIndexable(listing, now = new Date()) {
-  if (!listing?.slug) return false
+  if (!listing?.slug || isHistoricalQaListingId(listing.id)) return false
   const status = String(listing.status || '').toLowerCase()
   if (status === 'active') return true
   if (status === 'sold' && isEligiblePublicSoldListing(listing)) {

@@ -134,7 +134,8 @@ function BrandMarketplaceSection({
 export default function BrandPage() {
   const { brandSlug } = useParams()
   const [searchParams] = useSearchParams()
-  const [payload, setPayload] = useState(null)
+  const [loaded, setLoaded] = useState(null)
+  const payload = loaded?.slug === brandSlug ? loaded?.result : null
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState(null)
   const [openFaqIndex, setOpenFaqIndex] = useState(0)
@@ -152,7 +153,7 @@ export default function BrandPage() {
       if (result.error && !result.brand) {
         setError(result.error.message || 'Unable to load brand.')
       }
-      setPayload(result)
+      setLoaded({ slug: brandSlug, result })
       const shouldScrollToValuations = Boolean(
         String(searchParams.get('series') || '').trim()
         || String(searchParams.get('catalogue') || '').trim() === '1',
@@ -185,8 +186,8 @@ export default function BrandPage() {
     description: brand
       ? buildBrandPageMetaDescription(brand.displayName, { slug: brand.slug })
       : 'Explore gym equipment value guides by brand on Equipd.',
-    canonicalPath: brand ? getBrandPagePath(brand.slug) : null,
-    noIndex: notFound,
+    canonicalPath: getBrandPagePath(brand?.slug || brandSlug),
+    noIndex: brand || notFound ? notFound : null,
     openGraph: brand
       ? {
           'og:title': `${buildBrandPageMetaTitle(brand.displayName, { slug: brand.slug })} | Equipd`,
@@ -233,7 +234,7 @@ export default function BrandPage() {
     [brand],
   )
 
-  if (loading) {
+  if (loading || !payload) {
     return (
       <div className="brand-page">
         <div className="brand-page__inner">

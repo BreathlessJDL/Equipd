@@ -1,3 +1,4 @@
+import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 /**
  * Sold listing archive indexing helpers (Node-safe, UTC).
  * Uses listings.sold_at only — never updated_at.
@@ -101,7 +102,7 @@ export function listingHasPublicImageEvidence(listing) {
  */
 export function isEligiblePublicSoldListing(listing) {
   if (!isSoldListingStatus(listing)) return false
-  if (listing?.is_test_data === true) return false
+  if (listing?.is_test_data === true || isHistoricalQaListingId(listing?.id)) return false
   if (!listing?.published_at) return false
   if (!listing?.sold_at) return false
   if (String(listing?.source ?? '').trim().toLowerCase() === 'import' && !listingHasPublicImageEvidence(listing)) {

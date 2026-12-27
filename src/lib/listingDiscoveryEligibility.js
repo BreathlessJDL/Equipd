@@ -1,3 +1,4 @@
+import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 /**
  * Shared marketplace listing discovery eligibility (Node-safe).
  *
@@ -51,7 +52,7 @@ export function isSellerHiddenFromPublicMarketplace(listing) {
 export function isActivePublicListingCandidate(listing) {
   if (!listing || typeof listing !== 'object') return false
   if (isSellerHiddenFromPublicMarketplace(listing)) return false
-  if (listing.is_test_data === true) return false
+  if (listing.is_test_data === true || isHistoricalQaListingId(listing.id)) return false
   if (String(listing.status ?? '').trim().toLowerCase() !== 'active') return false
   if (!hasValidListingSlug(listing)) return false
 
@@ -76,7 +77,7 @@ export function classifyListingDiscoveryState(listing, { now = new Date() } = {}
     return LISTING_DISCOVERY_STATES.UNREADABLE
   }
 
-  if (listing.is_test_data === true) {
+  if (listing.is_test_data === true || isHistoricalQaListingId(listing.id)) {
     return LISTING_DISCOVERY_STATES.UNREADABLE
   }
 
