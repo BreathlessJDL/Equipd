@@ -317,7 +317,7 @@ export function assertBuyerEmailSafe(dynamicData) {
   }
 }
 
-function layoutFields(baseUrl, fields) {
+export function layoutFields(baseUrl, fields) {
   const subject = fields.subject ? normalizeEmailSubject(fields.subject) : fields.subject
 
   return {

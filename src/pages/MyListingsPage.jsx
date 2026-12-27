@@ -1,5 +1,6 @@
 import { useEffect, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useSearchParams } from 'react-router-dom'
+import ListingAvailabilityReview from './ListingAvailabilityReview'
 import ListingCard from '../components/ListingCard'
 import '../components/ListingBrowse.css'
 import { useAuth } from '../hooks/useAuth'
@@ -9,6 +10,8 @@ import { fetchMyListings, getListingErrorMessage, isHubManageableListing } from 
 function MyListingsPage() {
   usePageTitle('My Listings')
   const { user } = useAuth()
+  const [params] = useSearchParams()
+  const reviewing = params.get('review') === 'availability'
   const [listings, setListings] = useState([])
   const [loading, setLoading] = useState(true)
   const [error, setError] = useState('')
@@ -51,7 +54,14 @@ function MyListingsPage() {
         <p className="listing-browse__lead">
           Manage your draft, active, and archived listings. Paid sales appear in Hub → Active sales.
         </p>
+        <Link className="listing-browse__empty-link" to={reviewing ? '/my-listings' : '?review=availability'}>
+          {reviewing ? 'Close availability review' : 'Confirm listing availability'}
+        </Link>
       </header>
+
+      {reviewing && !loading && !error && user && listings.length > 0 && (
+        <ListingAvailabilityReview key={user.id} listings={listings} sellerId={user.id} />
+      )}
 
       {loading ? (
         <p className="listing-browse__message listing-browse__message--empty">Loading your listings…</p>

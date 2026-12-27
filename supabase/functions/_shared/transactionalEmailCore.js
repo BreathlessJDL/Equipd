@@ -293,7 +293,7 @@ export async function sendTransactionalEmail(
     })
 
     // Correlate without sharing a user ID, address or message content in custom args.
-    if (emailLogId && ['message_received', 'offer_received', 'counter_offer_received'].includes(templateKey)) {
+    if (emailLogId && ['message_received', 'offer_received', 'counter_offer_received', 'seller_enquiry_reminder', 'listing_availability_check'].includes(templateKey)) {
       mailPayload.personalizations[0].custom_args = { equipd_email_log_id: emailLogId }
     }
     logSendGridMailPayload(log, mailPayload, { templateKey })

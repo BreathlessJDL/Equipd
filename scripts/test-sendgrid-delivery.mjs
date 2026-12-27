@@ -7,7 +7,7 @@ import { sendTransactionalEmail } from '../supabase/functions/_shared/transactio
 import { EMAIL_TEMPLATE_REQUIRED_FIELDS } from '../supabase/functions/_shared/emailTemplateConfig.js'
 
 const logId = randomUUID()
-for (const templateKey of ['message_received', 'offer_received', 'counter_offer_received', 'welcome']) {
+for (const templateKey of ['message_received', 'offer_received', 'counter_offer_received', 'seller_enquiry_reminder', 'listing_availability_check', 'welcome']) {
   let payload
   const result = await sendTransactionalEmail({
     to: 'seller@example.invalid', templateKey, emailLogId: logId,

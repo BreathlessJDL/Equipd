@@ -1,0 +1,30 @@
+.availability-review ul {
+  list-style: none;
+  padding: 0;
+}
+
+.availability-review__row {
+  display: flex;
+  flex-wrap: wrap;
+  align-items: center;
+  gap: 0.75rem 1rem;
+  padding: 1rem 0;
+  border-top: 1px solid var(--color-border, #e5e7eb);
+  font-size: 0.875rem;
+}
+
+.availability-review__row > div {
+  flex: 1 1 16rem;
+  overflow-wrap: anywhere;
+}
+
+.availability-review__row button {
+  font: inherit;
+  font-weight: 600;
+  color: inherit;
+  background: white;
+  border: 1px solid currentColor;
+  border-radius: 0.625rem;
+  padding: 0.75rem;
+  cursor: pointer;
+}

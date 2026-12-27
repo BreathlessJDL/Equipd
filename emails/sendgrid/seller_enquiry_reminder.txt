@@ -1,0 +1,14 @@
+{{title}}
+{{subtitle}}
+
+Please reply in your conversation or respond to the offer. If your equipment is no longer available, please update your listing.
+
+{{cta_text}}: {{cta_url}}
+
+{{secondary_text}}: {{secondary_url}}
+
+—
+Equipd — The UK marketplace for used gym equipment.
+Help Centre: {{base_url}}/help
+Contact Support: {{base_url}}/support
+© {{year}} Equipd

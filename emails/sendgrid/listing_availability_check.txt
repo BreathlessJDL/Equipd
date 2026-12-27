@@ -1,0 +1,14 @@
+{{title}}
+{{subtitle}}
+
+Confirm which items are still available in My listings. If an item has sold elsewhere or is no longer for sale, use its listing controls to update it.
+
+{{cta_text}}: {{cta_url}}
+
+{{secondary_text}}: {{secondary_url}}
+
+—
+Equipd — The UK marketplace for used gym equipment.
+Help Centre: {{base_url}}/help
+Contact Support: {{base_url}}/support
+© {{year}} Equipd

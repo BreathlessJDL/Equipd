@@ -1,3 +1,4 @@
+import { sellerEnquiryReminderTemplate, listingAvailabilityCheckTemplate } from './sellerFollowups.js'
 import { offerReceivedTemplate } from './offerReceived.js'
 import { counterOfferReceivedTemplate } from './counterOfferReceived.js'
 import { offerAcceptedTemplate } from './offerAccepted.js'
@@ -39,6 +40,8 @@ export const PHASE2_EMAIL_TEMPLATES = [
   deliveryConfirmedTemplate,
   buyerProtectionStartedTemplate,
   messageReceivedTemplate,
+  sellerEnquiryReminderTemplate,
+  listingAvailabilityCheckTemplate,
   equipmentItemSavedTemplate,
 ]
 
@@ -111,6 +114,8 @@ export {
   deliveryConfirmedTemplate,
   buyerProtectionStartedTemplate,
   messageReceivedTemplate,
+  sellerEnquiryReminderTemplate,
+  listingAvailabilityCheckTemplate,
   equipmentItemSavedTemplate,
   disputeOpenedTemplate,
   evidenceRequestedTemplate,

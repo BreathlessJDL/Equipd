@@ -56,3 +56,7 @@ verify_jwt = false
 [functions.request-account-deletion]
 # Shelved: handler returns 410 before auth. Keep deployed so the stub replaces any older live function.
 verify_jwt = false
+
+[functions.seller-followups]
+# Cron bearer secret checked in the handler.
+verify_jwt = false

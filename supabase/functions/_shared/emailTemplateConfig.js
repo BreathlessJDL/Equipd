@@ -32,6 +32,8 @@ export const EMAIL_TEMPLATE_KEYS = {
   email_changed: 'SENDGRID_TEMPLATE_EMAIL_CHANGED',
   password_changed: 'SENDGRID_TEMPLATE_PASSWORD_CHANGED',
   message_received: 'SENDGRID_TEMPLATE_MESSAGE_RECEIVED',
+  seller_enquiry_reminder: 'SENDGRID_TEMPLATE_SELLER_ENQUIRY_REMINDER',
+  listing_availability_check: 'SENDGRID_TEMPLATE_LISTING_AVAILABILITY_CHECK',
   equipment_item_saved: 'SENDGRID_TEMPLATE_EQUIPMENT_ITEM_SAVED',
   equipment_request: 'SENDGRID_TEMPLATE_EQUIPMENT_REQUEST',
 }
@@ -238,6 +240,8 @@ export const EMAIL_TEMPLATE_REQUIRED_FIELDS = {
   email_changed: LAYOUT_REQUIRED_FIELDS,
   password_changed: LAYOUT_REQUIRED_FIELDS,
   message_received: LAYOUT_REQUIRED_FIELDS,
+  seller_enquiry_reminder: LAYOUT_REQUIRED_FIELDS,
+  listing_availability_check: LAYOUT_REQUIRED_FIELDS,
   // Created SendGrid template uses title/subtitle/first_name rather than body HTML.
   equipment_item_saved: ['subject', 'preheader', 'title', 'cta_text', 'cta_url'],
   // Equipment-request template uses specialized fields (not layout body).
