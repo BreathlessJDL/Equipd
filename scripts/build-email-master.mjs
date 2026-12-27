@@ -14,6 +14,7 @@ import {
   getDistPaths,
   getSendGridOutputPaths,
   readMasterTemplate,
+  readTemplateHtml,
   renderMasterEmail,
 } from '../emails/renderMasterEmail.js'
 import {
@@ -80,14 +81,15 @@ async function main() {
   const baseUrl = resolveAppBaseUrl((key) => process.env[key] ?? '')
 
   for (const template of ALL_EMAIL_TEMPLATES) {
+    const templateHtml = await readTemplateHtml(template, masterRaw)
     const mockData = enrichPreviewData(template.buildPreviewData(baseUrl))
     const { htmlPath, plainPath } = getSendGridOutputPaths(template.key)
     const filledPreviewPath = path.join(distDir, `preview-${template.key}.html`)
 
-    await writeFile(htmlPath, withSendGridHeader(template.key, masterRaw), 'utf8')
+    await writeFile(htmlPath, withSendGridHeader(template.key, templateHtml), 'utf8')
     await writeFile(
       filledPreviewPath,
-      renderMasterEmail(masterRaw, mockData, { forLocalPreview: true }),
+      renderMasterEmail(templateHtml, mockData, { forLocalPreview: true }),
       'utf8',
     )
     await writeFile(plainPath, template.buildSendGridPlainText(), 'utf8')

@@ -25,6 +25,16 @@ export async function readMasterTemplate() {
   return html
 }
 
+// Fill only author-controlled copy slots. Leave SendGrid Handlebars intact.
+export async function readTemplateHtml(template, master) {
+  if (!template?.layout) return master
+  const source = await readFile(path.join(EMAILS_DIR, 'layouts', template.layout + '.html'), 'utf8')
+  return source.replace(/<!-- ([a-z]\w*) -->/g, (_, key) => {
+    if (!template.copy?.[key]) throw new Error('Missing email copy: ' + key)
+    return template.copy[key]
+  })
+}
+
 export function renderMasterEmail(html, data, { forLocalPreview = false } = {}) {
   let output = html
 
@@ -58,7 +68,8 @@ export function getSendGridOutputPaths(templateKey) {
 }
 
 export async function writeTemplatePreview(templateKey, data) {
-  const html = await readMasterTemplate()
+  const { getEmailTemplate } = await import('./templates/index.js')
+  const html = await readTemplateHtml(getEmailTemplate(templateKey), await readMasterTemplate())
   const rendered = renderMasterEmail(html, data, { forLocalPreview: true })
   const outputPath = path.join(DIST_DIR, `preview-${templateKey}.html`)
   await import('node:fs/promises').then(({ mkdir, writeFile }) =>

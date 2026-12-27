@@ -1,7 +1,20 @@
 {{title}}
 {{subtitle}}
 
-Please reply in your conversation or respond to the offer. If your equipment is no longer available, please update your listing.
+Hi,
+
+Just a quick reminder about your conversation on Equipd.
+
+Your conversation
+Status
+Awaiting your response
+What to do next
+Open your conversation to reply or review an offer.
+
+If you’re no longer interested, a quick message lets the other person know.
+
+Thanks,
+The Equipd Team
 
 {{cta_text}}: {{cta_url}}
 

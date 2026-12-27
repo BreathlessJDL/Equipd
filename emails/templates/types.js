@@ -1,6 +1,8 @@
 /**
  * @typedef {object} EmailTemplateDefinition
  * @property {string} key
+ * @property {string} [layout] Optional custom HTML layout
+ * @property {Record<string,string>} [copy] Static copy for layout slots
  * @property {string} label
  * @property {string} description
  * @property {string} sendGridEnvVar

@@ -1,7 +1,20 @@
 {{title}}
 {{subtitle}}
 
-Confirm which items are still available in My listings. If an item has sold elsewhere or is no longer for sale, use its listing controls to update it.
+Hi,
+
+Please check that the equipment you have listed on Equipd is still for sale.
+
+Review your listings
+Still for sale?
+Select “Still available” beside each item you can still sell.
+Sold or no longer available?
+Select “Sold elsewhere or remove” to open the listing and update its status.
+
+Keeping your listings up to date helps buyers find equipment they can buy.
+
+Thanks,
+The Equipd Team
 
 {{cta_text}}: {{cta_url}}
 
