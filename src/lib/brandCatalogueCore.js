@@ -304,7 +304,7 @@ export const BRAND_REGISTRY = Object.freeze([
     key: 'schwinn',
     displayName: 'Schwinn',
     slug: 'schwinn',
-    aliases: ['Schwinn'],
+    aliases: ['Schwinn', 'Schwinn Fitness'],
     featured: true,
     shortDescription: 'Used equipment values and product information',
     logoPath: '/brand-logos/schwinn.png',

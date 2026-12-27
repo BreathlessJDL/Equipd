@@ -1,3 +1,4 @@
+import { renderLandingListingsHtml, selectPublicLandingListings } from './landingListingSeo.js'
 /**
  * Commercial Gym Equipment landing page — content, SEO, and structured data.
  * Node-safe (no DOM). Shared by the React page and build-time prerender.
@@ -641,7 +642,8 @@ function renderGuideSectionHtml() {
 /**
  * Build SEO document for build-time prerender.
  */
-export function buildCommercialGymEquipmentSeoDocument() {
+export function buildCommercialGymEquipmentSeoDocument({ listings = [] } = {}) {
+  const selected = selectPublicLandingListings(listings, { rating: 'full_commercial' })
   const categoryLinks = COMMERCIAL_CATEGORIES.map(
     (category) =>
       `<li><a href="${escapeHtml(category.to)}">${escapeHtml(category.label)}</a> — ${escapeHtml(category.description)}</li>`,
@@ -685,6 +687,7 @@ export function buildCommercialGymEquipmentSeoDocument() {
   <section aria-labelledby="seo-commercial-listings-heading">
     <h2 id="seo-commercial-listings-heading">${escapeHtml(COMMERCIAL_LISTINGS_HEADING)}</h2>
     <p>${escapeHtml(COMMERCIAL_LISTINGS_LEAD)}</p>
+    ${renderLandingListingsHtml({ listings: selected })}
     <p><a href="${escapeHtml(COMMERCIAL_BROWSE_PATH)}">${escapeHtml(COMMERCIAL_LISTINGS_CTA)}</a></p>
   </section>
   <section aria-labelledby="seo-commercial-categories-heading">

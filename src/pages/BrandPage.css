@@ -882,3 +882,29 @@
     flex: unset;
   }
 }
+
+.brand-page__shop-types {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 0.5rem;
+  margin-bottom: 1rem;
+}
+
+.brand-page__shop-types a {
+  display: inline-flex;
+  align-items: center;
+  min-height: 2.75rem;
+  padding: 0.4rem 0.9rem;
+  border: 1px solid color-mix(in srgb, var(--color-navy) 16%, white);
+  border-radius: 2rem;
+  color: var(--color-navy);
+  background: white;
+  font-size: 0.875rem;
+  font-weight: 600;
+  text-decoration: none;
+}
+
+.brand-page__shop-types a:is(:hover, :focus-visible) {
+  border-color: var(--color-orange);
+  background: color-mix(in srgb, var(--color-orange) 6%, white);
+}

@@ -153,7 +153,7 @@ assert(BUY_EQUIPMENT_TYPES.length >= 8 && BUY_EQUIPMENT_TYPES.length <= 12, 'cur
 assert(BUY_FEATURED_BRAND_SLUGS.includes('life-fitness'), 'Life Fitness brand included')
 assert(BUY_FEATURED_BRAND_SLUGS.includes('concept2'), 'Concept2 brand included')
 assert(BUY_CONTEXT_HUBS.length === 2, 'commercial + home context hubs')
-assert(BUY_LOCATION_HUBS.length === 4, 'four existing city hubs linked from buy page')
+assert(BUY_LOCATION_HUBS.length === 10, 'all existing city hubs linked from buy page')
 
 assert(
   BUY_USED_GYM_EQUIPMENT_META_DESCRIPTION.length >= 140

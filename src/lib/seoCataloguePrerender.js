@@ -1,3 +1,4 @@
+import { brandCategoryLinks, brandInventoryHref, selectBrandInventory } from './brandListingDiscovery.js'
 /**
  * Build-time SEO HTML helpers for public catalogue routes.
  * Node-safe (no DOM / Supabase client).
@@ -279,10 +280,13 @@ export function buildBrandPageSeoDocument({
       + 'or check back as new marketplace stock is listed.'
     ))
 
+  const categoryLinks = brandCategoryLinks(listings)
   const listingBits = `
   <section aria-labelledby="seo-brand-listings-heading">
     <h2 id="seo-brand-listings-heading">${escapeHtml(marketplaceHeading)}</h2>
     <p>${escapeHtml(marketplaceLede)}</p>
+    ${categoryLinks.length ? '<nav aria-label="Shop by equipment type">' + categoryLinks.map(link =>
+      '<a href="' + escapeHtml(link.href) + '">' + escapeHtml(link.label) + '</a>').join(' · ') + '</nav>' : ''}
     ${listingSummaries.length
       ? `<ul>${listingSummaries.map((listing) => (
         `<li><a href="${escapeHtml(listing.href)}">${escapeHtml(listing.title)}</a></li>`
@@ -586,6 +590,7 @@ export function buildBrandPayloadFromProducts(brandSlug, products = [], listingC
   if (!matched.length) return null
 
   const displayName = registry?.displayName || getBrandDisplayName(matched[0].brand)
+  const brandListings = selectBrandInventory(slug, listings)
   const brand = {
     key: registry?.key || displayName,
     displayName,
@@ -595,8 +600,8 @@ export function buildBrandPayloadFromProducts(brandSlug, products = [], listingC
     shortDescription: registry?.shortDescription || null,
     intro: buildBrandIntro(displayName, { slug }),
     productCount: matched.length,
-    listingCount,
-    browseListingsHref: `/browse?brand=${encodeURIComponent(displayName)}`,
+    listingCount: listingCount || brandListings.length,
+    browseListingsHref: brandInventoryHref(displayName, brandListings),
   }
 
   const categoryMap = new Map()
@@ -609,12 +614,6 @@ export function buildBrandPayloadFromProducts(brandSlug, products = [], listingC
       seriesMap.set(seriesName, (seriesMap.get(seriesName) || 0) + 1)
     }
   }
-
-  const brandListings = listings.filter((listing) => {
-    if (!listing?.brand) return false
-    if (brandsMatch(displayName, listing.brand)) return true
-    return getBrandSlug(listing.brand) === slug
-  })
 
   return {
     brand,

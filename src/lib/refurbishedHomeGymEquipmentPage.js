@@ -53,7 +53,7 @@ export const REFURBISHED_HOME_CONTENT = Object.freeze(enrichLandingContentLinks(
   secondaryCta: { to: VALUATION_PATH, label: 'Value Your Equipment' },
   searchLabel: 'Search refurbished home gym equipment',
   heroTrustItems: ['Buyer Protection', 'Secure payments', 'Checked before resale'],
-  listingFilter: { rating: 'home_use', search: 'refurbished' },
+  listingFilter: { rating: 'home_use', search: 'refurbished', searchIn: ['title', 'brand', 'model', 'description'] },
   browsePath: REFURBISHED_HOME_BROWSE_PATH,
   listingsNote: 'Live marketplace',
   listingsHeading: 'Latest Refurbished Home Gym Listings',
@@ -379,6 +379,6 @@ export const REFURBISHED_HOME_CONTENT = Object.freeze(enrichLandingContentLinks(
   ],
 }, LINK_RULES.refurbishedHome))
 
-export function buildRefurbishedHomeGymEquipmentSeoDocument() {
-  return buildCategoryLandingSeoDocument(REFURBISHED_HOME_CONTENT)
+export function buildRefurbishedHomeGymEquipmentSeoDocument(options) {
+  return buildCategoryLandingSeoDocument(REFURBISHED_HOME_CONTENT, options)
 }

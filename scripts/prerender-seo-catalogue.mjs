@@ -17,6 +17,7 @@ import { dirname, join } from 'node:path'
 import { createClient } from '@supabase/supabase-js'
 import {
   buildBrandDirectoryFromProducts,
+  getBrandSlug,
   isPublicBrandCatalogueProduct,
 } from '../src/lib/brandCatalogueCore.js'
 import { supportsProductConsoleOptions } from '../src/lib/equipmentCardio.js'
@@ -30,7 +31,7 @@ import {
   injectSeoIntoHtml,
 } from '../src/lib/seoCataloguePrerender.js'
 import { buildListingSeoDocument } from '../src/lib/listingSeoPrerender.js'
-import { isListingEligibleForPrerender } from '../src/lib/listingDiscoveryEligibility.js'
+import { isActivePublicListingCandidate, isListingEligibleForPrerender } from '../src/lib/listingDiscoveryEligibility.js'
 import {
   fetchApprovedEquipmentProductsForListings,
   fetchPublicReadableListings,
@@ -244,15 +245,17 @@ async function main() {
     console.warn('[prerender] Console options fetch failed; cardio console mentions may be approximate.', error.message)
   }
 
-  const listingCountsByKey = Object.fromEntries(
-    directory.brands.map((brand) => [brand.key, brand.listingCount || 0]),
-  )
-
   console.log('[prerender] Fetching publicly readable listings…')
   const readableListings = await fetchPublicReadableListings(supabase, { supabaseUrl: url })
   const listingRoutes = buildListingPrerenderRoutes(readableListings, { now: prerenderNow })
   const listingMap = new Map(readableListings.map((listing) => [listing.id, listing]))
   const activeListings = readableListings.filter((listing) => listing.status === 'active')
+  const listingCountsBySlug = new Map()
+  for (const listing of activeListings) {
+    if (!isActivePublicListingCandidate(listing)) continue
+    const slug = getBrandSlug(listing.brand)
+    if (slug) listingCountsBySlug.set(slug, (listingCountsBySlug.get(slug) || 0) + 1)
+  }
 
   console.log('[prerender] Fetching listing-linked equipment products…')
   const listingProducts = await fetchApprovedEquipmentProductsForListings(supabase, readableListings)
@@ -299,9 +302,7 @@ async function main() {
             buildBrandPayloadFromProducts(
               route.brandSlug,
               publicProducts,
-              listingCountsByKey[
-                directory.brands.find((brand) => brand.slug === route.brandSlug)?.key
-              ] || 0,
+              listingCountsBySlug.get(route.brandSlug) || 0,
               { listings: activeListings },
             ),
           )
@@ -377,14 +378,14 @@ async function main() {
   const staticMarketingPages = [
     buildSellGymEquipmentSeoDocument(),
     buildBuyUsedGymEquipmentSeoDocument({ listings: activeListings }),
-    buildCommercialGymEquipmentSeoDocument(),
-    buildCommercialCardioEquipmentSeoDocument(),
+    buildCommercialGymEquipmentSeoDocument({ listings: activeListings }),
+    buildCommercialCardioEquipmentSeoDocument({ listings: activeListings }),
     buildCommercialStrengthEquipmentSeoDocument({ listings: activeListings }),
-    buildHomeGymEquipmentSeoDocument(),
+    buildHomeGymEquipmentSeoDocument({ listings: activeListings }),
     buildHomeCardioEquipmentSeoDocument({ listings: activeListings }),
     buildHomeStrengthEquipmentSeoDocument({ listings: activeListings }),
-    buildRefurbishedCommercialGymEquipmentSeoDocument(),
-    buildRefurbishedHomeGymEquipmentSeoDocument(),
+    buildRefurbishedCommercialGymEquipmentSeoDocument({ listings: activeListings }),
+    buildRefurbishedHomeGymEquipmentSeoDocument({ listings: activeListings }),
     ...buildAllEquipmentLandingSeoDocuments({ listings: activeListings }),
     buildBrowsePageSeoDocument({ listings: activeListings }),
     buildValuationSeoDocument(),

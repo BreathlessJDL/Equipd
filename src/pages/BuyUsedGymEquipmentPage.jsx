@@ -50,7 +50,8 @@ import {
   BUY_LISTINGS_EMPTY,
   BUY_LISTINGS_HEADING,
   BUY_LISTINGS_LEAD,
-  BUY_LISTINGS_LIMIT,
+  BUY_CANDIDATE_LIMIT,
+  selectBuyHubListings,
   BUY_LISTINGS_LOADING_LABEL,
   BUY_LISTINGS_NOTE,
   BUY_LOCATION_HEADING,
@@ -351,7 +352,7 @@ export default function BuyUsedGymEquipmentPage() {
       const [listingsResult, brandResult] = await Promise.all([
         fetchActiveListings({
           sort: 'newest',
-          limit: BUY_LISTINGS_LIMIT,
+          limit: BUY_CANDIDATE_LIMIT,
         }),
         fetchBrandDirectory(),
       ])
@@ -363,7 +364,7 @@ export default function BuyUsedGymEquipmentPage() {
         setListings([])
       } else {
         const rows = Array.isArray(listingsResult.data) ? listingsResult.data : []
-        setListings(rows.slice(0, BUY_LISTINGS_LIMIT))
+        setListings(selectBuyHubListings(rows))
       }
 
       setBrands(buildFeaturedBrands([...BUY_FEATURED_BRAND_SLUGS], brandResult?.brands || []))
@@ -608,14 +609,10 @@ export default function BuyUsedGymEquipmentPage() {
             </h2>
             <p className="buy-page__intro-lead">{BUY_LOCATION_LEAD}</p>
           </header>
-          <ul className="commercial-page__category-grid">
+          <ul className="buy-page__cities">
             {BUY_LOCATION_HUBS.map((hub) => (
               <li key={hub.id}>
-                <Link to={hub.to} className="commercial-page__category-card">
-                  <p className="commercial-page__category-label">{hub.label}</p>
-                  <p className="commercial-page__category-copy">{hub.description}</p>
-                  <span className="commercial-page__category-cta">Browse →</span>
-                </Link>
+                <Link to={hub.to}>{hub.label} <span aria-hidden="true">→</span></Link>
               </li>
             ))}
           </ul>

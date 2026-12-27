@@ -1,3 +1,4 @@
+import { brandCategoryLinks } from '../lib/brandListingDiscovery'
 import { useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useParams, useSearchParams } from 'react-router-dom'
 import BrandPageHero from '../components/brands/BrandPageHero'
@@ -50,7 +51,9 @@ function BrandMarketplaceSection({
   brand,
   listings,
   buyerConfig,
+  inventory,
 }) {
+  const categoryLinks = brandCategoryLinks(inventory || listings)
   const gridRef = useRef(null)
   const hasListings = listings.length > 0
   const capacity = useOneRowListingCapacity(gridRef, {
@@ -85,6 +88,14 @@ function BrandMarketplaceSection({
           <p className="brand-page__section-lede">{lede}</p>
         </div>
       </div>
+
+      {categoryLinks.length > 0 && (
+        <nav className="brand-page__shop-types" aria-label="Shop by equipment type">
+          {categoryLinks.map(({ label, href }) => (
+            <Link key={href} to={href}>{label}</Link>
+          ))}
+        </nav>
+      )}
 
       {hasListings ? (
         <ListingAnalyticsList
@@ -336,6 +347,7 @@ export default function BrandPage() {
         <BrandMarketplaceSection
           brand={brand}
           listings={listings}
+          inventory={payload.inventory}
           buyerConfig={buyerConfig}
         />
 

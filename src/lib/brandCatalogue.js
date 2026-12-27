@@ -16,8 +16,8 @@ import {
   formatValuationRange,
   getEquipmentProductCompletionStatus,
 } from './equipmentValuation.js'
-import { enrichListingWithImages } from './listingImages.js'
-import { attachPublicAvailabilityToListings } from './listings.js'
+import { fetchActiveListings } from './listings.js'
+import { BRAND_CANDIDATE_LIMIT, brandInventoryHref, selectBrandInventory } from './brandListingDiscovery.js'
 import { isSupabaseConfigured, supabase } from './supabase.js'
 import {
   aggregateBrandCategories,
@@ -30,7 +30,6 @@ import {
   getBrandDisplayName,
   getBrandPagePath,
   getBrandSlug,
-  getBrowseBrandFilterHref,
   getProductSeriesLabel,
   formatPublicCanonicalProductDisplayName,
   isPublicBrandCatalogueProduct,
@@ -115,7 +114,7 @@ export async function fetchActiveListingBrandCounts() {
     if (!data?.length) break
 
     for (const row of data) {
-      const key = normalizeBrandKey(row.brand)
+      const key = resolveBrandRegistryEntry(row.brand)?.key || normalizeBrandKey(row.brand)
       if (!key) continue
       countsByKey[key] = (countsByKey[key] || 0) + 1
     }
@@ -125,29 +124,6 @@ export async function fetchActiveListingBrandCounts() {
   }
 
   return { countsByKey, error: null }
-}
-
-async function fetchActiveListingsForBrand(brandName, { limit = 8 } = {}) {
-  if (!isSupabaseConfigured || !supabase) {
-    return { data: [], error: new Error('Supabase is not configured.') }
-  }
-
-  const { data, error } = await supabase
-    .from('listings_public_browse')
-    .select('*, listing_images(id, storage_path, sort_order)')
-    .eq('status', 'active')
-    .eq('brand', brandName)
-    .order('created_at', { ascending: false })
-    .order('sort_order', { ascending: true, foreignTable: 'listing_images' })
-    .limit(limit)
-    .limit(1, { foreignTable: 'listing_images' })
-
-  if (error) return { data: [], error }
-
-  return {
-    data: await attachPublicAvailabilityToListings((data ?? []).map(enrichListingWithImages)),
-    error: null,
-  }
 }
 
 export async function fetchBrandDirectory() {
@@ -201,22 +177,15 @@ export async function fetchBrandPageData(brandSlug, {
   const displayName = registry?.displayName || getBrandDisplayName(matchedProducts[0].brand)
   const listingBrand = registry?.displayName || matchedProducts[0].brand
 
-  let listingsResult = await fetchActiveListingsForBrand(listingBrand, { limit: listingLimit })
-  let listings = listingsResult.data ?? []
-  if (!listings.length && registry?.aliases?.length) {
-    for (const alias of registry.aliases) {
-      if (alias === listingBrand) continue
-      const aliasResult = await fetchActiveListingsForBrand(alias, { limit: listingLimit })
-      if (aliasResult.data?.length) {
-        listings = aliasResult.data
-        listingsResult = aliasResult
-        break
-      }
-    }
-  }
+  const listingsResult = await fetchActiveListings({
+    brands: [...new Set([listingBrand, ...(registry?.aliases ?? [])])],
+    limit: BRAND_CANDIDATE_LIMIT,
+  })
+  const inventory = selectBrandInventory(slug, listingsResult.data ?? [])
+  const listings = inventory.slice(0, listingLimit)
 
   const listingCountResult = await fetchActiveListingBrandCounts()
-  const listingCount = listingCountResult.countsByKey?.[registry?.key || normalizeBrandKey(displayName)] || listings.length
+  const listingCount = listingCountResult.countsByKey?.[registry?.key || normalizeBrandKey(displayName)] || inventory.length
 
   const brand = {
     key: registry?.key || normalizeBrandKey(displayName),
@@ -233,7 +202,7 @@ export async function fetchBrandPageData(brandSlug, {
     intro: buildBrandIntro(displayName, { slug }),
     productCount: matchedProducts.length,
     listingCount,
-    browseListingsHref: getBrowseBrandFilterHref(displayName),
+    browseListingsHref: brandInventoryHref(displayName, inventory),
   }
 
   return {
@@ -245,6 +214,7 @@ export async function fetchBrandPageData(brandSlug, {
     categories: aggregateBrandCategories(matchedProducts),
     series: aggregateBrandSeries(matchedProducts, resolveProductImageUrl),
     listings,
+    inventory,
     relatedBrands: buildRelatedBrands(displayName, productsResult.products, listingCountResult.countsByKey || {}),
     error: listingsResult.error || listingCountResult.error || null,
     lastmod: matchedProducts.reduce((latest, product) => {

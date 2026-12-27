@@ -63,6 +63,14 @@ export function filterListingsForIntent(rows, listingFilter = {}) {
         : null
 
     next = next.filter((row) => {
+      // A comparison with a refurbished price does not describe the item for sale.
+      if (search === 'refurbished') {
+        const title = String(row.title || '')
+        const description = String(row.description || '')
+        if (/\b(?:not|never|isn't|non)[\s-]+(?:been\s+)?refurbished\b/i.test(title + ' ' + description)) return false
+        return /\brefurbished\b/i.test(title)
+          || /\b(?:fully|recently|professionally|factory|newly|has been|was|is)\s+refurbished\b(?!\s+prices?\b)/i.test(description)
+      }
       const haystack = searchIn
         .map((field) => String(row?.[field] || ''))
         .join(' ')

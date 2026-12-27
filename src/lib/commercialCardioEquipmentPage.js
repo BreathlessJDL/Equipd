@@ -1,3 +1,4 @@
+import { renderLandingListingsHtml, selectPublicLandingListings } from './landingListingSeo.js'
 /**
  * Commercial Cardio Equipment landing page — content, SEO, and structured data.
  * Node-safe (no DOM). Shared by the React page and build-time prerender.
@@ -684,7 +685,8 @@ function renderGuideSectionHtml() {
 /**
  * Build SEO document for build-time prerender.
  */
-export function buildCommercialCardioEquipmentSeoDocument() {
+export function buildCommercialCardioEquipmentSeoDocument({ listings = [] } = {}) {
+  const selected = selectPublicLandingListings(listings, { rating: 'full_commercial', categorySlugs: COMMERCIAL_CARDIO_CATEGORY_SLUGS })
   const categoryLinks = COMMERCIAL_CARDIO_CATEGORIES.map(
     (category) =>
       `<li><a href="${escapeHtml(category.to)}">${escapeHtml(category.label)}</a> — ${escapeHtml(category.description)}</li>`,
@@ -729,6 +731,7 @@ export function buildCommercialCardioEquipmentSeoDocument() {
   <section aria-labelledby="seo-commercial-cardio-listings-heading">
     <h2 id="seo-commercial-cardio-listings-heading">${escapeHtml(COMMERCIAL_CARDIO_LISTINGS_HEADING)}</h2>
     <p>${escapeHtml(COMMERCIAL_CARDIO_LISTINGS_LEAD)}</p>
+    ${renderLandingListingsHtml({ listings: selected })}
     <p><a href="${escapeHtml(COMMERCIAL_CARDIO_BROWSE_PATH)}">${escapeHtml(COMMERCIAL_CARDIO_LISTINGS_CTA)}</a></p>
   </section>
   <section aria-labelledby="seo-commercial-cardio-categories-heading">

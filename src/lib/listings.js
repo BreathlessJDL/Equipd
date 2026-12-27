@@ -1150,6 +1150,7 @@ export async function attachPublicAvailabilityToListings(listings) {
 
 export async function fetchActiveListings({
   search = '',
+  includeDescription = false,
   categoryId = '',
   categoryIds = [],
   condition = '',
@@ -1220,6 +1221,7 @@ export async function fetchActiveListings({
 
   const directResult = await fetchActiveListingsDirect({
     search,
+    includeDescription,
     categoryIds: resolvedCategoryIds,
     conditions: resolvedConditions,
     brands: resolvedBrands,
@@ -1250,6 +1252,7 @@ export async function fetchActiveListings({
 
 async function fetchActiveListingsDirect({
   search = '',
+  includeDescription = false,
   categoryId = '',
   categoryIds = [],
   condition = '',
@@ -1270,7 +1273,7 @@ async function fetchActiveListingsDirect({
   const resolvedBrands = brands.length > 0 ? brands : brand.trim() ? [brand.trim()] : []
 
   const structuredLocation = await supportsStructuredListingLocation()
-  const cardFields = await getCardListingSelectFields()
+  const cardFields = (await getCardListingSelectFields()) + (includeDescription ? ', description' : '')
   const parsedSort = parseListingSort(sort, { hasLocationSearch, allowNearestWithoutLocation: true })
   const { column, ascending } = getSortDbOrder(parsedSort, { hasLocationSearch })
 

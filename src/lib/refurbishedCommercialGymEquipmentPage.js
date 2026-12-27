@@ -53,7 +53,7 @@ export const REFURBISHED_COMMERCIAL_CONTENT = Object.freeze(enrichLandingContent
   secondaryCta: { to: VALUATION_PATH, label: 'Value Your Equipment' },
   searchLabel: 'Search refurbished commercial equipment',
   heroTrustItems: ['Buyer Protection', 'Secure payments', 'Dealer and gym stock'],
-  listingFilter: { rating: 'full_commercial', search: 'refurbished' },
+  listingFilter: { rating: 'full_commercial', search: 'refurbished', searchIn: ['title', 'brand', 'model', 'description'] },
   browsePath: REFURBISHED_COMMERCIAL_BROWSE_PATH,
   listingsNote: 'Live marketplace',
   listingsHeading: 'Latest Refurbished Commercial Listings',
@@ -379,6 +379,6 @@ export const REFURBISHED_COMMERCIAL_CONTENT = Object.freeze(enrichLandingContent
   ],
 }, LINK_RULES.refurbishedCommercial))
 
-export function buildRefurbishedCommercialGymEquipmentSeoDocument() {
-  return buildCategoryLandingSeoDocument(REFURBISHED_COMMERCIAL_CONTENT)
+export function buildRefurbishedCommercialGymEquipmentSeoDocument(options) {
+  return buildCategoryLandingSeoDocument(REFURBISHED_COMMERCIAL_CONTENT, options)
 }

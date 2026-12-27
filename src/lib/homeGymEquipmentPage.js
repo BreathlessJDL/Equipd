@@ -1,3 +1,4 @@
+import { renderLandingListingsHtml, selectPublicLandingListings } from './landingListingSeo.js'
 /**
  * Home Gym Equipment landing page — content, SEO, and structured data.
  * Node-safe (no DOM). Shared by the React page and build-time prerender.
@@ -605,7 +606,8 @@ function renderGuideSectionHtml() {
 /**
  * Build SEO document for build-time prerender.
  */
-export function buildHomeGymEquipmentSeoDocument() {
+export function buildHomeGymEquipmentSeoDocument({ listings = [] } = {}) {
+  const selected = selectPublicLandingListings(listings, { rating: 'home_use' })
   const categoryLinks = HOME_CATEGORIES.map(
     (category) =>
       `<li><a href="${escapeHtml(category.to)}">${escapeHtml(category.label)}</a> — ${escapeHtml(category.description)}</li>`,
@@ -649,6 +651,7 @@ export function buildHomeGymEquipmentSeoDocument() {
   <section aria-labelledby="seo-home-listings-heading">
     <h2 id="seo-home-listings-heading">${escapeHtml(HOME_LISTINGS_HEADING)}</h2>
     <p>${escapeHtml(HOME_LISTINGS_LEAD)}</p>
+    ${renderLandingListingsHtml({ listings: selected })}
     <p><a href="${escapeHtml(HOME_BROWSE_PATH)}">${escapeHtml(HOME_LISTINGS_CTA)}</a></p>
   </section>
   <section aria-labelledby="seo-home-categories-heading">

@@ -30,6 +30,7 @@ const listings = Array.from({ length: 14 }, (_, index) => ({
 
 const doc = buildBuyUsedGymEquipmentSeoDocument({ listings })
 const listingHrefs = [...doc.bodyHtml.matchAll(/href="(\/listings\/[^"]+)"/g)].map((m) => m[1])
+  .filter(href => listings.some(listing => href === '/listings/' + listing.slug))
 
 assert(listingHrefs.length === 12, `prerender exposes up to 12 listing links (got ${listingHrefs.length})`)
 assert(doc.bodyHtml.indexOf(BUY_LISTINGS_HEADING) < doc.bodyHtml.indexOf('How buying on Equipd works'), 'inventory before journey in prerender')

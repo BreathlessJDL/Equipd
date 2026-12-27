@@ -70,10 +70,11 @@ export const BUY_HERO_TRUST_ITEMS = Object.freeze([
   'Sellers across the UK',
 ])
 
-/** Latest marketplace inventory shown directly under the hero. */
+/** Bound the candidate pool to one public Browse query. */
 export const BUY_LISTINGS_LIMIT = 12
+export const BUY_CANDIDATE_LIMIT = BUY_LISTINGS_LIMIT * 4
 export const BUY_LISTINGS_NOTE = 'Live marketplace'
-export const BUY_LISTINGS_HEADING = 'Latest used gym equipment'
+export const BUY_LISTINGS_HEADING = 'Used gym equipment for sale'
 export const BUY_LISTINGS_LEAD =
   'Browse equipment currently listed by sellers on Equipd.'
 export const BUY_LISTINGS_CTA = 'View all equipment'
@@ -181,6 +182,12 @@ export const BUY_LOCATION_HUBS = Object.freeze([
   { id: 'leeds', label: 'Leeds', description: 'West Yorkshire listings', to: '/listings/leeds' },
   { id: 'manchester', label: 'Manchester', description: 'Greater Manchester listings', to: '/listings/manchester' },
   { id: 'london', label: 'London', description: 'London and nearby towns', to: '/listings/london' },
+  { id: 'glasgow', label: 'Glasgow', description: 'Glasgow and nearby towns', to: '/listings/glasgow' },
+  { id: 'sheffield', label: 'Sheffield', description: 'South Yorkshire listings', to: '/listings/sheffield' },
+  { id: 'bristol', label: 'Bristol', description: 'Bristol and nearby towns', to: '/listings/bristol' },
+  { id: 'liverpool', label: 'Liverpool', description: 'Merseyside listings', to: '/listings/liverpool' },
+  { id: 'newcastle', label: 'Newcastle', description: 'Tyneside listings', to: '/listings/newcastle' },
+  { id: 'cardiff', label: 'Cardiff', description: 'Cardiff and nearby towns', to: '/listings/cardiff' },
 ])
 
 export const BUY_CONTEXT_HUBS = Object.freeze([
@@ -578,21 +585,34 @@ export function buildBuyUsedGymEquipmentWebPageSchema() {
   }
 }
 
-/**
- * Sort newest-first active public listings for the Buy hub (client + prerender).
- * @param {Array<object>} listings
- * @param {{ limit?: number }} [options]
- */
+// Prefer different categories and manufacturers before filling spare slots by recency.
+// Use the same created_at ordering as the public Browse query.
 export function selectBuyHubListings(listings = [], { limit = BUY_LISTINGS_LIMIT } = {}) {
-  return (Array.isArray(listings) ? listings : [])
+  const candidates = (Array.isArray(listings) ? listings : [])
     .filter(isActivePublicListingCandidate)
-    .slice()
-    .sort((a, b) => {
-      const ta = Date.parse(a?.published_at || a?.created_at || 0) || 0
-      const tb = Date.parse(b?.published_at || b?.created_at || 0) || 0
-      return tb - ta
-    })
-    .slice(0, Math.max(0, limit))
+    .sort((a, b) => Date.parse(b.created_at || b.published_at || 0)
+      - Date.parse(a.created_at || a.published_at || 0) || a.slug.localeCompare(b.slug))
+    .slice(0, BUY_CANDIDATE_LIMIT)
+  const categories = new Set()
+  const brands = new Set()
+  const selected = new Map()
+  for (const pass of ['distinct', 'category', 'brand', 'fill']) {
+    for (const row of candidates) {
+      if (selected.size >= limit) break
+      if (selected.has(row.slug)) continue
+      const category = row.category?.slug || row.category?.name?.toLowerCase()
+      const brand = row.brand?.trim().toLowerCase()
+      const newCategory = category && category !== 'other' && !categories.has(category)
+      const newBrand = brand && brand !== 'other' && !brands.has(brand)
+      if (pass === 'distinct' && !(newCategory && newBrand)) continue
+      if (pass === 'category' && !newCategory) continue
+      if (pass === 'brand' && !newBrand) continue
+      selected.set(row.slug, row)
+      categories.add(category)
+      brands.add(brand)
+    }
+  }
+  return [...selected.values()]
 }
 
 /**

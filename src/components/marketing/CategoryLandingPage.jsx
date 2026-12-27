@@ -118,6 +118,7 @@ export default function CategoryLandingPage({ content }) {
           rating: listingFilter.rating || '',
           categoryIds,
           search: listingFilter.search || '',
+          includeDescription: listingFilter.searchIn?.includes('description'),
           sort: 'newest',
           // Over-fetch when post-filtering so description-only matches can be dropped.
           limit:
