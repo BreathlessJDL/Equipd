@@ -122,8 +122,8 @@
   ],
   "functions": {
     "api/social-artwork.js": {
-      "includeFiles": "{public/fonts/inter-latin.woff2,public/email/equipd-full-logo.png,node_modules/@sparticuz/chromium/bin/**}",
-      "maxDuration": 60
+      "includeFiles": "{public/fonts/inter-latin.woff2,public/email/equipd-full-logo.png,node_modules/@sparticuz/chromium/bin/**,node_modules/@ffmpeg-installer/linux-x64/ffmpeg}",
+      "maxDuration": 120
     },
     "api/public-listing-page.js": {
       "includeFiles": "dist/index.html"

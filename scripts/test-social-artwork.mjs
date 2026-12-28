@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+import { execFileSync } from 'node:child_process'
+import { renderSocialVideo } from './lib/renderSocialVideo.mjs'
 import assert from 'node:assert/strict'
 import { readFileSync } from 'node:fs'
 import handler from '../api/social-artwork.js'
@@ -47,12 +49,28 @@ test('disabled route fails closed before network access', async () => {
   assert.match(headers['Cache-Control'], /no-store/)
   assert.match(headers['X-Robots-Tag'], /noindex/)
 })
-test('all four Option 2 PNG dimensions offline', async () => {
+test('TikTok output uses the same validated stock and refuses incomplete slides', async () => {
+  const video = { ...query, format: 'tiktok.mp4' }
+  assert.deepEqual(artworkData(row, video, now), item)
+  assert.equal(artworkData({ ...row, status: 'sold' }, video, now), null)
+  assert.equal(artworkData(row, { ...video, price: '1' }, now), null)
+  await assert.rejects(renderSocialVideo([]), /Invalid TikTok slides/)
+})
+test('four Option 2 PNGs and a silent 15-second vertical H.264 video offline', async () => {
+  const slides = []
   const fixture = 'data:image/png;base64,' + readFileSync('public/email/equipd-full-logo.png', 'base64')
   for (const format of formats) {
     const png = await renderSlide(item, format, fixture)
     assert.equal(png.toString('ascii', 1, 4), 'PNG')
     assert.equal(png.readUInt32BE(16), 1080)
     assert.equal(png.readUInt32BE(20), format === 'instagram' ? 1350 : 1920)
+    if (format !== 'instagram') slides.push(png)
   }
+  const input = await renderSocialVideo(slides)
+  const { streams } = JSON.parse(execFileSync('ffprobe', [
+    '-v', 'error', '-count_frames', '-show_entries', 'stream=codec_name,width,height,duration,nb_read_frames',
+    '-of', 'json', 'pipe:0',
+  ], { input }))
+  assert.deepEqual(streams, [{ codec_name: 'h264', width: 1080, height: 1920,
+    duration: '15.000000', nb_read_frames: '450' }])
 })

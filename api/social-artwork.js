@@ -4,6 +4,7 @@ import process from 'node:process'
 import { createClient } from '@supabase/supabase-js'
 import { artworkData, validRequest } from '../src/lib/socialArtwork.js'
 import { renderSlide } from '../scripts/lib/renderSocialArtwork.mjs'
+import { renderSocialVideo } from '../scripts/lib/renderSocialVideo.mjs'
 
 // Only reuse exact pixels on the same worker. Eligibility and source bytes
 // are checked on every request, including a simultaneous Planable import.
@@ -11,11 +12,19 @@ const recent = new Map()
 function renderOnce(item, format, photo) {
   const key = createHash('sha256').update(JSON.stringify([item, format])).update(photo).digest('hex')
   if (recent.has(key)) return recent.get(key)
-  const result = renderSlide(item, format, photo).catch(error => {
+  const render = async () => {
+    if (format !== 'tiktok.mp4') return renderSlide(item, format, photo)
+    const slides = []
+    for (const slide of ['tiktok-1', 'tiktok-2', 'tiktok-3']) {
+      slides.push(await renderOnce(item, slide, photo))
+    }
+    return renderSocialVideo(slides)
+  }
+  const result = render().catch(error => {
     if (recent.get(key) === result) recent.delete(key)
     throw error
   })
-  if (recent.size >= 4) recent.delete(recent.keys().next().value)
+  if (recent.size >= 5) recent.delete(recent.keys().next().value)
   recent.set(key, result)
   return result
 }
@@ -57,10 +66,12 @@ export default async function handler(req, res) {
     stage = 'photo'
     const photo = await downloadPhoto(new URL('/storage/v1/object/public/listing-images/' + item.path, url))
     stage = 'render'
-    const png = await renderOnce(item, req.query.format, photo)
-    if (png.length > 4400000) return res.status(422).end()
-    res.setHeader('Content-Type', 'image/png')
-    return res.status(200).end(png)
+    const media = await renderOnce(item, req.query.format, photo)
+    if (media.length > 4400000) return res.status(422).end()
+    const video = req.query.format === 'tiktok.mp4'
+    if (video) res.setHeader('Content-Disposition', 'inline; filename="equipd-tiktok.mp4"')
+    res.setHeader('Content-Type', video ? 'video/mp4' : 'image/png')
+    return res.status(200).end(media)
   } catch (error) {
     console.error('Social artwork generation failed', req.query.format, stage, error.name,
       error.message?.split('\n')[0].replace(/(?:https?:|data:)\S+/g, '[resource]').slice(0, 140))

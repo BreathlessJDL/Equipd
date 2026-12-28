@@ -6,7 +6,7 @@ const filePattern = /^[a-zA-Z0-9_-]{1,100}\.(?:jpe?g|webp|png)$/i
 export function validRequest({ slug, photo, price, format }) {
   return [slug, photo, price, format].every(value => typeof value === 'string') &&
     /^[a-z0-9-]{1,180}$/.test(slug) && filePattern.test(photo) &&
-    /^[1-9]\d{0,8}$/.test(price) && formats.includes(format)
+    /^[1-9]\d{0,8}$/.test(price) && (formats.includes(format) || format === 'tiktok.mp4')
 }
 
 // Only a public town and equipment identifiers. Never fall back to free-form addresses or descriptions.
