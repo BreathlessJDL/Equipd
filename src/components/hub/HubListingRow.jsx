@@ -14,6 +14,7 @@ import {
   HubItemTitle,
 } from './HubItemRow'
 import './HubItemRow.css'
+import ListingShare from '../WebsiteListingShare'
 import { HubEmptyState } from './HubEmptyState'
 import { EQUIPD_ICON_VARIANT } from '../../lib/equipdIconVariants'
 import { formatPricePence } from '../../lib/listings'
@@ -72,6 +73,7 @@ function HubListingRow({
           {listingUrl && !isDraft ? <HubViewListingAction to={listingUrl} /> : null}
           {orderUrl ? <HubViewOrderAction to={orderUrl} /> : null}
           {conversationUrl ? <HubViewConversationAction to={conversationUrl} /> : null}
+          <ListingShare listing={listing} />
         </HubItemNavActions>
       }
     />

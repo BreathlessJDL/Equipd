@@ -1,6 +1,7 @@
 import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 import { useEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import ListingShare from '../components/WebsiteListingShare'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import '../components/ListingDetail.css'
 import '../components/PageStub.css'
 import {
@@ -56,6 +57,13 @@ import { canReportListing, REPORT_TYPES } from '../lib/reports'
 function ListingDetailPage() {
   const navigate = useNavigate()
   const { slug } = useParams()
+  const location = useLocation()
+  const shareFormat = /^#share-(story|post|link)$/.exec(location.hash)?.[1]
+  const handoffSlug = useRef(null)
+  useEffect(() => {
+    if (shareFormat) handoffSlug.current = slug
+    else if (slug !== handoffSlug.current) handoffSlug.current = null
+  }, [slug, shareFormat])
   const { user } = useAuth()
   const { requireAuth } = useRequireAuth()
   const profileLocation = useProfileBrowseLocation()
@@ -246,12 +254,12 @@ function ListingDetailPage() {
   useEffect(() => {
     if (!analyticsReady || !listing?.id) return
     if (isListingOwner(listing, user?.id)) return
-    trackViewItem(listing)
+    if (handoffSlug.current !== listing.slug) trackViewItem(listing)
   }, [analyticsReady, listing, user?.id])
 
   useEffect(() => {
     if (loading || !slug || !listing || listing.status !== 'active') return undefined
-    if (incrementedSlugRef.current === slug) return undefined
+    if (handoffSlug.current === slug || incrementedSlugRef.current === slug) return undefined
 
     incrementedSlugRef.current = slug
     let active = true
@@ -491,6 +499,11 @@ function ListingDetailPage() {
           Make an offer
         </button>
       ) : null}
+
+      <ListingShare listing={listing} initial={shareFormat}
+        published={isOwner && location.state?.publishedListing === listing.slug}
+        dismiss={() => navigate(location.pathname + location.search + (shareFormat ? '' : location.hash), { replace: true, state: null })}
+      />
 
       {canContactSeller ? (
         <ListingDetailSaveButton listing={listing} onSavedChange={handleSavedChange} />

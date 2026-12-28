@@ -426,7 +426,9 @@ function AddListingPage() {
 
     const statusLabel = status === 'active' ? 'published' : 'saved as draft'
     setFormSuccess(`Listing ${statusLabel}. Redirecting…`)
-    navigate(`/listings/${result.listing.slug}`, { replace: true })
+    navigate(`/listings/${result.listing.slug}`, {
+      replace: true, state: status === 'active' ? { publishedListing: result.listing.slug } : null,
+    })
   }
 
   async function handleSaveDraftAndLeave() {

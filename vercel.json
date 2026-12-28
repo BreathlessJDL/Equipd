@@ -121,6 +121,9 @@
     }
   ],
   "functions": {
+    "api/listing-share-image.js": {
+      "includeFiles": "{public/fonts/inter-latin.woff2,public/brand-logos/equipd-full-logo.webp}"
+    },
     "api/social-artwork.js": {
       "includeFiles": "{public/fonts/inter-latin.woff2,public/email/equipd-full-logo.png,scripts/lib/afterburn.m4a,node_modules/@sparticuz/chromium/bin/**,node_modules/@ffmpeg-installer/linux-x64/ffmpeg}",
       "maxDuration": 120

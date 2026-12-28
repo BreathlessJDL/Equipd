@@ -4,6 +4,7 @@ import { isHistoricalQaListingId } from '../../supabase/functions/_shared/histor
  * Node-safe (no DOM / Supabase). Sellers do not enter separate SEO text.
  */
 
+import { shareableListing } from './listingShare.js'
 import { EQUIPD_SITE_ORIGIN } from './brandCatalogueCore.js'
 import { formatListingLocationCard } from './listingLocation.js'
 import {
@@ -288,6 +289,10 @@ export function buildListingPageSeo({ listing, equipmentProduct = null, now = ne
     : (indexable ? 'index, follow' : 'noindex, follow')
   const titleWithSite = `${titleForHook} | Equipd`
   const resolvedSocialImage = socialImage || getEquipdDefaultSocialImageUrl()
+  const ticket = socialImage && shareableListing(listing)
+    ? EQUIPD_SITE_ORIGIN + '/api/listing-share-image?slug=' + encodeURIComponent(listing.slug)
+      + '&v=' + encodeURIComponent(listing.updated_at || listing.price_pence)
+    : null
 
   return {
     titleForHook,
@@ -301,7 +306,10 @@ export function buildListingPageSeo({ listing, equipmentProduct = null, now = ne
       title: titleWithSite,
       description,
       url: canonicalUrl,
-      image: resolvedSocialImage,
+      image: ticket || resolvedSocialImage,
+      imageWidth: ticket ? 1200 : null,
+      imageHeight: ticket ? 630 : null,
+      imageAlt: ticket ? listing.title : null,
       fallbackImage: true,
     }),
     imageAlt: buildListingImageAltText(listing, { equipmentProduct }),

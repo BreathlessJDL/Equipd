@@ -272,7 +272,9 @@ function EditListingPage() {
 
     if (redirect) {
       setFormSuccess(successMessage)
-      navigate(`/listings/${data.slug}`, { replace: true })
+      navigate(`/listings/${data.slug}`, {
+        replace: true, state: listing.status === 'draft' && targetStatus === 'active' ? { publishedListing: data.slug } : null,
+      })
       return { ok: true }
     }
 

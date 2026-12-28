@@ -173,8 +173,12 @@ assertEqual(
   'https://cdn.example.com/listings/proform-main.jpg',
   'primary image used for social',
 )
-assertEqual(seo.openGraph['og:image'], 'https://cdn.example.com/listings/proform-main.jpg', 'og:image set')
-assertEqual(seo.openGraph['twitter:image'], 'https://cdn.example.com/listings/proform-main.jpg', 'twitter:image set')
+const ticket = 'https://www.equipd.co.uk/api/listing-share-image?slug=proform-tour-de-france-clc-manchester&v=45000'
+assertEqual(seo.openGraph['og:image'], ticket, 'og:image uses ticket')
+assertEqual(seo.openGraph['twitter:image'], ticket, 'twitter:image uses ticket')
+assertEqual(seo.openGraph['og:image:width'], '1200', 'ticket width')
+assertEqual(seo.openGraph['og:image:height'], '630', 'ticket height')
+assertEqual(seo.socialImage, structuredListing.primary_image_url, 'preload keeps original photo')
 assertEqual(seo.openGraph['twitter:card'], 'summary_large_image', 'large image card when image present')
 
 const noImageSeo = buildListingPageSeo({ listing: noImageListing })
