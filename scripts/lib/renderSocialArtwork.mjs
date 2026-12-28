@@ -119,41 +119,49 @@ function slide({ town, category, name, price, used }, format, photo) {
 
 // Bound peak memory on a shared Vercel instance during a multi-slide import.
 let pending = Promise.resolve()
-export function renderSlide(item, format, photo) {
+export function renderSlide(item, format, photo, overlayOnly = false) {
   const result = pending.then(async () => {
     try {
-      return await capture(item, format, photo)
+      return await capture(item, format, photo, overlayOnly)
     } catch (error) {
       // Rendering is read-only. Retry a terminated browser once with a fresh process.
       if (!/Target page, context or browser has been closed|Target crashed|Unable to capture screenshot/.test(error.message)) throw error
-      return capture(item, format, photo)
+      return capture(item, format, photo, overlayOnly)
     }
   })
   pending = result.then(() => undefined, () => undefined)
   return result
 }
 
-async function capture(item, format, photo) {
-  const height = format === 'instagram' ? 1350 : 1920
+export async function cropPhoto(photo, height, closeUp, video = false) {
   // Trim off-canvas pixels before Chromium decodes the image. Keep extra
   // resolution for the belt close-up and preserve its vertical crop origin.
-  const closeUp = format === 'tiktok-2' && /^treadmills?$/i.test(item.category)
   const input = Buffer.from(photo.slice(photo.indexOf(',') + 1), 'base64')
   const frame = sharp(input, { limitInputPixels: 40000000 }).autoOrient()
   const { autoOrient: dimensions } = await frame.metadata()
   const scale = Math.min(dimensions.width / 1080, dimensions.height / height)
   const width = Math.max(1, Math.floor(1080 * scale))
   const cropHeight = Math.max(1, Math.floor(height * scale))
-  const resized = await frame.extract({
+  const cropped = frame.extract({
     left: Math.round((dimensions.width - width) / 2),
     top: Math.round((dimensions.height - cropHeight) * (closeUp ? 0.85 : 0.5)),
     width, height: cropHeight,
-  }).resize(closeUp ? 1782 : 1080, closeUp ? 3168 : height)
+  })
+  if (video) return cropped.resize(2160, 3840).removeAlpha().png().toBuffer()
+  return cropped.resize(closeUp ? 1782 : 1080, closeUp ? 3168 : height)
     .jpeg({ quality: 95, chromaSubsampling: '4:4:4' }).toBuffer()
+}
+
+async function capture(item, format, photo, overlayOnly) {
+  const height = format === 'instagram' ? 1350 : 1920
+  const closeUp = format === 'tiktok-2' && /^treadmills?$/i.test(item.category)
+  const resized = overlayOnly ? null : await cropPhoto(photo, height, closeUp)
   const browser = await launch()
   try {
     const page = await browser.newPage({ offline: true, viewport: { width: 1080, height } })
-    await page.setContent(slide(item, format, 'data:image/jpeg;base64,' + resized.toString('base64')))
+    const html = slide(item, format, resized ? 'data:image/jpeg;base64,' + resized.toString('base64') : logo)
+    await page.setContent(html)
+    if (overlayOnly) await page.addStyleTag({ content: 'body,article.n{background:transparent}.photo{display:none}' })
     await page.evaluate(async () => {
       await Promise.all(Array.from(document.images, img => img.decode()))
       await document.fonts.ready
@@ -169,7 +177,7 @@ async function capture(item, format, photo) {
         }
       }
     })
-    return await page.screenshot({ type: 'png' })
+    return await page.screenshot({ type: 'png', omitBackground: overlayOnly })
   } finally {
     await browser.close()
   }

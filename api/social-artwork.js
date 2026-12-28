@@ -16,9 +16,9 @@ function renderOnce(item, format, photo) {
     if (format !== 'tiktok.mp4') return renderSlide(item, format, photo)
     const slides = []
     for (const slide of ['tiktok-1', 'tiktok-2', 'tiktok-3']) {
-      slides.push(await renderOnce(item, slide, photo))
+      slides.push(await renderSlide(item, slide, photo, true))
     }
-    return renderSocialVideo(slides)
+    return renderSocialVideo(slides, photo, item.category)
   }
   const result = render().catch(error => {
     if (recent.get(key) === result) recent.delete(key)

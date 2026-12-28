@@ -56,7 +56,7 @@ test('TikTok output uses the same validated stock and refuses incomplete slides'
   assert.equal(artworkData(row, { ...video, price: '1' }, now), null)
   await assert.rejects(renderSocialVideo([]), /Invalid TikTok slides/)
 })
-test('four Option 2 PNGs and a silent 15-second vertical H.264 video offline', async () => {
+test('four Option 2 PNGs and a 15-second vertical video with the approved Afterburn mix', async () => {
   const slides = []
   const fixture = 'data:image/png;base64,' + readFileSync('public/email/equipd-full-logo.png', 'base64')
   for (const format of formats) {
@@ -64,13 +64,21 @@ test('four Option 2 PNGs and a silent 15-second vertical H.264 video offline', a
     assert.equal(png.toString('ascii', 1, 4), 'PNG')
     assert.equal(png.readUInt32BE(16), 1080)
     assert.equal(png.readUInt32BE(20), format === 'instagram' ? 1350 : 1920)
-    if (format !== 'instagram') slides.push(png)
+    if (format !== 'instagram') slides.push(await renderSlide(item, format, fixture, true))
   }
-  const input = await renderSocialVideo(slides)
+  const input = await renderSocialVideo(slides, fixture, item.category)
+  assert.ok(input.length <= 4400000)
   const { streams } = JSON.parse(execFileSync('ffprobe', [
     '-v', 'error', '-count_frames', '-show_entries', 'stream=codec_name,width,height,duration,nb_read_frames',
     '-of', 'json', 'pipe:0',
   ], { input }))
-  assert.deepEqual(streams, [{ codec_name: 'h264', width: 1080, height: 1920,
-    duration: '15.000000', nb_read_frames: '450' }])
+  assert.equal(streams.length, 2)
+  assert.deepEqual(streams[0], { codec_name: 'h264', width: 1080, height: 1920,
+    duration: '15.000000', nb_read_frames: '450' })
+  assert.equal(streams[1].codec_name, 'aac')
+  assert.equal(streams[1].duration, '15.000000')
+  const audioHash = execFileSync('ffmpeg', [
+    '-v', 'error', '-i', 'pipe:0', '-map', '0:a:0', '-c', 'copy', '-f', 'hash', '-hash', 'sha256', '-',
+  ], { input, encoding: 'utf8' })
+  assert.equal(audioHash.trim(), 'SHA256=0729d70ae97f830a8321fa5e5a8debc3618b5671e8ec05f12dba05c1f39a614e')
 })

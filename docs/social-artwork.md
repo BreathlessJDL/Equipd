@@ -16,7 +16,7 @@ The function stays off unless SOCIAL_ARTWORK_ENABLED=true. No scheduler, Planabl
 GET /api/social-artwork?slug=SLUG&price=PENCE&photo=FILENAME&format=FORMAT
 
 - instagram returns 1080 × 1350. tiktok-1, tiktok-2 and tiktok-3 each return 1080 × 1920 in slide order.
-- tiktok.mp4 renders those three slides as a silent 15-second vertical H.264 video for the TikTok draft. Use this single file in Planable. Local video tests require ffmpeg and ffprobe on PATH. The Linux production function bundles its encoder.
+- tiktok.mp4 renders those three slides as a 15-second vertical H.264 video with the approved Option 06 Afterburn instrumental from the Matrix review. Use this single file in Planable without additional music. Local video tests require ffmpeg and ffprobe on PATH. The Linux production function bundles its encoder and the original AAC mix.
 - Use one reviewed photo filename from the listing-images bucket. The renderer checks the filename against the selected listing, without accepting an external URL. Review the crop, rights, personal details and category tips before using any output. Treadmill copy assumes adjustable incline. Cross trainers have their own checks. Other categories use general condition and fit checks.
 - The upstream shortlist remains responsible for seller exclusions, demand signals and prioritising stock under 14 days. Recheck availability before posting. Imported copies cannot be recalled by this endpoint.
 - Hold the draft if any file fails. A 400 indicates invalid inputs, 404 a disabled or ineligible request, 422 an oversized output, and 502/503 a rendering or upstream failure. Never substitute raw images.
