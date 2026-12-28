@@ -38,16 +38,16 @@ export {
 }
 
 export const BUY_USED_GYM_EQUIPMENT_META_TITLE =
-  'Buy Used Gym Equipment for Sale Across the UK'
+  'Used Gym Equipment for Sale UK | Buy Second Hand'
 
 export const BUY_USED_GYM_EQUIPMENT_PAGE_TITLE =
   `${BUY_USED_GYM_EQUIPMENT_META_TITLE} | Equipd`
 
 /** Unique buyer-intent snippet — no unsupported inventory quantities. */
 export const BUY_USED_GYM_EQUIPMENT_META_DESCRIPTION =
-  'Buy used gym equipment from sellers across the UK. Browse live commercial and home listings, compare prices and complete purchases securely on Equipd.'
+  'Shop second-hand gym equipment across the UK. Compare used treadmills, weights, benches and commercial gym machines from independent sellers on Equipd.'
 
-export const BUY_USED_GYM_EQUIPMENT_H1 = 'Buy Used Gym Equipment'
+export const BUY_USED_GYM_EQUIPMENT_H1 = 'Used Gym Equipment for Sale'
 
 /** WebPage JSON-LD headline matches the visible H1. */
 const BUY_USED_GYM_EQUIPMENT_WEBPAGE_SCHEMA_HEADLINE = BUY_USED_GYM_EQUIPMENT_H1
@@ -55,7 +55,7 @@ const BUY_USED_GYM_EQUIPMENT_WEBPAGE_SCHEMA_HEADLINE = BUY_USED_GYM_EQUIPMENT_H1
 export const BUY_USED_GYM_EQUIPMENT_EYEBROW = 'Find your next machine'
 
 export const BUY_USED_GYM_EQUIPMENT_LEAD =
-  'Browse used gym equipment from sellers across the UK. Find commercial and home gym machines currently for sale, message sellers and buy with Buyer Protection.'
+  'Browse used gym equipment for your home or gym across the UK. Compare asking prices, check collection or delivery with the seller and make an offer on Equipd.'
 
 export const BUY_HERO_PRIMARY_CTA = Object.freeze({
   to: BROWSE_PATH,
@@ -74,7 +74,7 @@ export const BUY_HERO_TRUST_ITEMS = Object.freeze([
 export const BUY_LISTINGS_LIMIT = 12
 export const BUY_CANDIDATE_LIMIT = BUY_LISTINGS_LIMIT * 4
 export const BUY_LISTINGS_NOTE = 'Live marketplace'
-export const BUY_LISTINGS_HEADING = 'Used gym equipment for sale'
+export const BUY_LISTINGS_HEADING = 'Featured second-hand equipment'
 export const BUY_LISTINGS_LEAD =
   'Browse equipment currently listed by sellers on Equipd.'
 export const BUY_LISTINGS_CTA = 'View all equipment'
@@ -85,7 +85,16 @@ export const BUY_LISTINGS_LOADING_LABEL = 'Loading listings…'
 export const BUY_EQUIPMENT_TYPE_NOTE = 'Shop by type'
 export const BUY_EQUIPMENT_TYPE_HEADING = 'Shop used gym equipment by type'
 export const BUY_EQUIPMENT_TYPE_LEAD =
-  'Explore indexable equipment destinations for popular commercial and home gym categories.'
+  'Compare home and commercial equipment by type, from folding treadmills to cable machines.'
+
+export const BUY_SHORTCUTS = Object.freeze([
+  { label: 'Treadmills', to: '/used-commercial-treadmills', icon: 'treadmill-menu-icon.png' },
+  { label: 'Exercise bikes', to: '/used-commercial-exercise-bikes', icon: 'upright-bike-menu-icon.png' },
+  { label: 'Dumbbells', to: '/used-commercial-dumbbells', icon: 'dumbbells-menu-icon.png' },
+  { label: 'Benches', to: '/used-commercial-benches', icon: 'bench-menu-icon.svg' },
+  { label: 'Strength machines', to: '/commercial-strength-equipment', icon: 'pin-loaded-menu-icon.png' },
+  { label: 'Commercial equipment', to: '/commercial-gym-equipment', icon: 'multi-gym-menu-icon.png' },
+])
 
 /** Curated SEO landings only — every `to` must exist as an indexed route. */
 export const BUY_EQUIPMENT_TYPES = Object.freeze([
@@ -585,14 +594,31 @@ export function buildBuyUsedGymEquipmentWebPageSchema() {
   }
 }
 
-// Prefer different categories and manufacturers before filling spare slots by recency.
-// Use the same created_at ordering as the public Browse query.
+export const BUY_LOCAL_SHORTCUTS = BUY_LOCATION_HUBS.filter(({ id }) =>
+  ['glasgow', 'leeds', 'birmingham'].includes(id))
+
+function publishedTime(row) {
+  return Date.parse(row.created_at || row.published_at) || 0
+}
+
+function featureScore(row) {
+  const photo = row.primary_image_url || row.listing_images?.[0]?.url
+  const complete = photo && row.price_pence > 0
+  if (!complete) return 0
+  // December buyer demand highlighted treadmills, power racks and commercial kit.
+  const category = row.category?.slug || row.category_slug
+  return 1 + Number(category === 'treadmill' || category === 'squat-rack' || row.rating === 'full_commercial')
+}
+
 export function selectBuyHubListings(listings = [], { limit = BUY_LISTINGS_LIMIT } = {}) {
   const candidates = (Array.isArray(listings) ? listings : [])
     .filter(isActivePublicListingCandidate)
-    .sort((a, b) => Date.parse(b.created_at || b.published_at || 0)
-      - Date.parse(a.created_at || a.published_at || 0) || a.slug.localeCompare(b.slug))
+    .sort((a, b) => publishedTime(b) - publishedTime(a) || a.slug.localeCompare(b.slug))
     .slice(0, BUY_CANDIDATE_LIMIT)
+  const fortnight = 14 * 24 * 60 * 60 * 1000
+  const now = Date.now()
+  const ageBand = (row) => Math.floor((now - publishedTime(row)) / fortnight)
+  candidates.sort((a, b) => ageBand(a) - ageBand(b) || featureScore(b) - featureScore(a))
   const categories = new Set()
   const brands = new Set()
   const selected = new Map()
@@ -600,7 +626,7 @@ export function selectBuyHubListings(listings = [], { limit = BUY_LISTINGS_LIMIT
     for (const row of candidates) {
       if (selected.size >= limit) break
       if (selected.has(row.slug)) continue
-      const category = row.category?.slug || row.category?.name?.toLowerCase()
+      const category = row.category?.slug || row.category_slug || row.category?.name?.toLowerCase()
       const brand = row.brand?.trim().toLowerCase()
       const newCategory = category && category !== 'other' && !categories.has(category)
       const newBrand = brand && brand !== 'other' && !brands.has(brand)
@@ -788,6 +814,11 @@ export function buildBuyUsedGymEquipmentSeoDocument({ listings = [] } = {}) {
     <p><a href="${BUY_HERO_PRIMARY_CTA.to}">${escapeHtml(BUY_HERO_PRIMARY_CTA.label)}</a></p>
     <ul>${BUY_HERO_TRUST_ITEMS.map((item) => `<li>${escapeHtml(item)}</li>`).join('')}</ul>
   </header>
+  <nav aria-label="Shop by category">
+    ${BUY_SHORTCUTS.map(({ to, label }) => `<a href="${to}">${escapeHtml(label)}</a>`).join(' · ')}
+    <a href="#buy-locations-heading">Shop near you</a>
+    ${BUY_LOCAL_SHORTCUTS.map(({ to, label }) => `<a href="${to}">${escapeHtml(label)}</a>`).join(' · ')}
+  </nav>
   <section aria-labelledby="seo-buy-listings-heading">
     <p>${escapeHtml(BUY_LISTINGS_NOTE)}</p>
     <h2 id="seo-buy-listings-heading">${escapeHtml(BUY_LISTINGS_HEADING)}</h2>
@@ -812,9 +843,9 @@ export function buildBuyUsedGymEquipmentSeoDocument({ listings = [] } = {}) {
     <p>${escapeHtml(BUY_BRAND_LEAD)}</p>
     <ul>${brandItems}</ul>
   </section>
-  <section aria-labelledby="seo-buy-locations-heading">
+  <section aria-labelledby="buy-locations-heading">
     <p>${escapeHtml(BUY_LOCATION_NOTE)}</p>
-    <h2 id="seo-buy-locations-heading">${escapeHtml(BUY_LOCATION_HEADING)}</h2>
+    <h2 id="buy-locations-heading">${escapeHtml(BUY_LOCATION_HEADING)}</h2>
     <p>${escapeHtml(BUY_LOCATION_LEAD)}</p>
     <ul>${locationItems}</ul>
   </section>

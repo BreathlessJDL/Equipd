@@ -47,18 +47,18 @@ export {
 }
 
 export const COMMERCIAL_GYM_EQUIPMENT_META_TITLE =
-  'Commercial Gym Equipment for Sale & Trade-In | Equipd'
+  'Used Commercial Gym Equipment for Sale UK | Equipd'
 
 export const COMMERCIAL_GYM_EQUIPMENT_PAGE_TITLE =
   `${COMMERCIAL_GYM_EQUIPMENT_META_TITLE}`
 
 export const COMMERCIAL_GYM_EQUIPMENT_META_DESCRIPTION =
-  'Buy and sell used commercial gym equipment across the UK. Browse commercial fitness machines, check market values and purchase securely with Buyer Protection on Equipd.'
+  'Shop used commercial gym equipment for sale across the UK. Compare prices on treadmills, exercise bikes and strength machines, then make an offer on Equipd.'
 
-export const COMMERCIAL_GYM_EQUIPMENT_H1 = 'Commercial Gym Equipment'
+export const COMMERCIAL_GYM_EQUIPMENT_H1 = 'Used Commercial Gym Equipment for Sale'
 export const COMMERCIAL_GYM_EQUIPMENT_EYEBROW = 'Built for facilities'
 export const COMMERCIAL_GYM_EQUIPMENT_LEAD =
-  'Buy and sell professional commercial gym equipment through Equipd — the UK marketplace for commercial fitness machines, secure payments and Buyer Protection.'
+  'Find second-hand cardio and strength machines for your gym or studio. Compare prices, ask sellers about service history and arrange collection or delivery before making an offer.'
 
 export const COMMERCIAL_HERO_TRUST_ITEMS = Object.freeze([
   'Buyer Protection',
@@ -77,8 +77,8 @@ export const COMMERCIAL_PRIMARY_CTA = {
 }
 
 export const COMMERCIAL_SECONDARY_CTA = {
-  to: VALUATION_PATH,
-  label: 'Value Your Equipment',
+  to: BUY_USED_GYM_EQUIPMENT_PATH,
+  label: 'All Used Gym Equipment',
 }
 
 export const COMMERCIAL_CATEGORY_NOTE = 'Browse by type'
@@ -681,7 +681,7 @@ export function buildCommercialGymEquipmentSeoDocument({ listings = [] } = {}) {
     <p>${escapeHtml(COMMERCIAL_GYM_EQUIPMENT_LEAD)}</p>
     <p>
       <a href="${escapeHtml(COMMERCIAL_BROWSE_PATH)}">${escapeHtml(COMMERCIAL_PRIMARY_CTA.label)}</a>
-      · <a href="${escapeHtml(VALUATION_PATH)}">${escapeHtml(COMMERCIAL_SECONDARY_CTA.label)}</a>
+      · <a href="${escapeHtml(COMMERCIAL_SECONDARY_CTA.to)}">${escapeHtml(COMMERCIAL_SECONDARY_CTA.label)}</a>
     </p>
   </header>
   <section aria-labelledby="seo-commercial-listings-heading">

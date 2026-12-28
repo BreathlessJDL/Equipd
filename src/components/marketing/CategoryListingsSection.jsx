@@ -46,8 +46,8 @@ function CategoryListingsSection({
       {!loading && error && !hasListings ? <ErrorState compact>{error}</ErrorState> : null}
 
       {!loading && !error && !hasListings ? (
-        <EmptyState compact>
-          <p className="commercial-page__listings-empty">{emptyMessage}</p>
+        <EmptyState compact className="commercial-page__listings-empty">
+          {emptyMessage}
         </EmptyState>
       ) : null}
 

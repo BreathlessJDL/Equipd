@@ -32,6 +32,7 @@ export default function MarketingLandingHero({
   secondaryCta,
   searchId,
   searchLabel = 'Search equipment',
+  heroControls,
   trustItems = [],
 }) {
   const navigate = useNavigate()
@@ -61,35 +62,39 @@ export default function MarketingLandingHero({
 
         <LinkedCopy value={description} className="marketing-landing-hero__lead" />
 
-        <div className="marketing-landing-hero__actions">
-          <Link to={primaryCta.to} className="buy-page__btn buy-page__btn--primary">
-            {primaryCta.label}
-          </Link>
-          {secondaryCta?.to ? (
-            <Link to={secondaryCta.to} className="buy-page__btn buy-page__btn--secondary">
-              {secondaryCta.label}
-            </Link>
-          ) : null}
-        </div>
+        {heroControls ?? (
+          <>
+            <div className="marketing-landing-hero__actions">
+              <Link to={primaryCta.to} className="buy-page__btn buy-page__btn--primary">
+                {primaryCta.label}
+              </Link>
+              {secondaryCta?.to ? (
+                <Link to={secondaryCta.to} className="buy-page__btn buy-page__btn--secondary">
+                  {secondaryCta.label}
+                </Link>
+              ) : null}
+            </div>
 
-        <div className="marketing-landing-hero__search">
-          <label className="marketing-landing-hero__search-label" htmlFor={searchId}>
-            {searchLabel}
-          </label>
-          <div className="marketing-landing-hero__search-field">
-            <SearchIcon className="marketing-landing-hero__search-icon" />
-            <CanonicalEquipmentAutocomplete
-              id={searchId}
-              value={query}
-              onChange={setQuery}
-              selectedProduct={selectedProduct}
-              onSelectedProductChange={handleSelectedProductChange}
-              placeholder="Search brand or model…"
-              showImages
-              inputClassName="marketing-landing-hero__search-input"
-            />
-          </div>
-        </div>
+            <div className="marketing-landing-hero__search">
+              <label className="marketing-landing-hero__search-label" htmlFor={searchId}>
+                {searchLabel}
+              </label>
+              <div className="marketing-landing-hero__search-field">
+                <SearchIcon className="marketing-landing-hero__search-icon" />
+                <CanonicalEquipmentAutocomplete
+                  id={searchId}
+                  value={query}
+                  onChange={setQuery}
+                  selectedProduct={selectedProduct}
+                  onSelectedProductChange={handleSelectedProductChange}
+                  placeholder="Search brand or model…"
+                  showImages
+                  inputClassName="marketing-landing-hero__search-input"
+                />
+              </div>
+            </div>
+          </>
+        )}
 
         {trustItems.length > 0 ? (
           <ul className="marketing-landing-hero__trust" aria-label="Buying benefits">

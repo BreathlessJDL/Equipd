@@ -4,6 +4,8 @@
 import { existsSync, readFileSync } from 'node:fs'
 import { join } from 'node:path'
 import sharp from 'sharp'
+import { buildCommercialGymEquipmentSeoDocument } from '../src/lib/commercialGymEquipmentPage.js'
+import { EQUIPMENT_LANDING_PATH_SET } from '../src/lib/equipmentLandingDefs.js'
 import { formatPageTitle } from '../src/lib/pageTitles.js'
 import {
   BROWSE_PATH,
@@ -18,6 +20,9 @@ import {
   BUY_JOURNEY_STEPS,
   BUY_LISTINGS_HEADING,
   BUY_LOCATION_HUBS,
+  BUY_SHORTCUTS,
+  BUY_LOCAL_SHORTCUTS,
+  selectBuyHubListings,
   BUY_LISTINGS_LIMIT,
   BUY_USED_GYM_EQUIPMENT_H1,
   BUY_USED_GYM_EQUIPMENT_LEAD,
@@ -97,10 +102,33 @@ assert(
   (doc.bodyHtml.match(/href="\/listings\/(?:concept2-rower-demo-2|life-fitness-treadmill-demo-1)"/g) || []).length === 2,
   'exactly two active listing links prerendered from sample',
 )
-assert(
-  (doc.bodyHtml.match(/href="\/listings\/(birmingham|leeds|manchester|london)"/g) || []).length === 4,
-  'four city hub links prerendered',
-)
+const shortcuts = doc.bodyHtml.split('<nav aria-label="Shop by category">')[1]?.split('</nav>')[0]
+assert(shortcuts && doc.bodyHtml.indexOf(shortcuts) < doc.bodyHtml.indexOf(BUY_LISTINGS_HEADING), 'shortcuts above listings')
+assert(BUY_SHORTCUTS.length === 6 && BUY_LOCAL_SHORTCUTS.length === 3, 'category and city shortcuts')
+for (const { to } of [...BUY_SHORTCUTS, ...BUY_LOCAL_SHORTCUTS]) {
+  assert(shortcuts.includes(`href="${to}"`), `crawlable shortcut ${to}`)
+  assert(EQUIPMENT_LANDING_PATH_SET.has(to) || BUY_LOCATION_HUBS.some(hub => hub.to === to)
+    || ['/commercial-strength-equipment', '/commercial-gym-equipment'].includes(to), 'existing destination')
+}
+assert(doc.bodyHtml.includes('id="buy-locations-heading"'), 'local anchor target')
+for (const { to } of BUY_LOCATION_HUBS) assert(doc.bodyHtml.includes(`href="${to}"`), to)
+
+const featured = { status: 'active', price_pence: 15000, primary_image_url: '/photo.jpg',
+  created_at: new Date().toISOString(), category: { slug: 'treadmill' }, slug: 'treadmill-photo' }
+const pool = [
+  { ...featured, slug: 'missing-image', primary_image_url: null },
+  { ...featured, slug: 'older-machine', created_at: '2020-02-01' },
+  { ...featured, slug: 'sold-machine', status: 'sold' },
+  { ...featured, slug: 'another-item', category: { slug: 'other' } },
+  featured,
+]
+assert(selectBuyHubListings(pool, { limit: 1 })[0] === featured, 'fresh photographed demand category wins')
+assert(!selectBuyHubListings(pool).some(row => row.status === 'sold'), 'never feature sold stock')
+const commercial = buildCommercialGymEquipmentSeoDocument()
+assert(commercial.title === 'Used Commercial Gym Equipment for Sale UK | Equipd', 'commercial buyer title')
+assert(commercial.bodyHtml.includes('<h1>Used Commercial Gym Equipment for Sale</h1>'), 'commercial buyer heading')
+assert(commercial.bodyHtml.includes('href="/browse?rating=full_commercial"'), 'commercial filter retained')
+assert(commercial.bodyHtml.includes(`href="${VALUATION_PATH}"`), 'commercial valuation retained')
 assert(doc.bodyHtml.includes('/used-commercial-treadmills'), 'equipment type SEO link')
 assert(doc.bodyHtml.includes('/brands/life-fitness'), 'brand SEO link')
 assert(doc.bodyHtml.includes('/commercial-gym-equipment'), 'commercial hub link')
@@ -110,7 +138,7 @@ assert(doc.bodyHtml.includes('/listings/leeds'), 'leeds city hub link')
 assert(doc.bodyHtml.includes('/listings/manchester'), 'manchester city hub link')
 assert(doc.bodyHtml.includes('/listings/london'), 'london city hub link')
 assert(doc.bodyHtml.includes('Used gym equipment near you'), 'city section heading')
-assert(BUY_USED_GYM_EQUIPMENT_META_DESCRIPTION.startsWith('Buy used gym equipment'), 'meta starts with buy intent')
+assert(BUY_USED_GYM_EQUIPMENT_META_DESCRIPTION.startsWith('Shop second-hand gym equipment'), 'meta starts with buy intent')
 assert(!doc.bodyHtml.includes('/browse?category=treadmill'), 'no browse category filter cannibalisation')
 assert(!doc.bodyHtml.includes('/browse?rating=full_commercial'), 'no browse rating filter cannibalisation')
 assert(!/thousands of listings/i.test(doc.bodyHtml), 'no unsupported inventory claim in body')
@@ -168,7 +196,7 @@ assert(
   'hero trust items',
 )
 
-assert(BUY_USED_GYM_EQUIPMENT_H1 === 'Buy Used Gym Equipment', 'H1 owns buy intent')
+assert(BUY_USED_GYM_EQUIPMENT_H1 === 'Used Gym Equipment for Sale', 'H1 owns buy intent')
 assert(BUY_USED_GYM_EQUIPMENT_LEAD.includes('Browse used gym equipment'), 'hero lead is transactional')
 
 const mapped = mapBuyHubListingsForSeo(sampleListings)

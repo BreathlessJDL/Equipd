@@ -2162,3 +2162,82 @@ button.buy-page__btn {
   .buy-page__cities { gap: 0.5rem; }
   .buy-page__cities a { font-size: 0.875rem; }
 }
+
+.buy-shortcuts { padding-block: 1.5rem; }
+
+.buy-shortcuts__grid {
+  display: grid;
+  grid-template-columns: repeat(6, minmax(0, 1fr));
+  gap: .75rem;
+}
+
+.buy-shortcuts__grid a {
+  display: flex;
+  align-items: center;
+  gap: .6rem;
+  padding: .65rem;
+  min-height: 4rem;
+  font-size: .9rem;
+  font-weight: 650;
+  color: var(--color-navy);
+  text-decoration: none;
+  border: 1px solid color-mix(in srgb, var(--color-navy) 13%, white);
+  border-radius: var(--buy-radius);
+  background: white;
+}
+
+.buy-shortcuts__grid a:is(:hover, :focus-visible) {
+  background: var(--buy-warm);
+  border-color: var(--color-orange);
+}
+
+.buy-shortcuts__grid img {
+  flex: none;
+  width: 2.5rem;
+  height: 2.5rem;
+  object-fit: contain;
+  mix-blend-mode: multiply;
+  border-radius: .5rem;
+}
+
+.buy-shortcuts__grid span:last-child { margin-left: auto; color: var(--color-orange); }
+
+.buy-shortcuts__local {
+  display: flex;
+  justify-content: center;
+  flex-wrap: wrap;
+  gap: 0 1.25rem;
+  margin-top: .75rem;
+  font-size: .9rem;
+}
+
+.buy-shortcuts__local a {
+  color: var(--color-navy);
+  padding-block: .65rem;
+  text-underline-offset: .2em;
+}
+
+.buy-shortcuts__local a:first-child {
+  font-weight: 700;
+  text-decoration-color: var(--color-orange);
+}
+
+#buy-locations-heading { scroll-margin-top: 6rem; }
+
+@media (max-width: 1399px) {
+  .buy-shortcuts__grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
+
+@media (max-width: 719px) {
+  .buy-page .buy-shortcuts { width: calc(100% - 2rem); }
+  .buy-shortcuts__grid { grid-template-columns: repeat(2, minmax(0, 1fr)); gap: .5rem; }
+  .buy-shortcuts__grid a { font-size: .8125rem; padding: .5rem; gap: .4rem; min-height: 3.2rem; }
+  .buy-shortcuts__grid img { width: 2rem; height: 2rem; }
+  .buy-shortcuts__grid span:last-child { display: none; }
+  .buy-shortcuts__local { gap: 0 1rem; }
+  .buy-shortcuts__local a:first-child { width: 100%; text-align: center; }
+}
+
+@media (max-width: 359px) {
+  .buy-shortcuts__grid img { width: 1.5rem; height: 1.5rem; }
+}

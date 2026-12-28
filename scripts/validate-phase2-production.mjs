@@ -31,7 +31,7 @@ const PHASE1_PATHS = [...HUB_PATHS.filter((p) => p !== '/sell-gym-equipment' && 
 const issues = []
 const notes = []
 
-if (BUY_USED_GYM_EQUIPMENT_H1 !== 'Buy Used Gym Equipment') {
+if (BUY_USED_GYM_EQUIPMENT_H1 !== 'Used Gym Equipment for Sale') {
   issues.push(`Buy H1 is "${BUY_USED_GYM_EQUIPMENT_H1}"`)
 }
 

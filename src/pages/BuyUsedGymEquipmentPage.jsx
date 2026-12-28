@@ -51,6 +51,8 @@ import {
   BUY_LISTINGS_HEADING,
   BUY_LISTINGS_LEAD,
   BUY_CANDIDATE_LIMIT,
+  BUY_SHORTCUTS,
+  BUY_LOCAL_SHORTCUTS,
   selectBuyHubListings,
   BUY_LISTINGS_LOADING_LABEL,
   BUY_LISTINGS_NOTE,
@@ -321,7 +323,8 @@ export default function BuyUsedGymEquipmentPage() {
   const openGraph = useMemo(() => buildBuyUsedGymEquipmentOpenGraph(), [])
   const showHeroArtwork = useMinWidth(768)
   const { openWantedRequest } = useWantedRequest()
-  const [listings, setListings] = useState([])
+  const [candidates, setCandidates] = useState([])
+  const listings = useMemo(() => selectBuyHubListings(candidates), [candidates])
   const [listingsLoading, setListingsLoading] = useState(true)
   const [listingsError, setListingsError] = useState('')
   const [brands, setBrands] = useState(() => buildFeaturedBrands([...BUY_FEATURED_BRAND_SLUGS], []))
@@ -361,10 +364,10 @@ export default function BuyUsedGymEquipmentPage() {
 
       if (listingsResult.error) {
         setListingsError(listingsResult.error.message || 'Unable to load listings.')
-        setListings([])
+        setCandidates([])
       } else {
         const rows = Array.isArray(listingsResult.data) ? listingsResult.data : []
-        setListings(selectBuyHubListings(rows))
+        setCandidates(rows)
       }
 
       setBrands(buildFeaturedBrands([...BUY_FEATURED_BRAND_SLUGS], brandResult?.brands || []))
@@ -424,6 +427,22 @@ export default function BuyUsedGymEquipmentPage() {
         </div>
       </header>
 
+      <nav className="buy-page__visual-rail buy-shortcuts" aria-label="Shop by category">
+        <div className="buy-shortcuts__grid">
+          {BUY_SHORTCUTS.map(({ label, to, icon }) => (
+            <Link key={to} to={to}>
+              <img src={`/mobile-menu-icons/${icon}`} alt="" width="40" height="40" />
+              <span>{label}</span>
+              <span aria-hidden="true">→</span>
+            </Link>
+          ))}
+        </div>
+        <div className="buy-shortcuts__local">
+          <a href="#buy-locations-heading">Shop near you</a>
+          {BUY_LOCAL_SHORTCUTS.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
+        </div>
+      </nav>
+
       <section
         className="commercial-page__listings-section"
         aria-labelledby="buy-listings-heading"
@@ -451,8 +470,8 @@ export default function BuyUsedGymEquipmentPage() {
           ) : null}
 
           {!listingsLoading && !listingsError && listings.length === 0 ? (
-            <EmptyState compact>
-              <p className="commercial-page__listings-empty">{BUY_LISTINGS_EMPTY}</p>
+            <EmptyState compact className="commercial-page__listings-empty">
+              {BUY_LISTINGS_EMPTY}
             </EmptyState>
           ) : null}
 

@@ -1,5 +1,6 @@
 import { useEffect, useMemo, useState } from 'react'
-import { Link } from 'react-router-dom'
+import { Link, useNavigate } from 'react-router-dom'
+import { buildBrowseNavPath } from '../lib/browseSearchNavigation'
 import BrandLogo from '../components/BrandLogo'
 import MarketingLandingHero from '../components/marketing/MarketingLandingHero'
 import CategoryListingsSection from '../components/marketing/CategoryListingsSection'
@@ -66,6 +67,29 @@ import './BuyUsedGymEquipmentPage.css'
 import './CommercialGymEquipmentPage.css'
 
 const LISTINGS_LIMIT = CATEGORY_LISTINGS_FETCH_LIMIT
+
+function CommercialSearch() {
+  const navigate = useNavigate()
+  function submit(event) {
+    event.preventDefault()
+    const search = new FormData(event.currentTarget).get('search')
+    navigate(buildBrowseNavPath({ search, rating: 'full_commercial' }))
+  }
+
+  return (
+    <>
+      <form className="marketing-landing-hero__search commercial-search" role="search" onSubmit={submit}>
+        <input type="search" name="search" aria-label="Search commercial listings"
+          className="marketing-landing-hero__search-input" placeholder="Brand or model…" />
+        <button type="submit" className="buy-page__btn buy-page__btn--primary">Search</button>
+      </form>
+      <nav aria-label="Browse equipment" className="commercial-search-links">
+        <Link to={COMMERCIAL_PRIMARY_CTA.to}>Browse commercial</Link>
+        <Link to={COMMERCIAL_SECONDARY_CTA.to}>All used equipment</Link>
+      </nav>
+    </>
+  )
+}
 
 function ValuationJourney() {
   return (
@@ -169,10 +193,7 @@ export default function CommercialGymEquipmentPage() {
             eyebrow={COMMERCIAL_GYM_EQUIPMENT_EYEBROW}
             title={COMMERCIAL_GYM_EQUIPMENT_H1}
             description={COMMERCIAL_GYM_EQUIPMENT_LEAD}
-            primaryCta={COMMERCIAL_PRIMARY_CTA}
-            secondaryCta={COMMERCIAL_SECONDARY_CTA}
-            searchId="commercial-equipment-search"
-            searchLabel="Search commercial equipment"
+            heroControls={<CommercialSearch />}
             trustItems={COMMERCIAL_HERO_TRUST_ITEMS}
           />
         </div>
