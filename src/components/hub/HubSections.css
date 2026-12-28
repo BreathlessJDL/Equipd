@@ -1,0 +1,111 @@
+.hub-dashboard.hub-dashboard--section {
+  --section-line: #e1e7ef;
+  --section-accent: #bd460c;
+  --section-muted: #54667d;
+  max-width: 78rem;
+  margin-inline: auto;
+  color: var(--color-navy);
+}
+.hub-dashboard--section > .hub-dashboard__header { display: none }
+.hub-dashboard--section .hub-panel {
+  background: transparent;
+  border: 0;
+  box-shadow: none;
+  padding: 0;
+}
+.hub-dashboard--section .hub-panel__title {
+  font-size: 1.875rem;
+  letter-spacing: -.04em;
+  line-height: 1.35;
+}
+.hub-dashboard--section :is(.hub-panel__lead, .hub-dashboard__section-lead) {
+  color: var(--section-muted);
+  font-size: .875rem;
+  line-height: 1.5;
+}
+.hub-dashboard--section .hub-panel__header { align-items: center; margin-bottom: 1.25rem }
+.hub-dashboard--section .hub-tabs {
+  gap: .25rem;
+  padding: .3rem;
+  border-radius: 14px;
+  border: 1px solid var(--section-line);
+  background: white;
+}
+.hub-dashboard--section .hub-tabs__tab {
+  margin: 0;
+  padding: .65rem .85rem;
+  color: var(--section-muted);
+  border: none;
+  border-radius: 10px;
+}
+.hub-dashboard--section .hub-tabs__tab:hover { background: #f5f7fa }
+.hub-dashboard--section .hub-tabs__tab--active {
+  background: #fff0e4;
+  color: var(--section-accent);
+}
+.hub-dashboard--section .hub-tabs__tab--active .hub-tabs__badge { background: white }
+.hub-dashboard--section .hub-tabs-scroll + .hub-tabs-scroll .hub-tabs {
+  background: transparent;
+  padding: 0;
+  border: none;
+}
+.hub-dashboard--section .hub-tabs-scroll + .hub-tabs-scroll .hub-tabs__tab--active {
+  background: var(--color-navy);
+  color: white;
+}
+.hub-dashboard--section :is(.hub-item-row:not(.hub-item-row--highlighted), .hub-review-card,
+  .hub-empty-state, .wanted-requests-hub__item, .wanted-requests-hub__empty) {
+  border: 1px solid var(--section-line);
+  border-radius: 17px;
+  background: white;
+  box-shadow: none;
+}
+.hub-dashboard--section .hub-item-row {
+  --hub-col-image: 5rem;
+  --hub-col-finance: 12rem;
+}
+.hub-dashboard--section .hub-item-row__main { padding: 1rem }
+.hub-dashboard--section .hub-item-row__title { font-size: .95rem; letter-spacing: -.015em }
+.hub-dashboard--section .hub-item-row__metadata { color: var(--section-muted) }
+.hub-dashboard--section .hub-item-row__thumb { object-fit: contain }
+.hub-dashboard--section :is(.hub-panel__action, .hub-item-row__btn, .hub-empty-state__action, .wanted-requests-hub__new) {
+  border-radius: 10px;
+  font-weight: 600;
+  font-size: .8125rem;
+}
+.hub-dashboard--section .hub-empty-state { padding-block: 3rem }
+.hub-dashboard--section .hub-empty-state__title { font-size: 1.125rem; letter-spacing: -.02em }
+.hub-dashboard--section .hub-offers-group__title { font-size: 1rem; letter-spacing: -.02em; text-transform: none }
+.hub-dashboard--section .wanted-requests-hub__empty {
+  padding: 1.5rem;
+  text-align: center;
+}
+.hub-dashboard--section .wanted-requests-hub__empty .hub-empty-state {
+  border: 0;
+  padding: .75rem 0;
+}
+.hub-dashboard--section .wanted-requests-hub:has(.wanted-requests-hub__empty) .wanted-requests-hub__new {
+  display: none;
+}
+@media (min-width: 901px) and (max-width: 1120px) {
+  .hub-dashboard--section .hub-item-row {
+    --hub-col-image: 4rem;
+    --hub-col-finance: 10rem;
+    --hub-col-actions: 7.5rem;
+  }
+  .hub-dashboard--section .hub-item-row__main { gap: .625rem }
+  .hub-dashboard--section .hub-tabs__tab { padding-inline: .5rem }
+}
+@media (max-width: 900px) {
+  .hub-dashboard--section .hub-dashboard__section-title { font-size: 1.5rem; letter-spacing: -.035em }
+  .hub-dashboard--section .hub-dashboard__back-button { color: var(--section-accent) }
+  .hub-dashboard--section .hub-item-row { --hub-col-image: 4.25rem; --hub-col-finance: 100% }
+  .hub-dashboard--section .hub-item-row__main { padding: .875rem }
+  .hub-dashboard--section .hub-tabs-scroll { padding: 0; border: 0; background: transparent }
+  .hub-dashboard--section .hub-tabs { flex-wrap: nowrap }
+  .hub-dashboard--section .hub-tabs-scroll:not(.hub-tabs-scroll--overflow) .hub-tabs__tab { flex: 1; justify-content: center }
+  .hub-dashboard--section .hub-item-row__finance :is(.buyer-protection-price__finance-rows, .seller-payout-summary__rows) { width: 100% }
+  .hub-dashboard--section .hub-item-row__btn { min-height: 40px; justify-content: center }
+  .hub-dashboard--section .hub-tabs__tab { padding: .7rem .75rem }
+  .hub-dashboard--section .wanted-requests-hub:not(:has(.wanted-requests-hub__empty)) .hub-panel__header:has(.wanted-requests-hub__new) { display: flex }
+}

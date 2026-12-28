@@ -1,3 +1,4 @@
+import { useHubIndicators } from '../components/hub/useHubIndicators'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
 import { HubLayout } from '../components/hub/HubLayout'
@@ -76,6 +77,7 @@ function HubPage() {
   const { user } = useAuth()
   const userId = user?.id
   const userEmail = user?.email
+  const indicators = useHubIndicators(userId)
   const [searchParams, setSearchParams] = useSearchParams()
   const { section, tab, subTab } = useMemo(() => parseHubNavigation(searchParams), [searchParams])
 
@@ -89,7 +91,8 @@ function HubPage() {
   const [savedListings, setSavedListings] = useState([])
   const [reviewsReceived, setReviewsReceived] = useState([])
   const [reviewsLeft, setReviewsLeft] = useState([])
-  const [stripeOnboardingComplete, setStripeOnboardingComplete] = useState(false)
+  const [profile, setProfile] = useState(null)
+  const stripeOnboardingComplete = profile?.stripe_onboarding_complete ?? false
   const [loading, setLoading] = useState(true)
   const [refreshing, setRefreshing] = useState(false)
   const [savedLoading, setSavedLoading] = useState(true)
@@ -258,7 +261,7 @@ function HubPage() {
       setAcceptedOffersReceived([])
       setCancelledOffersMade([])
       setCancelledOffersReceived([])
-      setStripeOnboardingComplete(false)
+      setProfile(null)
       setDisputesByOrderId({})
       setLoading(false)
       setRefreshing(false)
@@ -298,7 +301,7 @@ function HubPage() {
     setAcceptedOffersReceived(mergedAcceptedReceived)
     setCancelledOffersMade(mergedCancelledMade)
     setCancelledOffersReceived(mergedCancelledReceived)
-    setStripeOnboardingComplete(profileResult.data?.stripe_onboarding_complete ?? false)
+    setProfile(profileResult.data)
 
     logHubOfferPipelineDiagnostics({
       acceptedBuyerOffers: mergedAcceptedMade,
@@ -700,6 +703,7 @@ function HubPage() {
       buildHubRecentActivity({
         completedBuyerOffers: completedBuyerOrders,
         completedSellerOffers: completedSalesOrders,
+        limit: Infinity,
       }),
     [completedBuyerOrders, completedSalesOrders],
   )
@@ -950,6 +954,16 @@ function HubPage() {
       default:
         return (
           <HubSummarySection
+            {...indicators}
+            profile={profile}
+            userId={userId}
+            activity={{
+              listings: listingsByTab.active,
+              sent: pendingBuyerOffersMade,
+              received: pendingOffersFromBuyers,
+              purchases: purchasesInProgressOrders,
+              sales: salesInProgressOrders,
+            }}
             counts={hubCounts}
             needsAttention={needsAttention}
             recentActivity={recentActivity}
@@ -975,14 +989,17 @@ function HubPage() {
 
   return (
     <HubLayout
+      {...indicators}
+      profile={profile}
+      counts={hubCounts}
       section={section}
       tab={tab}
       onSectionChange={handleSectionChange}
       onTabChange={handleTabChange}
       onBackToHub={handleBackToHub}
       sectionBadges={sectionBadges}
-      title="Hub"
-      lead="Your listings, offers, and orders in one place."
+      title={section === 'summary' ? 'My Hub' : 'Hub'}
+      lead={section !== 'summary' ? 'Your listings, offers, and orders in one place.' : null}
       sectionTitle={section !== 'summary' ? sectionMeta.label : undefined}
       sectionLead={section !== 'summary' ? getHubSectionLead(section) : undefined}
     >

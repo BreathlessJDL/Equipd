@@ -1,45 +1,9 @@
 import { useEffect, useRef, useState } from 'react'
-import { Link } from 'react-router-dom'
-import { HUB_SECTIONS } from '../../lib/hubNavigation'
-import { getHubMenuIconSrc } from '../../lib/hubMenuIcons'
+import { HubSidebar } from './HubDesktop'
 import './HubLayout.css'
+import './HubSections.css'
 
 const HUB_TABS_NUDGE_STORAGE_KEY = 'equipd-hub-tabs-scroll-nudge-v1'
-
-function getHubNavIconSrc(sectionId) {
-  return getHubMenuIconSrc(sectionId)
-}
-
-function HubNavItem({ item, active, onSelect, badge }) {
-  const iconSrc = getHubNavIconSrc(item.id)
-  const className = `hub-nav__item${active ? ' hub-nav__item--active' : ''}`
-
-  const content = (
-    <>
-      {iconSrc ? (
-        <span className="hub-nav__icon" aria-hidden="true">
-          <img src={iconSrc} alt="" className="hub-nav__icon-img" />
-        </span>
-      ) : null}
-      <span className="hub-nav__label">{item.label}</span>
-      {badge > 0 ? <span className="hub-nav__badge">{badge}</span> : null}
-    </>
-  )
-
-  if (item.href) {
-    return (
-      <Link to={item.href} className={className}>
-        {content}
-      </Link>
-    )
-  }
-
-  return (
-    <button type="button" className={className} onClick={() => onSelect(item.id)}>
-      {content}
-    </button>
-  )
-}
 
 function HubSectionTabs({ tabs, activeTab, onChange, tabBadges = {}, ariaLabel = 'Section filters' }) {
   const entries = Object.values(tabs)
@@ -135,6 +99,7 @@ function HubSectionTabs({ tabs, activeTab, onChange, tabBadges = {}, ariaLabel =
 }
 
 function HubLayout({
+  profile, counts, notifications, unreadCount,
   section,
   tab,
   onSectionChange,
@@ -147,11 +112,10 @@ function HubLayout({
   sectionLead,
   children,
 }) {
-  const navItems = Object.values(HUB_SECTIONS)
   const showMobileBack = section !== 'summary'
 
   return (
-    <section className={`hub-page hub-dashboard${section === 'summary' ? ' hub-dashboard--summary-view' : ''}`}>
+    <section className={`hub-page hub-dashboard${section === 'summary' ? ' hub-dashboard--summary-view' : ' hub-dashboard--section'}`}>
       <header className="hub-dashboard__header">
         <div>
           <h2 className="hub-page__title">{title ?? 'Hub'}</h2>
@@ -185,22 +149,16 @@ function HubLayout({
       ) : null}
 
       <div className="hub-dashboard__body">
-        <aside className="hub-dashboard__sidebar" aria-label="Hub navigation">
-          <nav className="hub-nav">
-            {navItems.map((item) =>
-              item.href ? (
-                <HubNavItem key={item.id} item={item} active={false} />
-              ) : (
-                <HubNavItem
-                  key={item.id}
-                  item={item}
-                  active={section === item.id}
-                  badge={sectionBadges[item.id]}
-                  onSelect={onSectionChange}
-                />
-              ),
-            )}
-          </nav>
+        <aside className="hub-dashboard__sidebar hub-stream">
+          <HubSidebar
+            section={section}
+            profile={profile}
+            counts={counts}
+            notifications={notifications}
+            unreadCount={unreadCount}
+            sectionBadges={sectionBadges}
+            onNavigate={onSectionChange}
+          />
         </aside>
 
         <div className="hub-dashboard__main">

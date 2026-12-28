@@ -693,12 +693,12 @@ export async function fetchDraftConversationContext({ listingId, buyerId }) {
   }
 }
 
-export async function fetchMyConversations(userId) {
+export async function fetchMyConversations(userId, { limit } = {}) {
   if (!supabase) {
     return { data: null, error: new Error('Supabase is not configured.') }
   }
 
-  const { data, error } = await supabase
+  const query = supabase
     .from('conversations')
     .select(conversationListFields)
     .or(`buyer_id.eq.${userId},seller_id.eq.${userId}`)
@@ -706,6 +706,8 @@ export async function fetchMyConversations(userId) {
     .order('created_at', { foreignTable: 'messages', ascending: false })
     .limit(1, { foreignTable: 'messages' })
 
+  if (limit) query.limit(limit)
+  const { data, error } = await query
   if (error) {
     return { data: null, error }
   }

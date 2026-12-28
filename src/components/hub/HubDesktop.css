@@ -1,0 +1,191 @@
+.hub-dashboard--summary-view:has(.hub-overview.hub-stream) { max-width: 78rem }
+.hub-dashboard--summary-view:has(.hub-overview.hub-stream) > .hub-dashboard__header { display: none }
+
+.hub-stream {
+  --stream-line: #e1e7ef;
+  --stream-gap: 1.25rem;
+  --stream-accent: #bd460c;
+  font-size: .875rem;
+}
+
+.hub-stream :is(button, a) {
+  font: inherit;
+  text-decoration: none;
+  color: inherit;
+  cursor: pointer;
+}
+
+.hub-stream button { border: none; padding: 0; text-align: left; background: none }
+.hub-stream svg { width: 1.125rem; height: 1.125rem; flex: none }
+.hub-stream small, .hub-stream p, .hub-stream time {
+  display: block;
+  font-size: .785rem;
+  font-weight: 400;
+  line-height: 1.45;
+  color: var(--hub-muted);
+}
+.hub-stream small { margin-top: 3px }
+.stream-badge {
+  display: inline-block;
+  padding: 3px 7px;
+  border-radius: 20px;
+  font-size: .7rem;
+  line-height: 1.3;
+  background: var(--hub-peach);
+  color: var(--stream-accent);
+  vertical-align: middle;
+}
+
+.stream-nav {
+  padding: 1rem .875rem 1rem 0;
+  border-right: 1px solid var(--stream-line);
+}
+.stream-nav h3 {
+  margin: 1.25rem .625rem .4rem;
+  color: var(--hub-muted);
+  font-size: .66rem;
+  letter-spacing: .12em;
+  text-transform: uppercase;
+}
+.stream-nav :is(a,button) {
+  display: flex;
+  width: 100%;
+  align-items: center;
+  gap: .625rem;
+  min-height: 2.45rem;
+  border-radius: 10px;
+  padding: .5rem .625rem;
+  font-size: .8125rem;
+  font-weight: 550;
+}
+.stream-nav .stream-badge { margin-left: auto }
+.stream-nav .stream-member {
+  border-bottom: 1px solid var(--stream-line);
+  border-radius: 0;
+  margin-bottom: 1rem;
+  padding: 0 0 1rem;
+  font-weight: 670;
+  overflow-wrap: anywhere;
+}
+.stream-member .user-avatar { width: 42px; height: 42px; color: var(--stream-accent); background: var(--hub-peach) }
+.stream-member small { font-size: .7rem }
+.stream-nav [aria-current], .stream-nav :is(a,button):hover { background: var(--hub-peach); color: var(--stream-accent) }
+.stream-nav [aria-current] { font-weight: 700 }
+.stream-main > header, .stream-panel > header {
+  display: flex;
+  align-items: center;
+  justify-content: space-between;
+  gap: 8px;
+  margin-bottom: var(--stream-gap);
+}
+.stream-main > header { min-height: 46px }
+.stream-main h2 { margin: 0; font-size: 1.875rem; letter-spacing: -.04em }
+.stream-main > header a, .stream-panel header :is(button,a) {
+  display: inline-flex;
+  align-items: center;
+  gap: 5px;
+  color: var(--hub-muted);
+  font-weight: 550;
+  font-size: .8125rem;
+}
+.stream-main header :is(button,a):hover, .stream-panel p a { text-decoration: underline }
+.stream-columns, .stream-columns > div, .stream-orders {
+  display: grid;
+  align-items: start;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: var(--stream-gap);
+}
+.stream-columns > div { grid-template-columns: minmax(0,1fr) }
+.stream-panel {
+  background: var(--color-surface);
+  border-radius: 17px;
+  border: 1px solid var(--stream-line);
+  padding: var(--stream-gap);
+  min-width: 0;
+}
+.stream-panel > header { margin-bottom: 12px }
+.stream-panel h3 { margin: 0; font-size: 1.1875rem; line-height: 1.35; letter-spacing: -.03em }
+.stream-panel header :is(button,a) { gap: 2px; font-size: .75rem; font-weight: 630; color: var(--stream-accent) }
+.stream-panel header svg, .stream-row > svg, .stream-orders svg { width: 15px; height: 15px }
+.stream-panel p { margin: .75rem 0 0 }
+.stream-panel .stream-row, .stream-orders button {
+  display: flex;
+  align-items: center;
+  width: 100%;
+  gap: .75rem;
+  padding: .8125rem 0;
+  font-weight: 630;
+  line-height: 1.35;
+}
+.stream-row + .stream-row { border-top: 1px solid var(--stream-line) }
+.stream-row:nth-child(2) { padding-top: 4px }
+.stream-row:last-child { padding-bottom: 0 }
+.stream-symbol {
+  display: grid;
+  place-items: center;
+  border-radius: 50%;
+  width: 35px;
+  height: 35px;
+  flex: none;
+  color: var(--stream-accent);
+  background: var(--hub-peach);
+}
+.stream-text { flex: 1; min-width: 0; overflow-wrap: anywhere }
+.stream-text small { white-space: nowrap; overflow: hidden; text-overflow: ellipsis }
+.stream-row time { white-space: nowrap; font-size: .75rem }
+.stream-row .hub-item-row__thumb {
+  width: 46px;
+  height: 46px;
+  flex: none;
+  border-radius: 10px;
+  object-fit: cover;
+}
+.stream-task .hub-item-row__thumb { width: 72px; height: 72px }
+.stream-task small { white-space: normal }
+.stream-tag {
+  display: table;
+  font-size: .6875rem;
+  color: var(--stream-accent);
+  background: var(--hub-peach);
+  padding: 3px 8px;
+  border-radius: 6px;
+  margin-bottom: 6px;
+}
+.stream-review {
+  border-radius: 9px;
+  padding: 9px 12px;
+  border: 1px solid #cdd7e2;
+  font-size: .78rem;
+  text-align: center;
+  max-width: 38%;
+}
+.stream-task:first-of-type .stream-review { background: var(--stream-accent); color: white; border-color: transparent }
+.stream-row:hover .stream-text, .stream-orders button:hover { color: var(--stream-accent) }
+.stream-panel ul { padding: 0; margin: 0; list-style: none }
+.stream-panel .conversation-card { padding: .65rem 0; border-radius: 0 }
+.stream-panel li:last-child .conversation-card { border-bottom: 0; padding-bottom: 0 }
+.stream-panel .conversation-card p { margin: 0 }
+.stream-panel .conversation-card__media { height: 46px; width: 46px }
+.stream-orders { gap: 10px }
+.stream-orders button {
+  font-size: .8rem;
+  gap: 6px;
+  padding: .875rem;
+  border-radius: 12px;
+  border: 1px solid var(--stream-line);
+  background: var(--color-surface);
+  align-self: stretch;
+}
+.stream-orders svg { margin-left: auto }
+@media (max-width: 1120px) {
+  .hub-stream { --stream-gap: .875rem; gap: 1rem }
+  .stream-nav { padding-right: .5rem }
+  .stream-member small { text-wrap: balance }
+  .stream-nav :is(a,button) { padding-inline: 4px }
+  .stream-task .hub-item-row__thumb { width: 48px; height: 48px }
+  .stream-panel .stream-task { flex-wrap: wrap }
+  .stream-task .stream-text { min-width: 60% }
+  .stream-task .stream-review { margin-left: 60px; max-width: none }
+  .stream-panel h3 { font-size: 1rem }
+  .stream-orders { grid-template-columns: minmax(0, 1fr) }
+}
