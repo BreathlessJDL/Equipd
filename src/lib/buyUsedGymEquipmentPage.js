@@ -88,7 +88,7 @@ export const BUY_EQUIPMENT_TYPE_LEAD =
   'Compare home and commercial equipment by type, from folding treadmills to cable machines.'
 
 export const BUY_SHORTCUTS = Object.freeze([
-  { label: 'Treadmills', to: '/used-commercial-treadmills', icon: 'treadmill-menu-icon.png' },
+  { label: 'Treadmills', to: '/home-treadmills', icon: 'treadmill-menu-icon.png' },
   { label: 'Exercise bikes', to: '/used-commercial-exercise-bikes', icon: 'upright-bike-menu-icon.png' },
   { label: 'Dumbbells', to: '/used-commercial-dumbbells', icon: 'dumbbells-menu-icon.png' },
   { label: 'Benches', to: '/used-commercial-benches', icon: 'bench-menu-icon.svg' },

@@ -25,6 +25,7 @@ function assert(condition, label) {
 }
 
 const BUYER_SLUGS = [
+  'nordictrack',
   'concept2',
   'wattbike',
   'cybex',
@@ -51,6 +52,18 @@ for (const slug of BUYER_SLUGS) {
 }
 
 assert(!isBuyerIntentBrand('technogym'), 'Technogym remains valuation-led')
+
+const nordic = buildBrandPageSeoDocument({
+  brand: { slug: 'nordictrack', displayName: 'NordicTrack', productCount: 4 },
+  listings: [{ slug: 'sample-2450', title: 'Commercial 2450', brand: 'NordicTrack' }],
+})
+assert(nordic.title === 'Used NordicTrack Treadmills & Gym Equipment for Sale | Equipd', 'NordicTrack buyer title')
+assert(nordic.bodyHtml.includes('<h1>Used NordicTrack Gym Equipment for Sale</h1>'), 'NordicTrack buyer heading')
+assert(nordic.bodyHtml.includes('How much is your NordicTrack worth?'), 'model valuations retained')
+assert(nordic.bodyHtml.includes('Buying a used NordicTrack treadmill'), 'model checks rendered')
+for (const path of ['/home-treadmills', '/used-commercial-treadmills', '/listings/sample-2450']) {
+  assert(nordic.bodyHtml.includes('href="' + path + '"'), 'NordicTrack links to ' + path)
+}
 
 // ── Concept2 regression ──────────────────────────────────
 assert(

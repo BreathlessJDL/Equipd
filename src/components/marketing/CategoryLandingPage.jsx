@@ -154,7 +154,7 @@ export default function CategoryLandingPage({ content }) {
   }, [content])
 
   return (
-    <article className="buy-page commercial-page">
+    <article className="buy-page commercial-page" data-landing={idPrefix}>
       <BreadcrumbSchema schema={breadcrumbSchema} />
       <WebPageSchema schema={webPageSchema} />
       <JsonLd data={collectionSchema} />

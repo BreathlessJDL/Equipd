@@ -52,6 +52,52 @@ import { PHASE1B_BRAND_BUYER_SEO } from './brandBuyerSeoPhase1b.js'
 
 /** @type {Readonly<Record<string, BrandBuyerSeoConfig>>} */
 export const BRAND_BUYER_SEO = Object.freeze({
+  nordictrack: Object.freeze({
+    slug: 'nordictrack',
+    intent: 'buyer',
+    h1: 'Used NordicTrack Gym Equipment for Sale',
+    metaTitle: 'Used NordicTrack Treadmills & Gym Equipment for Sale',
+    metaDescription: 'Shop second-hand NordicTrack treadmills, bikes, rowers and cross trainers from UK sellers. Compare asking prices with model valuations on Equipd.',
+    collectionPageName: 'Used NordicTrack Gym Equipment for Sale',
+    lede: 'Find a second-hand NordicTrack treadmill for your home gym, compare bikes, rowers and cross trainers, or check what a particular model is worth.',
+    heroCta: { label: 'Browse NordicTrack for sale' },
+    heroSecondaryCta: { label: 'Explore NordicTrack values' },
+    searchPlaceholder: 'Search NordicTrack models...',
+    heroContextBody: 'Compare NordicTrack listings from UK sellers with model valuations.',
+    marketplaceHeading: 'NordicTrack equipment from UK sellers',
+    marketplaceHeadingEmpty: 'Looking for a NordicTrack machine?',
+    marketplaceLede: 'Compare prices and locations. Ask the seller for the model number and a video of the machine running before making an offer.',
+    marketplaceLedeEmpty: 'No NordicTrack listings are available right now. Request a model or explore the treadmill categories below.',
+    about: {
+      title: 'Comparing NordicTrack prices',
+      paragraphs: [
+        'Two treadmills with the same model name can have different screens, running decks and incline ranges. Ask for the model code and year so you can compare like for like.',
+        'Use the valuation search to check the estimated second-hand value and original retail price. Factor in collection costs and any repairs when deciding what to offer.',
+      ],
+    },
+    valuesHeading: 'Research NordicTrack equipment values',
+    featuredModelKeys: [
+      'nordictrack-treadmill-commercial-commercial-1750',
+      'nordictrack-treadmill-commercial-commercial-2450',
+      'nordictrack-treadmill-commercial-commercial-2950',
+      'nordictrack-treadmill-commercial-commercial-x32i',
+    ],
+    buyingGuide: {
+      title: 'Buying a used NordicTrack treadmill',
+      checkpoints: [
+        { title: 'Identify the exact model', body: 'The Commercial 1750 and 2450 have changed across model years. Match the model code on the frame to the manual before comparing prices.' },
+        { title: 'Check the intended use', body: '“Commercial” can be part of a NordicTrack model name. Check the manufacturer’s usage rating before buying for a shared gym.' },
+        { title: 'Test the belt and incline', body: 'Ask to see the belt running under load and the incline rising and returning to level. Check when the deck and belt were last serviced.' },
+        { title: 'Check console access and fit', body: 'Ask which workouts run without an iFIT subscription. Measure the widest part of the machine against doorways and stair turns on the collection route.' },
+      ],
+    },
+    categoryLinks: [
+      { label: 'Used home treadmills', to: '/home-treadmills' },
+      { label: 'Used commercial treadmills', to: '/used-commercial-treadmills' },
+      { label: 'Home rowing machines', to: '/home-rowing-machines' },
+      { label: 'Home exercise bikes', to: '/home-exercise-bikes' },
+    ],
+  }),
   concept2: Object.freeze({
     slug: 'concept2',
     intent: 'buyer',

@@ -145,7 +145,7 @@ export function buildEquipmentLandingContent(def) {
       to: browsePath,
       label: copy.midCtaLabel || `Browse ${copy.h1}`,
     }),
-    secondaryCta: Object.freeze({
+    secondaryCta: Object.freeze(copy.alternativeCta || {
       to: BUY_USED_GYM_EQUIPMENT_PATH,
       label: 'How buying works',
     }),

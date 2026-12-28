@@ -58,6 +58,37 @@
   background: color-mix(in srgb, var(--color-bg) 70%, #fff);
 }
 
+@media (max-width: 639px) {
+  :is([data-landing="home-treadmills"], [data-landing="used-commercial-treadmills"]) {
+    & .marketing-landing-hero__inner {
+      padding-block: 1rem;
+    }
+
+    & .marketing-landing-hero__lead {
+      font-size: 0.9375rem;
+      line-height: 1.4;
+    }
+
+    & .marketing-landing-hero__actions {
+      gap: 0.5rem;
+    }
+
+    & .marketing-landing-hero__actions .buy-page__btn {
+      min-height: 2.875rem;
+      padding-block: 0.625rem;
+      font-size: 0.9375rem;
+    }
+
+    & .marketing-landing-hero__trust {
+      row-gap: 0.25rem;
+    }
+
+    & .commercial-page__listings-section {
+      padding-top: 1.5rem;
+    }
+  }
+}
+
 /* Browse by type follows listings as secondary navigation on white */
 .commercial-page__categories-section {
   padding: var(--buy-space-xl) 0;

@@ -117,8 +117,7 @@ const listings = [
 
 const treadmill = getEquipmentLandingContent('used-commercial-treadmills')
 assert.ok(treadmill, 'treadmill landing content')
-assert.equal(treadmill.secondaryCta.label, 'How buying works')
-assert.equal(treadmill.secondaryCta.to, '/buy-used-gym-equipment')
+assert.equal(treadmill.secondaryCta.to, '/home-treadmills')
 assert.equal(treadmill.valuationCta.to, '/valuation')
 assert.doesNotMatch(treadmill.primaryCta.label, /Value Your Equipment/)
 
@@ -143,6 +142,19 @@ assert.ok(
 
 const homeTreadmill = getEquipmentLandingContent('home-treadmills')
 const homeDoc = buildCategoryLandingSeoDocument(homeTreadmill, { listings })
+assert.equal(homeTreadmill.secondaryCta.to, '/used-commercial-treadmills')
+assert.ok(homeDoc.bodyHtml.includes('href="/brands/nordictrack"'))
+for (const [page, doc, rating] of [
+  [homeTreadmill, homeDoc, 'home_use'],
+  [treadmill, treadmillDoc, 'full_commercial'],
+]) {
+  assert.equal(page.primaryCta.to, '/browse?category=treadmill&rating=' + rating)
+  assert.match(page.searchLabel, /valuation/)
+  assert.ok(doc.bodyHtml.includes('href="/buy-used-gym-equipment"'))
+  assert.ok(doc.bodyHtml.split('</header>')[0].includes('href="' + page.secondaryCta.to + '"'))
+  assert.match(doc.bodyHtml, /<h1>Used (Home|Commercial) Treadmills for Sale<\/h1>/)
+  assert.equal(doc.canonicalPath, page.path)
+}
 assert.ok(homeDoc.bodyHtml.includes('/listings/home-treadmill-1'))
 assert.ok(!homeDoc.bodyHtml.includes('/listings/commercial-treadmill-1'))
 

@@ -105,6 +105,7 @@ assert(
 const shortcuts = doc.bodyHtml.split('<nav aria-label="Shop by category">')[1]?.split('</nav>')[0]
 assert(shortcuts && doc.bodyHtml.indexOf(shortcuts) < doc.bodyHtml.indexOf(BUY_LISTINGS_HEADING), 'shortcuts above listings')
 assert(BUY_SHORTCUTS.length === 6 && BUY_LOCAL_SHORTCUTS.length === 3, 'category and city shortcuts')
+assert(shortcuts.includes('href="/home-treadmills"'), 'prominent shortcut to home treadmills')
 for (const { to } of [...BUY_SHORTCUTS, ...BUY_LOCAL_SHORTCUTS]) {
   assert(shortcuts.includes(`href="${to}"`), `crawlable shortcut ${to}`)
   assert(EQUIPMENT_LANDING_PATH_SET.has(to) || BUY_LOCATION_HUBS.some(hub => hub.to === to)

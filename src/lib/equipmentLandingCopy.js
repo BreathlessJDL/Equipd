@@ -9,17 +9,18 @@
 
 export const EQUIPMENT_LANDING_COPY = Object.freeze({
   'used-commercial-treadmills': Object.freeze({
-    eyebrow: 'Facility-grade running, without the new price',
-    h1: 'Used Commercial Treadmills',
-    lead: 'Compare used commercial treadmills listed by gyms, dealers and refurbishers across the UK. Equipd is the marketplace rather than the seller — pay securely by card, get Buyer Protection on eligible purchases, and check any model with a free Instant Valuation before you commit.',
+    eyebrow: 'For gyms and training facilities',
+    h1: 'Used Commercial Treadmills for Sale',
+    lead: 'Compare second-hand treadmills from UK sellers by price, location and condition. Before you make an offer, ask for the console hours, service records and the cost of moving the machine.',
     metaTitle: 'Used Commercial Treadmills for Sale UK | Equipd',
     metaDescription:
       'Buy used commercial treadmills from UK gyms, dealers and refurbishers. Compare hours, decks and consoles, then pay securely with Buyer Protection on eligible orders.',
     schemaAbout: 'Used commercial treadmills',
-    searchLabel: 'Search commercial treadmills',
+    searchLabel: 'Check a model’s valuation',
+    alternativeCta: { label: 'See home treadmills', to: '/home-treadmills' },
     listingsHeading: 'Live commercial treadmill listings',
     listingsLead:
-      'Ex-facility and refurbished commercial treadmills currently listed on Equipd, from single units to full banks being cleared during a gym refit.',
+      'Sellers list these treadmills as full commercial. Check the model’s duty rating with the manufacturer and ask what work was done if a machine is described as refurbished.',
     listingsCta: 'Browse all commercial treadmills',
     categoryHeading: 'Other commercial cardio to consider',
     categoryLead:
@@ -30,8 +31,8 @@ export const EQUIPMENT_LANDING_COPY = Object.freeze({
     benefits: Object.freeze([
       Object.freeze({
         id: 'ex-facility-supply',
-        title: 'Ex-facility stock in one place',
-        body: 'Gyms refitting a cardio line, dealers with trade-in decks and refurbishers with tested units all list on Equipd, so you can compare what is genuinely available in the UK rather than tracking half a dozen sites and auction alerts.',
+        title: 'Compare service histories',
+        body: 'Ask sellers when the belt and deck were last replaced. A higher-mileage treadmill with recent service records may need less immediate work than a cheaper machine with an unknown history.',
       }),
       Object.freeze({
         id: 'specification-for-budget',
@@ -223,12 +224,12 @@ export const EQUIPMENT_LANDING_COPY = Object.freeze({
     ]),
     midCtaHeading: 'Ready to compare commercial treadmills?',
     midCtaLead:
-      'See what UK gyms, dealers and refurbishers are listing right now, from single decks to complete running lines.',
+      'Compare asking prices alongside collection, installation and any servicing costs before making an offer.',
     midCtaLabel: 'Browse Commercial Treadmills',
     exploreLead:
       'Keep going with related Commercial Cardio Equipment categories, brand pages and the marketplace guides that explain how buying and selling on Equipd works.',
     heroTrustItems: Object.freeze([
-      'Ex-facility and refurbished stock',
+      'Compare seller prices',
       'Buyer Protection on eligible orders',
       'Free Instant Valuation',
     ]),
@@ -2969,17 +2970,18 @@ export const EQUIPMENT_LANDING_COPY = Object.freeze({
   }),
 
   'home-treadmills': Object.freeze({
-    eyebrow: 'Running at home, without the gym membership',
-    h1: 'Used Home Treadmills',
-    lead: 'Browse used home treadmills from private sellers, dealers and refurbishers across the UK. Equipd is the marketplace, not the seller — pay securely by card, get Buyer Protection on eligible purchases and check any model with a free Instant Valuation first.',
+    eyebrow: 'Walking and running at home',
+    h1: 'Used Home Treadmills for Sale',
+    lead: 'Compare second-hand treadmills from UK sellers. Looking for a folding NordicTrack or a compact walking treadmill? Check the running area, folded dimensions and collection options before making an offer.',
     metaTitle: 'Used Home Treadmills for Sale UK | Equipd',
     metaDescription:
       'Buy used home treadmills from UK sellers. Compare folding models, motor sizes and noise, then pay securely with Buyer Protection on eligible purchases.',
     schemaAbout: 'Used home treadmills',
-    searchLabel: 'Search home treadmills',
+    searchLabel: 'Check a model’s valuation',
+    alternativeCta: { label: 'See commercial treadmills', to: '/used-commercial-treadmills' },
     listingsHeading: 'Live home treadmill listings',
     listingsLead:
-      'Home and light-commercial treadmills listed on Equipd by private sellers, dealers and refurbishers across the UK, including folding models for tight spaces.',
+      'Compare asking prices and locations for home-use treadmills. Ask the seller to show the belt running at your usual pace and confirm whether the frame comes apart for transport.',
     listingsCta: 'Browse all home treadmills',
     categoryHeading: 'Other home cardio to consider',
     categoryLead:
