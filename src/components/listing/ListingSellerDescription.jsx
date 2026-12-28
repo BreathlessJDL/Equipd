@@ -29,7 +29,16 @@ function linkifyDescription(text) {
   return parts
 }
 
-function ListingSellerDescription({ listing }) {
+function ListingSellerDescription({ listing, expandedByDefault = false }) {
+  return (
+    <details className="item-fold listing-detail__seller-description" open={expandedByDefault}>
+      <summary>Seller’s description</summary>
+      <DescriptionBody listing={listing} />
+    </details>
+  )
+}
+
+function DescriptionBody({ listing }) {
   const [expanded, setExpanded] = useState(false)
   const extras = useMemo(
     () => parseListingDescriptionExtras(listing?.description),
@@ -39,20 +48,9 @@ function ListingSellerDescription({ listing }) {
 
   if (!description) {
     return (
-      <section
-        className="listing-detail__seller-description"
-        aria-labelledby="listing-seller-description-title"
-      >
-        <header className="listing-detail__seller-description-header">
-          <h2 id="listing-seller-description-title" className="listing-detail__seller-description-title">
-            Seller&apos;s description
-          </h2>
-          <p className="listing-detail__seller-description-eyebrow">Provided by the seller</p>
-        </header>
-        <p className="listing-detail__seller-description-body listing-detail__seller-description-body--empty">
-          No description provided.
-        </p>
-      </section>
+      <p className="listing-detail__seller-description-body listing-detail__seller-description-body--empty">
+        No description provided.
+      </p>
     )
   }
 
@@ -65,16 +63,7 @@ function ListingSellerDescription({ listing }) {
   const segments = linkifyDescription(displayText)
 
   return (
-    <section
-      className="listing-detail__seller-description"
-      aria-labelledby="listing-seller-description-title"
-    >
-      <header className="listing-detail__seller-description-header">
-        <h2 id="listing-seller-description-title" className="listing-detail__seller-description-title">
-          Seller&apos;s description
-        </h2>
-        <p className="listing-detail__seller-description-eyebrow">Provided by the seller</p>
-      </header>
+    <>
       <div className="listing-detail__seller-description-body">
         {segments.map((segment, index) =>
           segment.type === 'link' ? (
@@ -102,7 +91,7 @@ function ListingSellerDescription({ listing }) {
           {expanded ? 'Show less' : 'Read more'}
         </button>
       ) : null}
-    </section>
+    </>
   )
 }
 

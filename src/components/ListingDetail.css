@@ -1,6 +1,6 @@
 .listing-detail {
   width: 100%;
-  max-width: none;
+  max-width: 80rem;
   margin-inline: auto;
   padding-bottom: var(--space-2xl);
 }
@@ -11,13 +11,14 @@
 
 .listing-detail__hero {
   display: grid;
-  /* Independent columns: left stack vs sticky sidebar. */
-  grid-template-columns: minmax(0, 1fr) clamp(22.5rem, 24vw, 23.75rem);
+  /* Keep the gallery and notes together even when the purchase panel is tall. */
+  grid-template-columns: minmax(0, 1fr) clamp(24rem, 36%, 28rem);
   grid-template-areas:
     'media summary'
     'description summary'
     'intelligence summary';
-  column-gap: clamp(1rem, 1.6vw, 1.5rem);
+  grid-template-rows: max-content max-content 1fr;
+  column-gap: clamp(1rem, 2.5vw, 2.5rem);
   row-gap: 1.35rem;
   align-items: start;
   margin-bottom: 0;
@@ -37,10 +38,7 @@
   align-items: flex-start;
   gap: 0.45rem;
   margin: 0;
-  padding: 0.7rem 0.8rem;
-  border: 1px solid var(--color-border);
-  border-radius: var(--radius);
-  background: #f8fafc;
+  padding: 0.15rem 0;
   color: var(--color-muted);
   font-size: 0.8125rem;
   line-height: 1.45;
@@ -64,26 +62,6 @@
   border-radius: 1.15rem;
   background: var(--color-surface);
   box-shadow: 0 8px 22px rgba(15, 33, 55, 0.045);
-}
-
-.listing-detail__seller-description-header {
-  margin: 0 0 0.85rem;
-}
-
-.listing-detail__seller-description-title {
-  margin: 0;
-  font-size: 1.1875rem;
-  font-weight: 700;
-  line-height: 1.3;
-  color: var(--color-navy);
-  letter-spacing: -0.015em;
-}
-
-.listing-detail__seller-description-eyebrow {
-  margin: 0.3rem 0 0;
-  font-size: 0.75rem;
-  line-height: 1.35;
-  color: var(--color-muted);
 }
 
 .listing-detail__seller-description-body {
@@ -238,15 +216,14 @@
 /* Purchase panel — one continuous card */
 .listing-summary {
   grid-area: summary;
-  position: sticky;
-  top: 1.25rem;
+  min-width: 0;
   align-self: start;
   width: 100%;
   padding: 1.35rem 1.35rem 1.2rem;
   border: 1px solid color-mix(in srgb, var(--color-border) 90%, transparent);
   border-radius: 1.15rem;
   background: var(--color-surface);
-  box-shadow: 0 14px 36px rgba(15, 33, 55, 0.07);
+  box-shadow: 0 4px 20px rgba(15, 33, 55, 0.04);
 }
 
 .listing-summary__status {
@@ -294,7 +271,7 @@
 }
 
 .listing-summary__header {
-  margin-bottom: 1.1rem;
+  margin-bottom: 0.8rem;
 }
 
 .listing-summary__title {
@@ -306,15 +283,36 @@
   letter-spacing: -0.025em;
 }
 
-.listing-summary__meta {
-  margin: 0;
-  font-size: 0.8125rem;
-  line-height: 1.45;
-  color: var(--color-muted);
+.listing-summary__asking {
+  margin: 0.6rem 0 0;
+  font-size: 0.875rem;
+  font-weight: 500;
+  color: #45566b;
 }
 
-.listing-summary__price-stack {
-  margin: 0 0 1.1rem;
+.listing-summary__asking strong {
+  font-size: 1.1rem;
+  font-weight: 800;
+}
+
+.listing-summary .listing-summary__price-stack {
+  margin: 0 0 1rem;
+  padding: 0.75rem clamp(0.625rem, 4vw, 1rem);
+  background: #fff1e5;
+  border-radius: 10px;
+  flex-flow: row wrap;
+  gap: 4px 10px;
+  align-items: center;
+}
+
+.listing-summary__price-stack .buyer-protection-price__item {
+  display: none;
+}
+
+.listing-summary .listing-summary__price-stack :is(.buyer-protection-price__total, .buyer-protection-price__link) {
+  margin: 0;
+  font: 600 clamp(0.75rem, 3.5vw, 0.8125rem)/1.35 var(--font-sans);
+  color: #a53d0d;
 }
 
 .listing-summary__purchase {
@@ -476,17 +474,8 @@
   color: var(--color-teal, #0f766e);
 }
 
-.listing-summary__section:has(+ .listing-summary__valuation-cta) {
-  padding-bottom: 0;
-  border-bottom: none;
-}
-
-.listing-summary__section:has(+ .listing-summary__valuation-cta) .listing-summary__row:last-child {
-  border-bottom: none;
-}
-
 .listing-summary__valuation-cta {
-  margin: 1.5rem 0 2rem;
+  margin: 1.5rem 0 0;
 }
 
 .listing-summary__valuation-button {
@@ -541,47 +530,96 @@
 
 .listing-summary__specs {
   display: grid;
-  gap: 0;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 7px;
   margin: 0;
-  padding: 0;
 }
 
 .listing-summary__row {
-  display: grid;
-  grid-template-columns: minmax(6.5rem, 7.25rem) minmax(0, 1fr);
-  gap: 0.85rem;
-  padding: 0.55rem 0;
-  border-bottom: 1px solid color-mix(in srgb, var(--color-border) 55%, transparent);
-}
-
-.listing-summary__row:last-child {
-  border-bottom: none;
-  padding-bottom: 0;
-}
-
-.listing-summary__row:first-child {
-  padding-top: 0;
+  display: flex;
+  flex-direction: column;
+  gap: 3px;
+  padding: 10px 12px;
+  background: #f4f6f9;
+  border-radius: 10px;
+  overflow-wrap: anywhere;
 }
 
 .listing-summary__label {
-  margin: 0;
-  font-size: 0.8125rem;
-  font-weight: 500;
-  color: var(--color-muted);
+  font-size: 0.75rem;
+  color: #586a7d;
 }
 
 .listing-summary__value {
   margin: 0;
   font-size: 0.875rem;
-  font-weight: 600;
+  font-weight: 620;
   color: var(--color-navy);
 }
 
 .listing-summary__actions {
+  display: grid;
+  grid-template-columns: repeat(2, minmax(0, 1fr));
+  gap: 0.6rem;
+  margin: 0 0 0.5rem;
+}
+
+.listing-summary__actions > :is(.listing-detail__message, :only-child) {
+  grid-column: 1 / -1;
+}
+
+:is(.listing-summary__actions, .listing-detail__mobile-actions) .listing-detail__button {
+  padding-inline: 0.375rem;
+  font-size: clamp(0.8125rem, 3.7vw, 0.9375rem);
+}
+
+.listing-detail__hero details > summary {
   display: flex;
-  flex-direction: column;
-  gap: 0.7rem;
-  margin: 0 0 0.65rem;
+  justify-content: space-between;
+  align-items: center;
+  gap: 12px;
+  font-size: 1rem;
+  font-weight: 700;
+  letter-spacing: -0.025em;
+  color: var(--color-navy);
+  list-style: none;
+  cursor: pointer;
+}
+
+.listing-detail__hero details > summary::-webkit-details-marker { display: none; }
+.listing-detail__hero details > summary::after {
+  content: '';
+  flex: none;
+  width: 8px;
+  height: 8px;
+  margin-right: 5px;
+  border: solid currentColor;
+  border-width: 0 2px 2px 0;
+  transform: rotate(45deg);
+}
+.listing-detail__hero details[open] > summary::after { transform: rotate(225deg); }
+.listing-detail__hero > details[open] > summary { margin-bottom: 0.8rem; }
+
+.listing-summary > details {
+  padding: 0;
+  border: none;
+  border-bottom: 1px solid var(--color-border);
+  border-radius: 0;
+  box-shadow: none;
+  background: none;
+}
+
+.listing-summary > details > summary { padding-block: 1rem; }
+.listing-summary > details[open] { padding-bottom: 1rem; }
+.listing-summary > details[open]:has(+ .item-fold) {
+  border: 0;
+  padding-bottom: 0;
+}
+
+.listing-summary .listing-detail__seller-description-body {
+  font-size: 0.875rem;
+  line-height: 1.58;
+  color: #34485f;
 }
 
 .listing-summary__report {
@@ -989,13 +1027,10 @@
     padding: 1.35rem 1.4rem;
   }
 
-  .listing-detail__seller-description-title {
-    font-size: 1.125rem;
-  }
 
   .listing-summary {
     padding: 1.15rem;
-    top: 1rem;
+
   }
 
   .listing-summary__title {
@@ -1004,30 +1039,49 @@
 }
 
 @media (max-width: 767px) {
+  .app-shell__main.app-shell__main--listing-detail {
+    background: var(--color-surface);
+    padding-top: 0.75rem;
+  }
+
+  .listing-detail__mobile-actions {
+    display: grid;
+    grid-template-columns: repeat(2, minmax(0, 1fr));
+    gap: 10px;
+    position: sticky;
+    bottom: 0;
+    z-index: 8;
+    margin-inline: -1rem;
+    padding: 10px 1rem max(10px, env(safe-area-inset-bottom));
+    border-top: 1px solid var(--color-border);
+    background: var(--color-surface);
+  }
+
+  .listing-detail__mobile-actions .listing-detail__message {
+    grid-column: 1 / -1;
+    margin: 0;
+  }
+
+  .listing-summary__purchase {
+    padding-bottom: 0;
+  }
+
   .listing-detail__hero {
     display: flex;
     flex-direction: column;
-    gap: 1.15rem;
+    gap: 0.85rem;
   }
 
-  /* DOM order is gallery → summary → description → intelligence */
   .listing-summary {
-    position: static;
-    padding: 1.15rem;
-    border-radius: 1rem;
+    padding: 0;
+    border: 0;
+    background: transparent;
+    box-shadow: none;
   }
 
-  .listing-detail__seller-description {
-    padding: 1.1rem 1.15rem;
-    border-radius: 1rem;
-  }
-
-  .listing-detail__seller-description-title {
-    font-size: 1.0625rem;
-  }
-
-  .listing-detail__seller-description-body {
-    max-width: none;
+  .listing-summary__title {
+    font-size: 1.25rem;
+    overflow-wrap: anywhere;
   }
 
   .listing-detail__recommendations {
@@ -1040,11 +1094,6 @@
 
   .listing-detail__recommendations--mobile {
     display: block;
-  }
-
-  .listing-summary__row {
-    grid-template-columns: minmax(5.5rem, 6.5rem) minmax(0, 1fr);
-    gap: var(--space-sm);
   }
 
   .listing-detail__button {

@@ -1,5 +1,5 @@
 import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
-import { useEffect, useMemo, useRef, useState } from 'react'
+import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import ListingShare from '../components/WebsiteListingShare'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import '../components/ListingDetail.css'
@@ -22,7 +22,6 @@ import { useProfileBrowseLocation } from '../hooks/useProfileBrowseLocation'
 import BuyerOrderConfirmation from '../components/BuyerOrderConfirmation'
 import ListingImageGallery from '../components/listing/ListingImageGallery'
 import ListingItemSummary from '../components/listing/ListingItemSummary'
-import ListingDetailSaveButton from '../components/listing/ListingDetailSaveButton'
 import ListingRecommendations from '../components/listing/ListingRecommendations'
 import ListingSavedCountOverlay from '../components/listing/ListingSavedCountOverlay'
 import ListingSellerDescription from '../components/listing/ListingSellerDescription'
@@ -54,7 +53,14 @@ import { useCookieConsent } from '../hooks/useCookieConsent'
 import { trackViewItem } from '../lib/buyerConversionAnalytics'
 import { canReportListing, REPORT_TYPES } from '../lib/reports'
 
+const desktopLayout = typeof window === 'undefined' ? null : window.matchMedia('(min-width: 768px)')
+function subscribeLayout(onChange) {
+  desktopLayout.addEventListener('change', onChange)
+  return () => desktopLayout.removeEventListener('change', onChange)
+}
+
 function ListingDetailPage() {
+  const desktop = useSyncExternalStore(subscribeLayout, () => desktopLayout.matches, () => true)
   const navigate = useNavigate()
   const { slug } = useParams()
   const location = useLocation()
@@ -448,6 +454,15 @@ function ListingDetailPage() {
     setOfferConfirmationOpen(true)
   }
 
+  // Mount each panel once, under the gallery on desktop or after the specs on mobile.
+  const listingNotes = (
+    <>
+      <ListingSellerDescription listing={listing} expandedByDefault={desktop} />
+      <ListingEquipmentIntelligence listing={listing} equipmentProduct={equipmentProduct} expandedByDefault={desktop} />
+    </>
+  )
+
+  const mobileActions = canContactSeller && !desktop
   const summaryActions = (
     <>
       {isSoldListing ? (
@@ -479,7 +494,7 @@ function ListingDetailPage() {
       {canContactSeller ? (
         <button
           type="button"
-          className="listing-detail__button listing-detail__button--primary"
+          className="listing-detail__button listing-detail__button--secondary"
           disabled={startingConversation}
           onClick={handleMessageSeller}
         >
@@ -490,7 +505,7 @@ function ListingDetailPage() {
       {canContactSeller ? (
         <button
           type="button"
-          className="listing-detail__button listing-detail__button--secondary"
+          className="listing-detail__button listing-detail__button--primary"
           onClick={() => {
             if (!requireAuth(`/listings/${listing.slug}`)) return
             setOfferModalOpen(true)
@@ -498,15 +513,6 @@ function ListingDetailPage() {
         >
           Make an offer
         </button>
-      ) : null}
-
-      <ListingShare listing={listing} initial={shareFormat}
-        published={isOwner && location.state?.publishedListing === listing.slug}
-        dismiss={() => navigate(location.pathname + location.search + (shareFormat ? '' : location.hash), { replace: true, state: null })}
-      />
-
-      {canContactSeller ? (
-        <ListingDetailSaveButton listing={listing} onSavedChange={handleSavedChange} />
       ) : null}
 
       {messageError ? (
@@ -531,6 +537,16 @@ function ListingDetailPage() {
       <div className="listing-detail__hero">
         <div className="listing-detail__media">
           <ListingImageGallery
+            key={listing.id}
+            shareButton={
+              <ListingShare
+                iconOnly
+                listing={listing}
+                initial={shareFormat}
+                published={isOwner && location.state?.publishedListing === listing.slug}
+                dismiss={() => navigate(location.pathname + location.search + (shareFormat ? '' : location.hash), { replace: true, state: null })}
+              />
+            }
             images={listing.listing_images ?? []}
             title={listingSeo.imageAlt || listing.title}
             imageAlt={listingSeo.imageAlt || listing.title}
@@ -575,6 +591,7 @@ function ListingDetailPage() {
         </div>
 
         <ListingItemSummary
+          key={listing.id}
           listing={listing}
           equipmentProduct={equipmentProduct}
           buyerProfile={buyerProfile}
@@ -592,7 +609,7 @@ function ListingDetailPage() {
               : null
           }
           onQuantityValidationError={setQuantityValidationError}
-          actions={summaryActions}
+          actions={mobileActions ? null : summaryActions}
           reportListing={
             canReportListing(listing, user?.id) ? (
               <ReportTrigger
@@ -603,19 +620,10 @@ function ListingDetailPage() {
               />
             ) : null
           }
-        />
-
-        {/*
-          DOM order is mobile-natural: gallery → summary → description → intelligence.
-          Desktop placement is controlled by grid-template-areas so description stays
-          in the left column beneath the gallery without duplicating the component.
-        */}
-        <ListingSellerDescription listing={listing} />
-
-        <ListingEquipmentIntelligence
-          listing={listing}
-          equipmentProduct={equipmentProduct}
-        />
+        >
+          {!desktop && listingNotes}
+        </ListingItemSummary>
+        {desktop && listingNotes}
       </div>
 
       {!isOwner && buyerConfirmableOffer?.order?.id ? (
@@ -660,6 +668,12 @@ function ListingDetailPage() {
         placement="mobile"
         showWhenEmpty={isSoldListing}
       />
+
+      {mobileActions && (
+        <div className="listing-detail__mobile-actions" role="group" aria-label="Buyer actions">
+          {summaryActions}
+        </div>
+      )}
 
       <MakeOfferModal
         open={offerModalOpen}

@@ -24,7 +24,9 @@ const mobileBlock = galleryCss.match(/@media \(max-width:\s*767px\)\s*\{[\s\S]*$
 assert.ok(mobileBlock.length > 0, 'mobile gallery media query present')
 assert.match(mobileBlock, /\.listing-gallery__layout[\s\S]*align-items:\s*stretch/, 'mobile layout stretches to centre')
 assert.match(mobileBlock, /\.listing-gallery__main-wrap[\s\S]*width:\s*100%/, 'mobile main wrap full width')
-assert.match(mobileBlock, /\.listing-gallery__thumbs[\s\S]*justify-content:\s*(safe )?center/, 'thumbs centred on mobile')
+assert.match(mobileBlock, /\.listing-gallery__thumbs\s*\{\s*display: none/, 'mobile uses one swipeable photo')
+assert.match(mobileBlock, /\.listing-gallery__nav\s*\{\s*display: none/, 'mobile gallery hides arrows')
+assert.match(mobileBlock, /max-height: 60dvh/, 'tall photos leave space for listing content')
 assert.match(galleryCss, /^\.listing-gallery\s*\{[\s\S]*width:\s*100%/m, 'gallery root is full width')
 
 assert.match(

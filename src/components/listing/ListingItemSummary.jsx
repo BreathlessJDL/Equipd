@@ -61,6 +61,8 @@ function SummaryRow({ label, value, children }) {
 
 function ListingItemSummary({
   listing,
+  children,
+  seller,
   equipmentProduct = null,
   actions = null,
   reportListing = null,
@@ -84,7 +86,6 @@ function ListingItemSummary({
   const categoryHref = getListingBrowseTypeHref(listing, equipmentProduct)
   const valuationHref = getListingValuationHref(listing, equipmentProduct)
 
-  const metaParts = [conditionLabel, listedDate, listing.brand].filter(Boolean)
   const availableQuantity = isSold ? null : getDisplayableAvailableQuantity(listing)
   const showBuyerQuantitySelector =
     !isSold
@@ -119,8 +120,8 @@ function ListingItemSummary({
 
       <header className="listing-summary__header">
         <h1 className="listing-summary__title">{listing.title}</h1>
-        {metaParts.length > 0 ? (
-          <p className="listing-summary__meta">{metaParts.join(' • ')}</p>
+        {!isSold && !isOwner && unitPricePence != null ? (
+          <p className="listing-summary__asking"><span>Asking price</span> <strong className="item-asking">{formatPricePence(unitPricePence)}</strong></p>
         ) : null}
       </header>
 
@@ -209,10 +210,8 @@ function ListingItemSummary({
         {reportListing}
       </section>
 
-      <section className="listing-summary__section" aria-labelledby="listing-summary-details">
-        <h2 id="listing-summary-details" className="listing-summary__section-title">
-          Listing details
-        </h2>
+      <details open className="listing-summary__section">
+        <summary>Listing details</summary>
         <dl className="listing-summary__specs">
           <SummaryRow label="Category" value={categoryName}>
             {categoryName && categoryHref ? (
@@ -236,41 +235,15 @@ function ListingItemSummary({
           <SummaryRow label="Condition" value={conditionLabel} />
           <SummaryRow label="Usage rating" value={ratingLabel} />
           <SummaryRow label="Location" value={locationLabel} />
+          <SummaryRow label="Listing date" value={listedDate?.replace(/^Listed /, '')} />
         </dl>
-      </section>
+      </details>
 
-      <div className="listing-summary__valuation-cta">
-        <Link to={valuationHref} className="listing-summary__valuation-button">
-          <span className="listing-summary__valuation-icon" aria-hidden="true">
-            <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
-              <path
-                d="M2.5 11.5 6 8l2.25 2.25L13.5 4.5"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-              <path
-                d="M10.25 4.5H13.5V7.75"
-                stroke="currentColor"
-                strokeWidth="1.5"
-                strokeLinecap="round"
-                strokeLinejoin="round"
-              />
-            </svg>
-          </span>
-          Value this equipment
-        </Link>
-      </div>
+      {children}
 
       {deliveryOptions.length > 0 ? (
-        <section
-          className="listing-summary__section listing-summary__section--fulfilment"
-          aria-labelledby="listing-summary-delivery"
-        >
-          <h2 id="listing-summary-delivery" className="listing-summary__section-title">
-            Collection &amp; delivery
-          </h2>
+        <details open className="listing-summary__section listing-summary__section--fulfilment">
+          <summary>Collection &amp; delivery</summary>
           <ul className="listing-summary__fulfilment-list">
             {deliveryOptions.map((option) => (
               <li
@@ -295,10 +268,34 @@ function ListingItemSummary({
               </li>
             ))}
           </ul>
-        </section>
+        </details>
       ) : null}
 
-      {listing.seller_id ? <ListingSummarySeller sellerId={listing.seller_id} /> : null}
+      {seller ?? (listing.seller_id ? <ListingSummarySeller sellerId={listing.seller_id} /> : null)}
+
+      <div className="listing-summary__valuation-cta">
+        <Link to={valuationHref} className="listing-summary__valuation-button">
+          <span className="listing-summary__valuation-icon" aria-hidden="true">
+            <svg viewBox="0 0 16 16" width="16" height="16" fill="none">
+              <path
+                d="M2.5 11.5 6 8l2.25 2.25L13.5 4.5"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+              <path
+                d="M10.25 4.5H13.5V7.75"
+                stroke="currentColor"
+                strokeWidth="1.5"
+                strokeLinecap="round"
+                strokeLinejoin="round"
+              />
+            </svg>
+          </span>
+          Value this equipment
+        </Link>
+      </div>
     </aside>
   )
 }

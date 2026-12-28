@@ -44,7 +44,8 @@ const descriptionIdx = pageSrc.indexOf('<ListingSellerDescription')
 const intelligenceIdx = pageSrc.indexOf('<ListingEquipmentIntelligence')
 assert.ok(heroIdx > 0 && mediaIdx > heroIdx, 'media inside hero')
 assert.ok(summaryIdx > mediaIdx, 'summary after gallery block in JSX')
-assert.ok(descriptionIdx > summaryIdx, 'seller description after summary in JSX')
+assert.ok(descriptionIdx > 0 && pageSrc.indexOf('{!desktop && listingNotes}') > summaryIdx, 'mobile notes in summary')
+assert.ok(pageSrc.indexOf('{desktop && listingNotes}') > pageSrc.indexOf('</ListingItemSummary>'), 'desktop notes after summary')
 assert.ok(intelligenceIdx > descriptionIdx, 'intelligence after seller description in JSX')
 assert.match(
   detailCss,
@@ -56,11 +57,11 @@ assert.doesNotMatch(pageSrc, /listing-detail__primary/, 'description is not park
 const mobileBlock = detailCss.match(/@media \(max-width:\s*767px\)\s*\{[\s\S]*?(?=@media|$)/)?.[0] ?? ''
 assert.ok(mobileBlock.length > 0, 'mobile breakpoint present')
 assert.doesNotMatch(mobileBlock, /display:\s*contents/, 'mobile must not flatten primary with display:contents')
-assert.doesNotMatch(mobileBlock, /\.listing-detail__media\s*\{[^}]*order:/, 'media must not rely on CSS order')
-assert.doesNotMatch(mobileBlock, /\.listing-summary\s*\{[^}]*order:/, 'summary must not rely on CSS order')
+assert.doesNotMatch(mobileBlock, /\.listing-detail__media\s*\{[^}]*\border\s*:/, 'media must not rely on CSS order')
+assert.doesNotMatch(mobileBlock, /\.listing-summary\s*\{[^}]*\border\s*:/, 'summary must not rely on CSS order')
 assert.doesNotMatch(
   mobileBlock,
-  /\.listing-detail__seller-description\s*\{[^}]*order:/,
+  /\.listing-detail__seller-description\s*\{[^}]*\border\s*:/,
   'description must not rely on CSS order',
 )
 
@@ -130,9 +131,9 @@ async function measureOrder(page, slug) {
         summary: box(summary)?.bottom ?? null,
         hero: box(document.querySelector('.listing-detail__hero'))?.bottom ?? null,
       },
-      heroChildren: [...(document.querySelector('.listing-detail__hero')?.children ?? [])].map(
-        (el) => el.className,
-      ),
+      descriptionCount: document.querySelectorAll('.listing-detail__seller-description').length,
+      specsBottom: box(document.querySelector('.listing-summary__specs'))?.bottom,
+      deliveryTop: box(document.querySelector('.listing-summary__section--fulfilment'))?.top,
       panelLinks: panel
         ? [...panel.querySelectorAll('a')].map((a) => ({
             text: a.textContent?.trim(),
@@ -156,9 +157,9 @@ function assertSellerBeforeIntelligence(state, label) {
   assert.ok(tops.description != null, `${label}: seller description present in HTML`)
   assert.equal(state.descriptionInHero, true, `${label}: description stays in the listing hero`)
   assert.equal(state.descriptionInMedia, false, `${label}: description is a left-column sibling of the gallery`)
-  assert.ok(state.descriptionText.includes("Seller's description"), `${label}: description heading crawlable`)
+  assert.ok(/Seller['’]s description/.test(state.descriptionText), `${label}: description heading crawlable`)
   assert.equal(
-    documentDescriptionCount(state),
+    state.descriptionCount,
     1,
     `${label}: seller description rendered once`,
   )
@@ -186,8 +187,8 @@ function assertSellerBeforeIntelligence(state, label) {
   } else {
     assert.ok(tops.summary > tops.media, `${label}: mobile summary follows the gallery`)
     assert.ok(
-      tops.description >= bottoms.summary - 2,
-      `${label}: mobile description follows the complete listing summary/sidebar`,
+      tops.description >= state.specsBottom - 2 && (!state.deliveryTop || tops.description < state.deliveryTop),
+      `${label}: mobile description follows the specs and precedes delivery`,
     )
     assert.ok(
       tops.description > tops.summary,
@@ -208,11 +209,6 @@ function assertSellerBeforeIntelligence(state, label) {
   assert.equal(state.aboutHeading, 'Equipd Intelligence', `${label}: heading preserved`)
 }
 
-function documentDescriptionCount(state) {
-  return (state.heroChildren || []).filter((className) =>
-    String(className).includes('listing-detail__seller-description'),
-  ).length
-}
 
 const MATCHED_ACTIVE = 'precor-experience-precor-trm835-f31f072c'
 const MATCHED_ACTIVE_2 = 'proform-carbon-tl-e3d7d0d0'
@@ -288,7 +284,7 @@ for (const viewport of [
       title: matched.title,
       panelCount: matched.panelCount,
       tops: matched.tops,
-      heroChildren: matched.heroChildren,
+      descriptionCount: matched.descriptionCount,
       panelLinks: matched.panelLinks,
     },
     unmatched: {

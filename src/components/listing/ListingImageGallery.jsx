@@ -1,4 +1,5 @@
 import { useCallback, useEffect, useRef, useState } from 'react'
+import ListingPhotoViewer from './ListingPhotoViewer'
 import ListingPhoto from '../ListingPhoto'
 import {
   LISTING_GALLERY_MAIN_QUALITY,
@@ -43,12 +44,14 @@ function ListingImageGallery({
   images = [],
   title = 'Listing photo',
   imageAlt = null,
+  shareButton = null,
   saveButton = null,
   savedCountOverlay = null,
 }) {
   const [selectedIndex, setSelectedIndex] = useState(0)
   const [displayedIndex, setDisplayedIndex] = useState(0)
   const [currentImageReady, setCurrentImageReady] = useState(false)
+  const [viewerOpen, setViewerOpen] = useState(false)
   const mainWrapRef = useRef(null)
   const touchStartRef = useRef(null)
   const loadedUrlsRef = useRef(new Set())
@@ -221,7 +224,7 @@ function ListingImageGallery({
   }, [hasMultiple, showNext, showPrevious])
 
   useEffect(() => {
-    if (!hasMultiple) return undefined
+    if (!hasMultiple || viewerOpen) return undefined
 
     function handleKeyDown(event) {
       if (event.defaultPrevented || event.altKey || event.ctrlKey || event.metaKey) return
@@ -240,7 +243,7 @@ function ListingImageGallery({
 
     window.addEventListener('keydown', handleKeyDown)
     return () => window.removeEventListener('keydown', handleKeyDown)
-  }, [hasMultiple, showNext, showPrevious])
+  }, [hasMultiple, showNext, showPrevious, viewerOpen])
 
   return (
     <section className="listing-gallery" aria-label="Listing photos">
@@ -282,13 +285,14 @@ function ListingImageGallery({
           className={`listing-gallery__main-wrap${pending ? ' listing-gallery__main-wrap--pending' : ''}`}
           aria-busy={pending || undefined}
         >
-          {saveButton || savedCountOverlay ? (
+          {shareButton || saveButton ? (
             <div className="listing-gallery__main-overlays">
+              {shareButton}
               {saveButton ? <div className="listing-gallery__save">{saveButton}</div> : null}
-              {savedCountOverlay}
             </div>
           ) : null}
 
+          {savedCountOverlay}
           {hasImages ? (
             <>
               <ListingPhoto
@@ -306,6 +310,12 @@ function ListingImageGallery({
                   if (displayedImage?.url) loadedUrlsRef.current.add(displayedImage.url)
                   setCurrentImageReady(true)
                 }}
+              />
+              <button
+                type="button"
+                className="listing-gallery__expand"
+                aria-label="Open full-screen photo"
+                onClick={() => setViewerOpen(true)}
               />
               {pending ? (
                 <div className="listing-gallery__pending" aria-hidden="true">
@@ -352,6 +362,15 @@ function ListingImageGallery({
           )}
         </div>
       </div>
+      {viewerOpen && hasImages && (
+        <ListingPhotoViewer
+          photos={images.map(image => image.url)}
+          title={title}
+          index={safeIndex}
+          move={offset => setSelectedIndex(index => wrapGalleryIndex(index + offset, images.length))}
+          close={() => setViewerOpen(false)}
+        />
+      )}
     </section>
   )
 }

@@ -15,7 +15,7 @@ function canRequestValuationContext(equipmentProduct) {
 /**
  * Compact Equipd Intelligence panel for mapped listings only.
  */
-function ListingEquipmentIntelligence({ listing, equipmentProduct }) {
+function ListingEquipmentIntelligence({ listing, equipmentProduct, expandedByDefault = false }) {
   const [valuationContext, setValuationContext] = useState({
     options: [],
     modifiers: [],
@@ -64,15 +64,8 @@ function ListingEquipmentIntelligence({ listing, equipmentProduct }) {
   if (!summary) return null
 
   return (
-    <section
-      className="listing-equipment-intelligence"
-      aria-labelledby="listing-equipment-intelligence-title"
-    >
-      <header className="listing-equipment-intelligence__header">
-        <h2 id="listing-equipment-intelligence-title" className="listing-equipment-intelligence__title">
-          Equipd Intelligence
-        </h2>
-      </header>
+    <details className="listing-equipment-intelligence" open={expandedByDefault}>
+      <summary id="listing-equipment-intelligence-title">Equipd Intelligence</summary>
 
       <dl className="listing-equipment-intelligence__fields">
         {summary.fields.map((field) => (
@@ -97,7 +90,7 @@ function ListingEquipmentIntelligence({ listing, equipmentProduct }) {
           </Link>
         ) : null}
       </div>
-    </section>
+    </details>
   )
 }
 

@@ -168,11 +168,15 @@ function WebsiteDialog({ listing, initial, published, close }) {
   </dialog>,document.body)
 }
 
-export default function WebsiteListingShare({listing, published, initial, dismiss}) {
+export default function WebsiteListingShare({listing, published, initial, dismiss, iconOnly = false}) {
   const [open,setOpen]=useState(false)
   if(!shareableListing(listing))return null
   return <>
-    <button type="button" className="listing-share-open" onClick={()=>setOpen(true)}>Share listing</button>
+    <button type="button" className="listing-share-open" onClick={()=>setOpen(true)} aria-label="Share listing" title="Share listing">
+      {iconOnly ? <svg width="20" height="20" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.8" strokeLinecap="round" strokeLinejoin="round" aria-hidden="true">
+        <path d="M12 16V2m-6 6 6-6 6 6M6 11H3v10h18V11h-3" />
+      </svg> : 'Share listing'}
+    </button>
     {(open || published || initial) && <WebsiteDialog key={listing.id} listing={listing} initial={initial} published={published}
       close={()=>{setOpen(false);if(published || initial)dismiss()}}/>}
   </>
