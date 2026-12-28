@@ -24,11 +24,19 @@ const homeSource = readFileSync(
   join(process.cwd(), 'src', 'components', 'home', 'HomeEquipmentValuator.jsx'),
   'utf8',
 )
-assert.match(homeSource, /prefetchValuationSearchIndex/)
-assert.match(homeSource, /requestIdleCallback/)
+assert.match(homeSource, /<DeferredEquipmentAutocomplete/)
+assert.doesNotMatch(homeSource, /prefetchValuationSearchIndex/)
+const deferredSource = readFileSync(
+  join(process.cwd(), 'src', 'components', 'DeferredEquipmentAutocomplete.jsx'),
+  'utf8',
+)
+assert.match(deferredSource, /onFocus=\{onActivate\}/)
+assert.match(deferredSource, /onPointerDown=\{onActivate\}/)
+assert.doesNotMatch(deferredSource, /(?:prefetch|get)ValuationSearchIndex/)
 
 const pageSource = readFileSync(join(process.cwd(), 'src', 'pages', 'ValuationPage.jsx'), 'utf8')
 assert.match(pageSource, /getValuationSearchIndex/)
+assert.match(pageSource, /prefetchValuationSearchIndex\(\)/)
 assert.doesNotMatch(pageSource, /getValuationCatalogProducts\(/)
 assert.match(pageSource, /state:\s*\{\s*product\s*\}/)
 

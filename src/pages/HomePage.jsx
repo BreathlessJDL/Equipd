@@ -11,7 +11,7 @@ import '../components/home/HomePage.css'
 import '../components/ListingBrowse.css'
 import '../components/browse/BrowseActiveFilterChips.css'
 import { useBrowseFilters } from '../hooks/useBrowseFilters'
-import { useBrowseListings } from '../hooks/useBrowseListings'
+import { hasBrowseReturnPoint, useBrowseListings } from '../hooks/useBrowseListings'
 import { revealBrowseAnchorIfOffscreen } from '../lib/scrollToBrowseAnchor'
 import { useHomeRecentListings } from '../hooks/useHomeRecentListings'
 import { useNearViewport } from '../hooks/useNearViewport'
@@ -41,7 +41,8 @@ function HomePage() {
   const { user } = useAuth()
   const isLoggedIn = Boolean(user)
   const navigate = useNavigate()
-  const { pathname } = useLocation()
+  const { pathname, key } = useLocation()
+  const [returningToListings] = useState(() => hasBrowseReturnPoint(key))
   const [searchParams, setSearchParams] = useSearchParams()
   const [recentReviews, setRecentReviews] = useState([])
   const [reviewsLoading, setReviewsLoading] = useState(true)
@@ -76,7 +77,7 @@ function HomePage() {
   // 24-card browse query can wait until they scroll toward it. Deep links that
   // already carry filters, and the signed-in feed, still load straight away.
   const browseEnabled =
-    isLoggedIn || browseNearViewport || searchParams.toString().length > 0
+    isLoggedIn || returningToListings || browseNearViewport || searchParams.toString().length > 0
 
   const {
     listings: recentListings,
@@ -90,13 +91,14 @@ function HomePage() {
     loadingMore,
     hasMore,
     loadMore,
+    rememberListing,
     error,
   } = useBrowseListings(browse.queryOptions, {
     sort: browse.queryOptions.sort,
     search: browse.queryOptions.search,
     hasLocationSearch: browse.hasLocationForSort,
     paginate: true,
-    enabled: browseEnabled,
+    enabled: browseEnabled && (categoriesReady || !searchParams.has('category')),
   })
 
   useEffect(() => {
@@ -122,12 +124,7 @@ function HomePage() {
   }, [])
 
   useEffect(() => {
-    if (isLoggedIn) {
-      setReviewsLoading(false)
-      return undefined
-    }
-
-    if (!reviewsNearViewport) return undefined
+    if (isLoggedIn || !reviewsNearViewport) return undefined
 
     let active = true
 
@@ -278,7 +275,8 @@ function HomePage() {
             showReset
           />
 
-          <div id="browse-results">
+          <HomepageWantedRequestFloatingTrigger />
+          <div id="browse-results" onClickCapture={rememberListing}>
             <ListingBrowseResults
               loading={loading || !browseEnabled}
               loadingMore={loadingMore}
@@ -318,7 +316,6 @@ function HomePage() {
         </div>
       ) : null}
 
-      <HomepageWantedRequestFloatingTrigger />
     </div>
   )
 }

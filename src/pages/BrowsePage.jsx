@@ -1,6 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { DIRECTORY_PATH } from '../lib/listingDirectory'
-import { Link, useSearchParams } from 'react-router-dom'
+import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import MarketplaceBrowseShell from '../components/browse/MarketplaceBrowseShell'
 import BrowseActiveFilterChips from '../components/browse/BrowseActiveFilterChips'
 import HomeDiscoverySection from '../components/home/HomeDiscoverySection'
@@ -36,6 +36,13 @@ function BrowsePage() {
   })
   const [searchParams, setSearchParams] = useSearchParams()
   const resultsRef = useRef(null)
+  const directoryRef = useRef(null)
+  const { hash } = useLocation()
+  const showDirectory = hash === '#locations'
+
+  useEffect(() => {
+    if (showDirectory) directoryRef.current?.focus()
+  }, [showDirectory])
   const [categories, setCategories] = useState([])
   const [categoriesReady, setCategoriesReady] = useState(false)
 
@@ -63,12 +70,14 @@ function BrowsePage() {
     loadingMore,
     hasMore,
     loadMore,
+    rememberListing,
     error,
   } = useBrowseListings(browse.queryOptions, {
     sort: browse.queryOptions.sort,
     search: browse.queryOptions.search,
     hasLocationSearch: browse.hasLocationForSort,
     paginate: true,
+    enabled: categoriesReady || !searchParams.has('category'),
   })
 
   useEffect(() => {
@@ -139,6 +148,12 @@ function BrowsePage() {
         <div className="listing-browse__shell">
           <h1 className="visually-hidden">Browse gym equipment</h1>
 
+          {showDirectory && (
+            <div id="locations" ref={directoryRef} tabIndex={-1} aria-label="Location directory">
+              <HomeDiscoverySection directory />
+            </div>
+          )}
+
           <ListingBrowseFilters
             idPrefix="browse"
             categories={categories}
@@ -177,7 +192,7 @@ function BrowsePage() {
             showReset
           />
 
-          <div ref={resultsRef}>
+          <div ref={resultsRef} onClickCapture={rememberListing}>
             <ListingBrowseResults
               loading={loading}
               loadingMore={loadingMore}
@@ -201,9 +216,12 @@ function BrowsePage() {
           <div className="listing-browse__directory">
             <Link to={DIRECTORY_PATH}>All listings by category <span aria-hidden="true">→</span></Link>
           </div>
-          <div className="listing-browse__location-discovery">
-            <HomeDiscoverySection />
-          </div>
+          {!showDirectory && (
+            <div className="listing-browse__location-discovery">
+              <HomeDiscoverySection directory />
+            </div>
+          )}
+
         </div>
       </section>
     </MarketplaceBrowseShell>

@@ -385,6 +385,15 @@ assert(
   'Matrix XR and XUR console variants should share core product key',
 )
 
+assert(matrixXr.variant_name === 'XR' && matrixXur.variant_name === 'XUR', 'Keep Matrix console labels')
+const matrixOtherModel = deriveCoreProductFields({
+  brand: 'Matrix',
+  series: 'Performance',
+  model: 'T5x XR',
+  equipment_type: 'Treadmill',
+})
+assert(matrixOtherModel.core_product_key !== matrixXr.core_product_key, 'Keep distinct Matrix treadmill models separate')
+
 const precorP82 = deriveCoreProductFields({
   brand: 'Precor',
   series: null,

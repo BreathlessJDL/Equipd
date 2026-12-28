@@ -42,5 +42,5 @@ export function getBrowseBrandHref(brand) {
 
 export { getBrandPagePath }
 
-export const HOME_DISCOVERY_VIEW_ALL_LOCATIONS_PATH = '/browse'
+export const HOME_DISCOVERY_VIEW_ALL_LOCATIONS_PATH = '/browse#locations'
 export const HOME_DISCOVERY_VIEW_ALL_BRANDS_PATH = '/brands'

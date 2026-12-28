@@ -49,7 +49,7 @@ function LocationListingsResults({
       return (
         <LocationResultsShell locationView={locationView}>
           <div className="location-page__empty location-page__empty--filtered">
-            <h2 className="location-page__empty-title">No matches in {locationView.name}</h2>
+            <h2 className="location-page__empty-title">No matches {locationView.searchArea || `in ${locationView.name}`}</h2>
             <p className="location-page__empty-text">{BROWSE_FILTER_EMPTY_MESSAGE}</p>
           </div>
         </LocationResultsShell>
@@ -89,9 +89,8 @@ function LocationListingsResults({
     <LocationResultsShell locationView={locationView}>
       <header className="location-page__results-header">
         <h2 className="location-page__results-title">
-          {listings.length === 1
-            ? `1 listing in and around ${locationView.name}`
-            : `${listings.length} listings in and around ${locationView.name}`}
+          {listings.length} {listings.length === 1 ? 'listing' : 'listings'}{' '}
+          {locationView.searchArea || `in and around ${locationView.name}`}
         </h2>
       </header>
       <ListingAnalyticsList

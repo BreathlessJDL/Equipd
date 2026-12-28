@@ -74,6 +74,8 @@ function HubPage() {
   usePageTitle('My Hub')
   const navigate = useNavigate()
   const { user } = useAuth()
+  const userId = user?.id
+  const userEmail = user?.email
   const [searchParams, setSearchParams] = useSearchParams()
   const { section, tab, subTab } = useMemo(() => parseHubNavigation(searchParams), [searchParams])
 
@@ -101,12 +103,19 @@ function HubPage() {
   const hasLoadedRef = useRef(false)
   const [payingPaymentId, setPayingPaymentId] = useState(null)
   const [payError, setPayError] = useState('')
-  const [paymentNotice, setPaymentNotice] = useState('')
+  const paymentParam = userId ? searchParams.get('payment') : null
+  // Retain the return notice after cleaning the URL. Order state comes from the backend.
+  const [lastReturn, setLastReturn] = useState(paymentParam)
+  if (paymentParam && paymentParam !== lastReturn) setLastReturn(paymentParam)
+  const paymentNotice = lastReturn === 'success'
+    ? 'Payment received. Your order will appear below once Stripe confirms payment.'
+    : lastReturn === 'cancelled' ? 'Checkout was cancelled. You can pay any time before the deadline.' : ''
   const handledPaymentParamRef = useRef(false)
   const paymentSuccessPollRef = useRef(null)
-  const handledOfferHighlightRef = useRef(false)
+  const offerIdParam = searchParams.get('offerId')
   const loadHubDataRef = useRef(null)
-  const [highlightedOfferId, setHighlightedOfferId] = useState(() => searchParams.get('offerId'))
+  const [recentOfferId, setRecentOfferId] = useState(null)
+  const highlightedOfferId = offerIdParam || recentOfferId
   const shouldRestoreScroll = !searchParams.get('offerId')
   const [leaveReviewTarget, setLeaveReviewTarget] = useState(null)
   const [leaveReviewSubmitting, setLeaveReviewSubmitting] = useState(false)
@@ -137,7 +146,7 @@ function HubPage() {
   }, [section, tab])
 
   const loadHubData = useCallback(async ({ refresh = false } = {}) => {
-    if (!user?.id) return
+    if (!userId) return
 
     if (hasLoadedRef.current || refresh) {
       setRefreshing(true)
@@ -162,17 +171,17 @@ function HubPage() {
       reviewsReceivedResult,
       reviewsLeftResult,
     ] = await Promise.all([
-      fetchMyListings(user.id),
-      fetchBuyerOffers(user.id, 'pending'),
-      fetchBuyerOffers(user.id, 'accepted'),
-      fetchSellerOffers(user.id, 'pending'),
-      fetchSellerOffers(user.id, 'accepted'),
-      fetchBuyerOffers(user.id, 'cancelled'),
-      fetchSellerOffers(user.id, 'cancelled'),
-      fetchProfile(user.id, { email: user.email }),
-      fetchSavedListings(user.id),
-      fetchReviewsForUser(user.id, { limit: 50 }),
-      fetchReviewsByReviewer(user.id, { limit: 50 }),
+      fetchMyListings(userId),
+      fetchBuyerOffers(userId, 'pending'),
+      fetchBuyerOffers(userId, 'accepted'),
+      fetchSellerOffers(userId, 'pending'),
+      fetchSellerOffers(userId, 'accepted'),
+      fetchBuyerOffers(userId, 'cancelled'),
+      fetchSellerOffers(userId, 'cancelled'),
+      fetchProfile(userId, { email: userEmail }),
+      fetchSavedListings(userId),
+      fetchReviewsForUser(userId, { limit: 50 }),
+      fetchReviewsByReviewer(userId, { limit: 50 }),
     ])
 
     const buyerOfferResults = [pendingMadeResult, acceptedMadeResult, cancelledMadeResult]
@@ -325,12 +334,14 @@ function HubPage() {
     setRefreshing(false)
     setSavedLoading(false)
     setReviewsLoading(false)
-  }, [user?.email, user?.id])
-
-  loadHubDataRef.current = loadHubData
+  }, [userEmail, userId])
 
   useEffect(() => {
-    if (!user?.id) return undefined
+    loadHubDataRef.current = loadHubData
+  }, [loadHubData])
+
+  useEffect(() => {
+    if (!userId) return undefined
 
     let active = true
 
@@ -344,10 +355,10 @@ function HubPage() {
     return () => {
       active = false
     }
-  }, [loadHubData, user?.id])
+  }, [loadHubData, userId])
 
   useEffect(() => {
-    if (!user?.id || handledPaymentParamRef.current) return
+    if (!userId || handledPaymentParamRef.current) return
 
     const paymentResult = searchParams.get('payment')
     if (!paymentResult) return
@@ -355,9 +366,6 @@ function HubPage() {
     handledPaymentParamRef.current = true
 
     if (paymentResult === 'success') {
-      setPaymentNotice(
-        'Payment received. Your order will appear below once Stripe confirms payment.',
-      )
       const pollDelaysMs = [2000, 5000, 10000]
 
       function pollAfterPayment(attempt = 0) {
@@ -380,15 +388,13 @@ function HubPage() {
       paymentSuccessPollRef.current = window.setTimeout(() => {
         pollAfterPayment(0)
       }, pollDelaysMs[0])
-    } else if (paymentResult === 'cancelled') {
-      setPaymentNotice('Checkout was cancelled. You can pay any time before the deadline.')
     }
 
     const nextParams = new URLSearchParams(searchParams)
     nextParams.delete('payment')
     nextParams.delete('session_id')
     setSearchParams(nextParams, { replace: true })
-  }, [searchParams, setSearchParams, user?.id])
+  }, [searchParams, setSearchParams, userId])
 
   useEffect(() => {
     return () => {
@@ -399,38 +405,32 @@ function HubPage() {
   }, [])
 
   useEffect(() => {
-    const offerId = searchParams.get('offerId')
-    if (offerId) {
-      setHighlightedOfferId(offerId)
-      handledOfferHighlightRef.current = false
-    }
-  }, [searchParams])
+    if (!recentOfferId) return undefined
+    const timer = window.setTimeout(() => setRecentOfferId(null), 3000)
+    return () => window.clearTimeout(timer)
+  }, [recentOfferId])
 
   useEffect(() => {
-    if (!highlightedOfferId || loading || refreshing || handledOfferHighlightRef.current) {
+    if (!offerIdParam || loading || refreshing) {
       return undefined
     }
 
     const frame = requestAnimationFrame(() => {
-      const element = document.getElementById(`hub-offer-${highlightedOfferId}`)
+      const element = document.getElementById(`hub-offer-${offerIdParam}`)
       if (!element) return
 
-      handledOfferHighlightRef.current = true
+      setRecentOfferId(offerIdParam)
       element.scrollIntoView({ behavior: 'smooth', block: 'center' })
 
       const nextParams = new URLSearchParams(searchParams)
       nextParams.delete('offerId')
       setSearchParams(nextParams, { replace: true })
-
-      window.setTimeout(() => {
-        setHighlightedOfferId(null)
-      }, 3000)
     })
 
     return () => {
       cancelAnimationFrame(frame)
     }
-  }, [highlightedOfferId, loading, refreshing, searchParams, setSearchParams])
+  }, [offerIdParam, loading, refreshing, searchParams, setSearchParams])
 
   const pendingBuyerOffersMade = useMemo(
     () => filterBuyerPendingOffers(pendingOffersMade),
@@ -548,15 +548,15 @@ function HubPage() {
   )
 
   const pendingReviewOrders = useMemo(() => {
-    if (!user?.id) return []
+    if (!userId) return []
 
     return [...completedBuyerOrders, ...completedSalesOrders]
-      .filter((offer) => canUserLeaveReview(getOfferOrder(offer), reviewsLeft, user.id))
+      .filter((offer) => canUserLeaveReview(getOfferOrder(offer), reviewsLeft, userId))
       .map((offer) => {
         const order = getOfferOrder(offer)
         if (!order?.id) return null
 
-        const isBuyer = offer.buyer_id === user.id
+        const isBuyer = offer.buyer_id === userId
         const completedAt = order.updated_at ?? order.created_at ?? offer.updated_at
         const sellerProfile = Array.isArray(offer.seller) ? offer.seller[0] : offer.seller
         const buyerProfile = Array.isArray(offer.buyer) ? offer.buyer[0] : offer.buyer
@@ -581,14 +581,14 @@ function HubPage() {
         }
       })
       .filter(Boolean)
-  }, [completedBuyerOrders, completedSalesOrders, reviewsLeft, user?.id])
+  }, [completedBuyerOrders, completedSalesOrders, reviewsLeft, userId])
 
   const pendingReviewCount = pendingReviewOrders.length
 
   const handleOpenLeaveReview = useCallback(
     (order, { listing = null, revieweeProfile = null } = {}) => {
-      if (!order?.id || !user?.id) return
-      if (!canUserLeaveReview(order, reviewsLeft, user.id)) return
+      if (!order?.id || !userId) return
+      if (!canUserLeaveReview(order, reviewsLeft, userId)) return
 
       setLeaveReviewError('')
       setLeaveReviewTarget({
@@ -597,7 +597,7 @@ function HubPage() {
         revieweeProfile,
       })
     },
-    [reviewsLeft, user?.id],
+    [reviewsLeft, userId],
   )
 
   const handleCloseLeaveReview = useCallback(() => {
@@ -607,14 +607,14 @@ function HubPage() {
   }, [leaveReviewSubmitting])
 
   const refreshReviewsLeft = useCallback(async () => {
-    if (!user?.id) return
+    if (!userId) return
 
-    const { data, error: reviewerError } = await fetchReviewsByReviewer(user.id)
+    const { data, error: reviewerError } = await fetchReviewsByReviewer(userId)
 
     if (!reviewerError) {
       setReviewsLeft(data ?? [])
     }
-  }, [user?.id])
+  }, [userId])
 
   const handleHubLeaveReviewSubmit = useCallback(
     async ({ rating, reviewText }) => {
@@ -747,6 +747,11 @@ function HubPage() {
     [handleOpenLeaveReview, loadHubData],
   )
 
+  function firstAttentionTab(nextSection) {
+    const counts = tabBadges[nextSection] ?? {}
+    return Object.keys(counts).find((name) => counts[name] > 0)
+  }
+
   function handleSectionChange(nextSection) {
     scrollHubToTop()
 
@@ -758,7 +763,7 @@ function HubPage() {
     setSearchParams(
       buildHubSearchParams({
         section: nextSection,
-        tab: undefined,
+        tab: firstAttentionTab(nextSection),
         preserve: searchParams,
       }),
       { replace: true },
@@ -816,7 +821,7 @@ function HubPage() {
 
     const next = buildHubSearchParams({
       section: nextSection,
-      tab: nextTab,
+      tab: nextTab ?? firstAttentionTab(nextSection),
       subTab,
       preserve: searchParams,
     })
@@ -836,7 +841,7 @@ function HubPage() {
   function renderSectionContent() {
     const shared = {
       highlightOfferId: highlightedOfferId,
-      userId: user?.id,
+      userId,
       userReviews: reviewsLeft,
       handlers,
       payState: { payingPaymentId, payError },
@@ -1007,7 +1012,7 @@ function HubPage() {
       <LeaveReviewModal
         open={Boolean(leaveReviewTarget?.order)}
         order={leaveReviewTarget?.order ?? null}
-        userId={user?.id ?? null}
+        userId={userId ?? null}
         listing={leaveReviewTarget?.listing ?? null}
         revieweeProfile={leaveReviewTarget?.revieweeProfile ?? null}
         submitting={leaveReviewSubmitting}

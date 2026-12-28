@@ -818,7 +818,7 @@ function SettingsPage() {
           </div>
 
           <div className="settings-card settings-preview">
-            <h2 className="settings-card__title">Public profile</h2>
+            <h2 className="settings-card__title">Profile preview</h2>
             <div className="settings-preview__identity">
               <UserAvatar profile={previewProfile} user={user} size="xl" />
               <p className="settings-preview__name">{displayName}</p>

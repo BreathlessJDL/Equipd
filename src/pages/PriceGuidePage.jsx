@@ -23,6 +23,7 @@ function PriceGuidePage() {
 
   usePageMeta({
     title: 'Price Guide',
+    canonicalPath: '/price-guide',
     description:
       'Browse used gym equipment price guides on Equipd — valuations, depreciation and maintenance information by model.',
   })
@@ -169,7 +170,7 @@ function PriceGuidePage() {
           {filteredModels.map((model) => (
             <Link
               key={model.id}
-              to={`/equipment/${model.slug}`}
+              to={`/valuation?q=${encodeURIComponent([model.brand, model.model].filter(Boolean).join(' '))}`}
               className="price-guide-page__card"
             >
               <p className="price-guide-page__card-brand">{model.brand}</p>
@@ -182,7 +183,7 @@ function PriceGuidePage() {
                   <span className="price-guide-page__card-chip">{model.model_family}</span>
                 ) : null}
               </div>
-              <p className="price-guide-page__card-cta">View price guide →</p>
+              <p className="price-guide-page__card-cta">Find valuation →</p>
             </Link>
           ))}
         </div>

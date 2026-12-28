@@ -147,7 +147,8 @@ function ListingItemSummary({
           />
         ) : (
           <BuyerProtectionPriceDisplay
-            itemPricePence={listing.price_pence ?? listing.price}
+            quantity={showBuyerQuantitySelector ? selectedQuantity : 1}
+            itemPricePence={showBuyerQuantitySelector ? unitPricePence * selectedQuantity : unitPricePence}
             className="buyer-protection-price--detail listing-summary__price-stack"
           />
         )}

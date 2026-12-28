@@ -994,17 +994,6 @@
   color: var(--color-muted);
 }
 
-.browse-mobile-filter__price-actions {
-  display: grid;
-  grid-template-columns: minmax(0, 1fr) minmax(0, 1fr);
-  gap: 0.5rem;
-  margin-top: 1rem;
-}
-
-.browse-mobile-filter__price-button {
-  min-height: 2.5rem;
-}
-
 .browse-mobile-filter__notice {
   margin: 0;
   padding: 0.75rem 1rem;

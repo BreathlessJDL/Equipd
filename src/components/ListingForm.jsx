@@ -455,8 +455,8 @@ function ListingForm({
           <SellerPayoutSummary
             amountInput={form.price}
             compact
-            offerAmountLabel="Price"
-            receiveLabel="You'll receive"
+            offerAmountLabel={Number(form.quantity) > 1 ? 'Price per item' : 'Price'}
+            receiveLabel={Number(form.quantity) > 1 ? "You'll receive per item" : "You'll receive"}
             showNote
           />
         ) : null}

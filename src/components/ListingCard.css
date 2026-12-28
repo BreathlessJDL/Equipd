@@ -86,6 +86,7 @@
 }
 
 .listing-card__body {
+  position: relative;
   display: flex;
   flex: 1 1 auto;
   flex-direction: column;
@@ -97,7 +98,18 @@
   color: inherit;
 }
 
-.listing-card__body:focus-visible {
+.listing-card__title-link {
+  color: inherit;
+  text-decoration: none;
+}
+
+.listing-card__title-link::after {
+  content: '';
+  position: absolute;
+  inset: 0;
+}
+
+.listing-card__body:has(.listing-card__title-link:focus-visible) {
   outline: 2px solid var(--color-orange);
   outline-offset: -2px;
 }
@@ -177,7 +189,7 @@
   font-size: 1.0625rem;
   font-weight: 700;
   letter-spacing: -0.01em;
-  color: var(--color-orange);
+  color: var(--color-primary);
 }
 
 .listing-card__price-stack.buyer-protection-price--compact .buyer-protection-price__total {

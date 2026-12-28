@@ -122,11 +122,13 @@ function ListingCardGrid({ listing, showStatus = false, showNewBadge = false, pr
         <ListingSaveButton listing={listing} onSavedChange={onSavedChange} />
       </div>
 
-      <Link to={listingHref} className="listing-card__body" onClick={handleSelect}>
+      <div className="listing-card__body">
         <ConditionPill condition={listing.condition} />
 
         <h3 className="listing-card__title" title={listing.title}>
-          {listing.title}
+          <Link to={listingHref} className="listing-card__title-link" onClick={handleSelect}>
+            {listing.title}
+          </Link>
         </h3>
 
         <BuyerProtectionPriceDisplay
@@ -166,7 +168,7 @@ function ListingCardGrid({ listing, showStatus = false, showNewBadge = false, pr
             </div>
           ) : null}
         </div>
-      </Link>
+      </div>
 
       {primaryLinkTo ? (
         <div className="listing-card__owner-action">

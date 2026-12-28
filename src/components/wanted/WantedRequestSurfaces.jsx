@@ -1,4 +1,5 @@
 import { useEffect, useRef } from 'react'
+import { Link, useLocation } from 'react-router-dom'
 import { WantedBellIcon, WantedSearchIcon } from './WantedRequestIcons'
 import { useWantedRequest } from './useWantedRequest'
 import { trackWantedRequestCtaViewed } from '../../lib/wantedRequestAnalytics'
@@ -112,6 +113,10 @@ export function WantedRequestEmptyState({
   className = '',
 }) {
   const { openWantedRequest } = useWantedRequest()
+  const { pathname, search } = useLocation()
+  const related = new URLSearchParams(search)
+  const refurbished = related.get('search')?.trim().toLowerCase() === 'refurbished'
+  related.delete('search')
   const ref = useWantedCtaViewed(
     WANTED_REQUEST_SOURCES.BROWSE_NO_RESULTS,
     null,
@@ -132,6 +137,13 @@ export function WantedRequestEmptyState({
         Try adjusting your search or create a wanted request and we&apos;ll let you know when
         something suitable becomes available.
       </p>
+      {refurbished && (
+        <p className="wanted-request-empty__body">
+          <Link to={{ pathname, search: related.toString() }}>
+            Include equipment without the refurbished keyword
+          </Link>
+        </p>
+      )}
       <div className="wanted-request-empty__actions">
         <button
           type="button"

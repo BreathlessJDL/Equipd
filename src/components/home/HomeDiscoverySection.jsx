@@ -36,7 +36,7 @@ function HomeDiscoveryCardFooter({ to, label }) {
   )
 }
 
-function HomeDiscoverySection() {
+function HomeDiscoverySection({ directory = false }) {
   return (
     <section className="home-discovery" aria-label="Browse by location and equipment values">
       <div className="home-section__inner">
@@ -62,10 +62,12 @@ function HomeDiscoverySection() {
                 </Link>
               ))}
             </div>
-            <HomeDiscoveryCardFooter
-              to={HOME_DISCOVERY_VIEW_ALL_LOCATIONS_PATH}
-              label="View all locations →"
-            />
+            {!directory ? (
+              <HomeDiscoveryCardFooter
+                to={HOME_DISCOVERY_VIEW_ALL_LOCATIONS_PATH}
+                label="View all locations →"
+              />
+            ) : null}
           </article>
 
           <article

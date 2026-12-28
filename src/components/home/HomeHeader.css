@@ -730,3 +730,9 @@
     font-size: 0.75rem;
   }
 }
+
+@media (max-width: 767px) {
+  .home-header__search-input {
+    font-size: max(16px, 1rem);
+  }
+}

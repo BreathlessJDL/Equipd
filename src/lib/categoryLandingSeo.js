@@ -19,6 +19,15 @@ import {
 import { VALUATION_PATH } from './sellGymEquipmentPage.js'
 import { faqItemsForSchema, linkedCopyToHtml } from './linkedCopy.js'
 
+// These logo registry entries have no published valuation hub yet.
+const marketplaceOnly = new Set(['rogue-fitness', 'eleiko', 'body-solid', 'nautilus', 'jordan'])
+
+function featuredBrandPath(slug, name) {
+  return marketplaceOnly.has(slug)
+    ? `/browse?search=${encodeURIComponent(name)}`
+    : getBrandPagePath(slug)
+}
+
 export function buildFeaturedBrands(slugs = [], directoryBrands = []) {
   const bySlug = new Map((directoryBrands || []).map((brand) => [brand.slug, brand]))
 
@@ -28,7 +37,7 @@ export function buildFeaturedBrands(slugs = [], directoryBrands = []) {
     return {
       slug,
       displayName: fromDirectory?.displayName || logoMeta?.displayName || slug,
-      href: getBrandPagePath(slug),
+      href: featuredBrandPath(slug, fromDirectory?.displayName || logoMeta?.displayName || slug),
       logoPath: fromDirectory?.logoPath || logoMeta?.logoPath || null,
       logoAlt: fromDirectory?.logoAlt || logoMeta?.logoAlt || null,
       logoScale: fromDirectory?.logoScale ?? logoMeta?.logoScale ?? 1,
@@ -176,7 +185,7 @@ export function buildCategoryLandingSeoDocument(content, { listings = [] } = {})
     .map((slug) => {
       const meta = getBrandLogoMeta(slug)
       const name = meta?.displayName || slug
-      return `<li><a href="${escapeHtml(getBrandPagePath(slug))}">${escapeHtml(name)}</a></li>`
+      return `<li><a href="${escapeHtml(featuredBrandPath(slug, name))}">${escapeHtml(name)}</a></li>`
     })
     .join('')
 

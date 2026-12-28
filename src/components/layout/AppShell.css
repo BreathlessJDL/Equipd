@@ -109,6 +109,7 @@
   }
 
   .app-shell:has(.messages-page--thread-open) {
+    container: conversation / size;
     height: var(--equipd-visual-viewport-height, 100dvh);
     max-height: var(--equipd-visual-viewport-height, 100dvh);
     min-height: 0;
@@ -244,5 +245,38 @@
 
   .app-shell__nav-link {
     text-align: center;
+  }
+}
+
+/* Use the actual shell height, including when only visualViewport resizes. */
+@container conversation (max-height: 580px) {
+  .home-header,
+  .global-site-header,
+  .messages-page--thread-open .message-thread-listing-summary__main {
+    display: none;
+  }
+
+  .messages-page--thread-open .message-thread-listing-summary {
+    padding-block: 0.25rem;
+  }
+
+  .messages-page--thread-open .message-thread-listing-summary__actions {
+    margin-top: 0;
+  }
+
+  .messages-page--thread-open .messages-page__composer-dock .messages-page__textarea {
+    max-height: 22cqh;
+    overflow-y: auto;
+  }
+}
+
+@container conversation (max-height: 460px) {
+  .messages-page--thread-open .message-thread-composer__preview {
+    width: 2.75rem;
+    height: 2.75rem;
+  }
+
+  .messages-page--thread-open .messages-page__composer-dock .messages-page__textarea {
+    max-height: 18cqh;
   }
 }

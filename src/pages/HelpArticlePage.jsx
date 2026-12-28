@@ -33,7 +33,7 @@ function HelpArticlePage() {
   return (
     <div className="help-centre">
       <BreadcrumbSchema schema={breadcrumbSchema} />
-      <HelpHero searchQuery={searchQuery} onSearchChange={setSearchQuery} />
+      <HelpHero article={!isSearching} searchQuery={searchQuery} onSearchChange={setSearchQuery} />
 
       <div className="help-centre__body">
         <div className="help-centre__article-layout">

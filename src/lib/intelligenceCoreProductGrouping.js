@@ -581,7 +581,7 @@ export function deriveCoreProductFields(equipment, { technogymGroupingEnabled = 
   if (isMatrixFitnessBrand(brand) && isMatrixModernSeries(rawSeries || productFamily || equipment?.series)) {
     const matrixIdentity = buildMatrixCanonicalProductIdentity({
       series: rawSeries || equipment?.series,
-      model: rawModel,
+      model: coreModel,
       equipmentType,
       productFamily,
     })

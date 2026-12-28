@@ -45,12 +45,12 @@ assert(
   'Hub selling maps to selling variant',
 )
 assert(
-  HUB_SUMMARY_ICON_VARIANT['orders-in-progress'] === EQUIPD_ICON_VARIANT.ORDERS_IN_PROGRESS,
-  'Hub orders in progress maps to orders-in-progress variant',
+  HUB_SUMMARY_ICON_VARIANT['orders-in-progress'] === EQUIPD_ICON_VARIANT.COLLECTION_CONFIRMED,
+  'Hub orders in progress uses the collection icon',
 )
 assert(
-  HUB_ATTENTION_ICON_VARIANT['buyer-pay'] === EQUIPD_ICON_VARIANT.BUYER_PAYMENT_RECEIVED,
-  'Hub buyer-pay attention uses buyer payment variant',
+  HUB_ATTENTION_ICON_VARIANT['buyer-pay'] === EQUIPD_ICON_VARIANT.PAYOUT_PAYMENT,
+  'Hub buyer-pay attention uses the payment icon',
 )
 assert(
   HUB_ATTENTION_ICON_VARIANT['buyer-collection'] === EQUIPD_ICON_VARIANT.COLLECTION_CONFIRMED,

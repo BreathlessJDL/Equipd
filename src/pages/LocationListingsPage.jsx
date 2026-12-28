@@ -88,12 +88,14 @@ function LocationListingsPage({ locationSlug }) {
     loadingMore,
     hasMore,
     loadMore,
+    rememberListing,
     error,
   } = useBrowseListings(browse.queryOptions, {
     sort: browse.queryOptions.sort,
     search: browse.queryOptions.search,
     hasLocationSearch: browse.hasLocationForSort,
     paginate: true,
+    enabled: categoriesReady || !searchParams.has('category'),
     // Local hubs are radius-scoped; fetch a larger first page so the hero
     // count badge and grid reflect the full eligible set in typical markets.
     pageSize: 100,
@@ -189,19 +191,36 @@ function LocationListingsPage({ locationSlug }) {
     )
   }
 
+  const { locationSearch, buyerLatitude, buyerLongitude } = browse.committedFilters
+  const { radiusMiles } = browse.queryOptions
+  const origin = buyerLatitude != null && buyerLongitude != null
+    ? locationSearch || 'Selected location'
+    : locationView.name
+  const customSearch = origin !== locationView.name || radiusMiles !== hubSearch?.radiusMiles
+  const searchArea = radiusMiles ? `within ${radiusMiles} miles of ${origin}` : `near ${origin}`
+  const resultsView = customSearch ? {
+    ...locationView,
+    name: origin,
+    headingPrefix: 'Gym equipment near ',
+    headingAccent: origin,
+    heroIntro: `Showing equipment ${searchArea}. Clear the distance filter to return to ${locationView.name}.`,
+    browseCtaLabel: 'Browse results',
+    searchArea,
+  } : locationView
+
   return (
     <MarketplaceBrowseShell>
       <BreadcrumbSchema schema={breadcrumbSchema} />
       <div className="location-page">
         <LocationPageHero
-          locationView={locationView}
+          locationView={resultsView}
           listingCount={listings.length}
           loading={loading}
         />
 
         <div className="location-page__shell">
           <div className="location-page__layout">
-            <div className="location-page__main" id="location-listings">
+            <div className="location-page__main" id="location-listings" onClickCapture={rememberListing}>
               <div className="location-page__toolbar">
                 <ListingBrowseFilters
                   idPrefix={`location-${region.slug}`}
@@ -247,15 +266,15 @@ function LocationListingsPage({ locationSlug }) {
 
               <div ref={resultsRef}>
                 <LocationListingsResults
-                  locationView={locationView}
+                  locationView={resultsView}
                   listings={listings}
                   loading={loading}
                   loadingMore={loadingMore}
                   hasMore={hasMore}
                   onLoadMore={loadMore}
                   error={error}
-                  hasFilters={browse.hasFilters}
-                  emptyMessage={`No active listings in ${locationView.name} yet.`}
+                  hasFilters={customSearch || browse.hasFilters}
+                  emptyMessage={`No active listings in ${resultsView.name} yet.`}
                 />
               </div>
             </div>

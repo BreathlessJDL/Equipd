@@ -353,25 +353,6 @@ function BrowseMobileFilterDrawer({
                 aria-label="Maximum price in GBP"
               />
             </div>
-            <div className="browse-mobile-filter__price-actions">
-              <button
-                type="button"
-                className="listing-browse__button listing-browse__button--primary browse-mobile-filter__price-button"
-                onClick={() => setScreen(null)}
-              >
-                Apply price
-              </button>
-              <button
-                type="button"
-                className="listing-browse__button listing-browse__button--secondary browse-mobile-filter__price-button"
-                onClick={() => {
-                  onMinPriceChange('')
-                  onMaxPriceChange('')
-                }}
-              >
-                Clear price
-              </button>
-            </div>
           </div>
         )
       }

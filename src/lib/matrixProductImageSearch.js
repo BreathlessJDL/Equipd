@@ -12,7 +12,6 @@ import {
   applyIdentityConfidenceCap,
   buildIdentityScoreBreakdown,
   evaluateImageCandidateIdentity,
-  extractProductImageIdentity,
   filterQueriesToRetainIdentity,
   requiredIdentityQueryTokens,
 } from './equipmentProductImageIdentity.js'
@@ -241,13 +240,6 @@ function tokenize(value) {
   return normalizeKey(value).split(/[^a-z0-9+]+/).filter((token) => token.length >= 2)
 }
 
-function titleCaseWords(value) {
-  return normalizeWhitespace(value)
-    .split(/\s+/)
-    .map((word) => word.charAt(0).toUpperCase() + word.slice(1))
-    .join(' ')
-}
-
 export function isMatrixBrand(brand) {
   const normalized = normalizeKey(brand)
   return normalized === 'matrix' || normalized === 'matrix fitness'
@@ -393,7 +385,6 @@ function buildMatrixEquipmentLabel(product, familyId) {
 
 function buildPrimaryMatrixSearchQuery(product) {
   const brand = 'Matrix'
-  const identity = extractProductImageIdentity(product, { kind: 'product' })
   const required = requiredIdentityQueryTokens(product)
   const familyId = detectMatrixProductFamily(product)
   const familyRule = getMatrixProductFamilyRule(familyId)
@@ -402,6 +393,15 @@ function buildPrimaryMatrixSearchQuery(product) {
   const modelCode = extractMatrixModelFamilyCode(product)
   const canonical = normalizeWhitespace(product?.canonical_product_name)
   const equipmentLabel = buildMatrixEquipmentLabel(product, familyId)
+
+  // Catalogue families such as G7 Strength (ultra) use the commercial
+  // series label in image titles. Retain distinct identity codes as well.
+  if (STRENGTH_FAMILY_IDS.has(familyId) && familyRule?.searchLabel) {
+    const machine = model && model.toUpperCase() !== 'OTHER' ? model : equipmentLabel
+    const label = normalizeWhitespace([brand, familyLabel, machine].join(' '))
+    const codes = required.filter((token) => !normalizeKey(label).includes(normalizeKey(token)))
+    return [label, ...codes].join(' ')
+  }
 
   // Modern series / exact identity: never strip Onyx / Performance Plus / digit codes.
   if (required.length) {
@@ -416,11 +416,6 @@ function buildPrimaryMatrixSearchQuery(product) {
   }
 
   if (canonical && familyRule?.patterns.some((pattern) => pattern.test(canonical))) {
-    if (STRENGTH_FAMILY_IDS.has(familyId)) {
-      const machine = model && model.toUpperCase() !== 'OTHER' ? model : equipmentLabel
-      return normalizeWhitespace(`${brand} ${familyLabel} ${machine}`)
-    }
-
     if (familyId === 'climbmill' && modelCode) {
       return normalizeWhitespace(`${brand} ${familyLabel} ${modelCode}`)
     }

@@ -67,6 +67,15 @@ assert(
   'Matrix query avoids broad gym equipment suffix',
 )
 
+assert(
+  buildMatrixImageSearchQueries(ultraProduct)[0].includes('Leg Press'),
+  'Strength search retains the machine name',
+)
+assert(
+  buildMatrixImageSearchQueries(auraProduct)[0].includes('Aura Series'),
+  'Aura search retains the commercial family label',
+)
+
 const ultraCandidate = {
   title: 'Matrix Ultra Series Leg Press',
   sourceUrl: 'https://www.matrixfitness.com/ultra-leg-press',

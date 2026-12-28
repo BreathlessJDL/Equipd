@@ -221,6 +221,7 @@ export function resolveProductSchemaImageUrl(imageUrl = null, product = null) {
     if (!/^https:\/\//i.test(candidate)) continue
     if (/localhost|\.vercel\.app/i.test(candidate)) continue
     if (candidate.includes(EQUIPD_DEFAULT_OG_IMAGE_PATH)) continue
+    if (candidate.split(/[?#]/)[0].endsWith('/email/equipd-full-logo.png')) continue
     return candidate
   }
   return null
