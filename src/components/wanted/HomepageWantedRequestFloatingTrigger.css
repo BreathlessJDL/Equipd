@@ -1,7 +1,9 @@
 .home-wanted-float {
-  display: flex;
-  justify-content: flex-end;
-  margin-block: 0.75rem;
+  position: fixed;
+  z-index: 40;
+  right: max(1rem, env(safe-area-inset-right, 0px));
+  bottom: max(1.15rem, calc(env(safe-area-inset-bottom, 0px) + 0.85rem));
+  pointer-events: none;
 }
 
 .home-wanted-float__button {
@@ -76,12 +78,36 @@
 }
 
 @media (max-width: 719px) {
+  .home-wanted-float {
+    bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
+    right: max(0.75rem, env(safe-area-inset-right, 0px));
+  }
+
   .home-wanted-float__label--desktop {
     display: none;
   }
 
   .home-wanted-float__label--mobile {
     display: inline;
+  }
+
+  .home-wanted-float--collapsed .home-wanted-float__button {
+    padding: 0.45rem;
+    min-height: 2.65rem;
+    min-width: 2.65rem;
+    justify-content: center;
+  }
+
+  .home-wanted-float--collapsed .home-wanted-float__label {
+    position: absolute;
+    width: 1px;
+    height: 1px;
+    padding: 0;
+    margin: -1px;
+    overflow: hidden;
+    clip: rect(0, 0, 0, 0);
+    white-space: nowrap;
+    border: 0;
   }
 }
 
@@ -93,4 +119,9 @@
   .home-wanted-float__button:hover {
     transform: none;
   }
+}
+
+/* Keep consent controls clear until the banner is dismissed. */
+body:has(.cookie-banner) .home-wanted-float {
+  display: none;
 }

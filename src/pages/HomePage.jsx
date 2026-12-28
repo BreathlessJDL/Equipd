@@ -275,7 +275,6 @@ function HomePage() {
             showReset
           />
 
-          <HomepageWantedRequestFloatingTrigger />
           <div id="browse-results" onClickCapture={rememberListing}>
             <ListingBrowseResults
               loading={loading || !browseEnabled}
@@ -316,6 +315,7 @@ function HomePage() {
         </div>
       ) : null}
 
+      <HomepageWantedRequestFloatingTrigger />
     </div>
   )
 }

@@ -172,7 +172,6 @@
   -webkit-box-orient: vertical;
   overflow: hidden;
   text-overflow: ellipsis;
-  min-height: calc(1.3em * 2);
   max-height: calc(1.3em * 2);
 }
 
@@ -193,8 +192,14 @@
 }
 
 .listing-card__price-stack.buyer-protection-price--compact .buyer-protection-price__total {
-  font-size: 0.625rem;
+  font-size: 0.6875rem;
   line-height: 1.3;
+}
+
+/* Keep the shield's full tap target without inflating the price line. */
+.listing-card__price-stack .buyer-protection-price__shield-button {
+  margin-block: -0.375rem;
+  margin-inline-start: -0.25rem;
 }
 
 .listing-card__availability,
@@ -211,8 +216,7 @@
   flex-direction: column;
   gap: 0.2rem;
   width: 100%;
-  margin-top: auto;
-  padding-top: 0.35rem;
+  padding-top: 0.1rem;
 }
 
 .listing-card__location {
@@ -494,5 +498,110 @@
 
   .listing-row__title {
     font-size: 1rem;
+  }
+}
+
+/* Gallery layout for marketplace grids. */
+.listing-card.listing-card--grid {
+  --listing-card-image-ratio: 4 / 5;
+  border: 0;
+  border-radius: 0;
+  box-shadow: none;
+  background: transparent;
+  container-type: inline-size;
+}
+
+.listing-card--grid .listing-card__media {
+  border-radius: 15px;
+}
+
+.listing-card--grid .listing-card__media::after {
+  content: '';
+  position: absolute;
+  inset: 40% 0 0;
+  background: linear-gradient(transparent, #061527ec);
+  pointer-events: none;
+}
+
+.listing-card--grid .listing-card__body {
+  padding: 8px 2px;
+  gap: 6px;
+  min-width: 0;
+}
+/* Anchor both amounts to the bottom of the photo, regardless of title length. */
+.listing-card--grid .listing-card__price-stack.buyer-protection-price--compact {
+  position: absolute;
+  bottom: calc(100% + 10px);
+  z-index: 1;
+  pointer-events: none;
+  inset-inline: 10px;
+  width: auto;
+  margin: 0;
+  gap: 3px;
+  color: white;
+  text-shadow: 0 1px 4px #06152780;
+}
+
+.listing-card--grid .listing-card__price-stack.buyer-protection-price--compact .buyer-protection-price__item--primary {
+  font-size: clamp(18px, 11.7cqw, 23px);
+  line-height: 1.1;
+  letter-spacing: -0.55px;
+  color: inherit;
+  overflow-wrap: anywhere;
+  max-width: 100%;
+}
+
+.listing-card--grid .listing-card__price-stack.buyer-protection-price--compact .buyer-protection-price__total {
+  color: #ff994f;
+  font-size: clamp(10.5px, 6.3cqw, 12px);
+  flex-wrap: wrap;
+}
+
+.listing-card--grid .listing-card__price-stack :is(.buyer-protection-price__total-incl, .buyer-protection-price__shield-button) {
+  color: inherit;
+  font-size: inherit;
+}
+
+.listing-card--grid .listing-card__price-stack .buyer-protection-price__shield-button-icon {
+  width: 12px;
+  height: 12px;
+}
+
+.listing-card--grid .listing-card__price-stack .buyer-protection-price__shield-button {
+  margin-inline-end: -6px;
+  pointer-events: auto;
+  position: relative;
+}
+
+.listing-card--grid .listing-card__price-stack .buyer-protection-price__shield-button::after {
+  content: '';
+  position: absolute;
+  inset: -2px;
+}
+
+.listing-card--grid .listing-card__title {
+  font-size: clamp(13px, 8.2cqw, 16px);
+  letter-spacing: -0.25px;
+  min-height: 0;
+}
+
+.listing-card--grid .listing-card__footer {
+  padding: 0;
+}
+
+.listing-card--grid .listing-card__condition {
+  order: -1;
+  padding: 3px 7px;
+  color: #105942;
+  background: #e3f4ec;
+  border-radius: 6px;
+  font-size: 10.5px;
+  letter-spacing: normal;
+  text-transform: none;
+}
+
+@media (max-width: 639px) {
+  main .listing-browse__grid {
+    gap: 14px 10px;
   }
 }

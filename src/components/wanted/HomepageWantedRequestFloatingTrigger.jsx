@@ -1,20 +1,35 @@
-import { useEffect } from 'react'
+import { useEffect, useState } from 'react'
 import { WantedSearchIcon } from './WantedRequestIcons'
 import { useWantedRequest } from './useWantedRequest'
 import { trackWantedRequestCtaViewed } from '../../lib/wantedRequestAnalytics'
 import { WANTED_REQUEST_SOURCES } from '../../lib/wantedRequestConstants'
 import './HomepageWantedRequestFloatingTrigger.css'
 
+const COLLAPSE_SCROLL_Y = 220
+
+/**
+ * Compact homepage-only floating prompt for wanted requests.
+ * Not used on other routes — those have context-specific CTAs.
+ */
 function HomepageWantedRequestFloatingTrigger() {
   const { openWantedRequest, isWantedRequestOpen } = useWantedRequest()
+  const [collapsed, setCollapsed] = useState(false)
 
   useEffect(() => {
-    trackWantedRequestCtaViewed({ source: WANTED_REQUEST_SOURCES.HOMEPAGE, surface: 'inline' })
+    trackWantedRequestCtaViewed({ source: WANTED_REQUEST_SOURCES.HOMEPAGE, surface: 'floating' })
   }, [])
 
-  // Keep the trigger mounted for focus restoration when the dialog closes.
+  useEffect(() => {
+    function onScroll() {
+      setCollapsed(window.scrollY > COLLAPSE_SCROLL_Y)
+    }
+    onScroll()
+    window.addEventListener('scroll', onScroll, { passive: true })
+    return () => window.removeEventListener('scroll', onScroll)
+  }, [])
+
   return (
-    <div className="home-wanted-float" inert={isWantedRequestOpen || undefined}>
+    <div className={`home-wanted-float${collapsed ? ' home-wanted-float--collapsed' : ''}`} inert={isWantedRequestOpen || undefined}>
       <button
         type="button"
         className="home-wanted-float__button"
