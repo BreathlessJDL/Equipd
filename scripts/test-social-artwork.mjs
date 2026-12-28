@@ -1,0 +1,58 @@
+import { test } from 'node:test'
+import assert from 'node:assert/strict'
+import { readFileSync } from 'node:fs'
+import handler from '../api/social-artwork.js'
+import { artworkData, formats, validRequest } from '../src/lib/socialArtwork.js'
+import { renderSlide } from './lib/renderSocialArtwork.mjs'
+
+const query = { slug: 'example-tf30', photo: 'machine.jpg', price: '35200', format: 'instagram' }
+const row = {
+  slug: query.slug, brand: 'Matrix', model: 'Matrix 30 Series TF30', city: 'Stafford',
+  category: { name: 'Treadmill' }, price_pence: 35200, status: 'active', source: 'manual',
+  condition: 'like_new', quantity_available: 1, quantity_reserved: 0,
+  published_at: '2026-11-29T00:58:00Z', listing_images: [
+    { storage_path: 'seller/listing/console.jpg' }, { storage_path: 'seller/listing/machine.jpg' },
+  ],
+}
+const now = Date.parse('2026-12-28T10:00:00Z')
+const item = artworkData(row, query, now)
+
+test('approved photo, product and asking price from public fields only', () => {
+  assert.deepEqual(item, { name: 'Matrix TF30', price: '£352', town: 'Stafford', used: true,
+    category: 'Treadmill', path: 'seller/listing/machine.jpg' })
+  assert.equal(artworkData({ ...row, price_pence: 12345 }, { ...query, price: '12345' }, now).price, '£123.45')
+})
+test('refuses invalid requests, changed inventory, unsafe text and stale listings', () => {
+  for (const changes of [{ slug: '../abc' }, { photo: 'https://example.org/file.jpg' },
+    { format: 'html' }, { photo: ['machine.jpg'] }, { price: '0' }]) {
+    assert.equal(validRequest({ ...query, ...changes }), false)
+  }
+  for (const changes of [{ is_test_data: true }, { status: 'sold' }, { status: 'draft' },
+    { seller_is_suspended: true }, { seller_deleted_at: '2026' }, { quantity_available: 0 },
+    { quantity_reserved: 1 }, { price_pence: 35201 }, { source: 'import' }, { listing_images: [] },
+    { city: '12 High Street' }, { model: '<script>' }, { published_at: 'bad' },
+    { listing_images: [{ storage_path: '../machine.jpg' }] }]) {
+    assert.equal(artworkData({ ...row, ...changes }, query, now), null)
+  }
+  assert.equal(artworkData(row, query, Date.parse(row.published_at) + 30 * 86400000), null)
+})
+test('disabled route fails closed before network access', async () => {
+  delete process.env.SOCIAL_ARTWORK_ENABLED
+  const headers = {}
+  const code = await handler({ method: 'GET', query }, {
+    setHeader(key, value) { headers[key] = value },
+    status(value) { return { end: () => value } },
+  })
+  assert.equal(code, 404)
+  assert.match(headers['Cache-Control'], /no-store/)
+  assert.match(headers['X-Robots-Tag'], /noindex/)
+})
+test('all four Option 2 PNG dimensions offline', async () => {
+  const fixture = 'data:image/png;base64,' + readFileSync('public/email/equipd-full-logo.png', 'base64')
+  for (const format of formats) {
+    const png = await renderSlide(item, format, fixture)
+    assert.equal(png.toString('ascii', 1, 4), 'PNG')
+    assert.equal(png.readUInt32BE(16), 1080)
+    assert.equal(png.readUInt32BE(20), format === 'instagram' ? 1350 : 1920)
+  }
+})

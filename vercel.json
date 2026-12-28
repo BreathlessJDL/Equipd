@@ -121,6 +121,10 @@
     }
   ],
   "functions": {
+    "api/social-artwork.js": {
+      "includeFiles": "{public/fonts/inter-latin.woff2,public/email/equipd-full-logo.png,node_modules/@sparticuz/chromium/bin/**}",
+      "maxDuration": 60
+    },
     "api/public-listing-page.js": {
       "includeFiles": "dist/index.html"
     }
