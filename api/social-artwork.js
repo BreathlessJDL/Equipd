@@ -2,6 +2,8 @@ import { Buffer } from 'node:buffer'
 import { createHash } from 'node:crypto'
 import process from 'node:process'
 import { createClient } from '@supabase/supabase-js'
+import { getCache } from '@vercel/functions'
+import { preparedVideo } from '../scripts/lib/socialVideoCache.mjs'
 import { artworkData, validRequest } from '../src/lib/socialArtwork.js'
 import { renderSlide } from '../scripts/lib/renderSocialArtwork.mjs'
 import { renderSocialVideo } from '../scripts/lib/renderSocialVideo.mjs'
@@ -58,17 +60,23 @@ export default async function handler(req, res) {
     const client = createClient(url, env.VITE_SUPABASE_ANON_KEY || env.SUPABASE_ANON_KEY,
       { auth: { persistSession: false, autoRefreshToken: false } })
     const { data, error } = await client.from('listings_public_browse')
-      .select('id,slug,status,source,is_test_data,quantity_reserved,quantity_available,price_pence,published_at,created_at,brand,title,model,city,condition,category:categories(name),listing_images(storage_path)')
+      .select('id,slug,status,source,is_test_data,quantity_reserved,quantity_available,price_pence,published_at,created_at,updated_at,brand,title,model,city,condition,category:categories(name),listing_images(storage_path)')
       .eq('slug', req.query.slug).abortSignal(AbortSignal.timeout(8000)).maybeSingle()
     if (error) return res.status(503).end()
     const item = artworkData(data, req.query)
     if (!item) return res.status(404).end()
-    stage = 'photo'
-    const photo = await downloadPhoto(new URL('/storage/v1/object/public/listing-images/' + item.path, url))
-    stage = 'render'
-    const media = await renderOnce(item, req.query.format, photo)
-    if (media.length > 4400000) return res.status(422).end()
     const video = req.query.format === 'tiktok.mp4'
+    const render = async () => {
+      stage = 'photo'
+      const photo = await downloadPhoto(new URL('/storage/v1/object/public/listing-images/' + item.path, url))
+      stage = 'render'
+      return renderOnce(item, req.query.format, photo)
+    }
+    const { media, state } = video && env.VERCEL
+      ? await preparedVideo(getCache(), [env.VERCEL_URL, data.id, data.updated_at, item], render)
+      : { media: await render(), state: 'uncached' }
+    if (media.length > 4400000) return res.status(422).end()
+    if (video && req.query.prepare === '1') return res.status(200).json({ state, bytes: media.length })
     if (video) res.setHeader('Content-Disposition', 'inline; filename="equipd-tiktok.mp4"')
     res.setHeader('Content-Type', video ? 'video/mp4' : 'image/png')
     return res.status(200).end(media)

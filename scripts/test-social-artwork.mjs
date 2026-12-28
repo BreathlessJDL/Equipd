@@ -1,4 +1,6 @@
 import { test } from 'node:test'
+import { Buffer } from 'node:buffer'
+import { preparedVideo } from './lib/socialVideoCache.mjs'
 import { execFileSync } from 'node:child_process'
 import { renderSocialVideo } from './lib/renderSocialVideo.mjs'
 import assert from 'node:assert/strict'
@@ -18,6 +20,23 @@ const row = {
 }
 const now = Date.parse('2026-12-28T10:00:00Z')
 const item = artworkData(row, query, now)
+
+test('prepared videos reuse exact revisions and recover from missing chunks', async () => {
+  const cache = new Map()
+  const bytes = Buffer.alloc(2800000, 23)
+  let renders = 0
+  const read = revision => preparedVideo(cache, [item, revision], () => {
+    renders++
+    return bytes
+  })
+  assert.equal((await read(1)).state, 'created')
+  assert.deepEqual((await read(1)).media, bytes)
+  assert.equal(renders, 1)
+  cache.delete(cache.keys().next().value)
+  assert.equal((await read(1)).state, 'created')
+  assert.equal((await read(2)).state, 'created')
+  assert.equal(renders, 3)
+})
 
 test('approved photo, product and asking price from public fields only', () => {
   assert.deepEqual(item, { name: 'Matrix TF30', price: '£352', town: 'Stafford', used: true,
