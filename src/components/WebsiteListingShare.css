@@ -5,7 +5,7 @@ dialog.listing-share.web-share {width:min(464px,94vw);max-height:92dvh}
 .web-heading button {width:36px;min-height:36px;flex:none;border:none;border-radius:50%;background:#f3f5f8;font:400 22px/1 sans-serif;padding:0}
 .web-heading button:last-child {margin-left:auto}
 .web-item {display:flex;align-items:center;gap:14px;text-align:left;background:#f6f7f9;padding:12px;border-radius:14px;margin-top:4px}
-.web-item img {width:64px;height:64px;object-fit:cover;border-radius:10px}
+.web-item img {flex:none;width:176px;height:132px;object-fit:cover;border-radius:10px}
 .web-item strong {display:-webkit-box;-webkit-box-orient:vertical;-webkit-line-clamp:2;overflow:hidden;overflow-wrap:anywhere}
 .web-item span {display:block;margin-top:4px;color:#536478;font-size:14px}
 .web-body .share-destinations {margin:2px -6px 4px}
@@ -25,7 +25,7 @@ dialog.listing-share.web-share {width:min(464px,94vw);max-height:92dvh}
   dialog.listing-share.web-share {margin:auto auto 0;width:100%;max-width:100%;border-radius:24px 24px 0 0}
   .web-body {padding:20px clamp(14px,5vw,24px) max(22px,env(safe-area-inset-bottom))}
   .web-heading h2 {font-size:21px}
-  .web-item img {width:56px;height:56px}
+  .web-item img {width:clamp(96px,27vw,120px);height:auto;aspect-ratio:4/3}
   .web-body .share-destinations {margin-inline:-8px;gap:0}
   .web-body .share-destinations>* {font-size:clamp(10px,2.95vw,12px)}
   .web-heading button {width:42px;min-height:42px}
