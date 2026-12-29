@@ -112,3 +112,34 @@ main .market-scroll.lens{padding:0 20px 20px;background:#fff;flex:1;min-height:0
 .lens button.lens-manual:not(.draft-tile){width:100%;min-height:48px;border:1px solid #f5b282;background:#fff3e8;color:#983908;font-size:15px;margin:10px 0}
 .lens button.lens-manual:not(.draft-tile):hover{background:#ffe4ce}
 .lens .lens-choice img{object-fit:contain;flex:none}
+
+.lens-workspace,.lens-upload,.lens-guide,.lens-questions,.review-fields,.review-financials,.review-description{display:contents}
+.lens-compare{display:none}
+@media(min-width:900px){
+  .listing-form-page:has(.market-scroll.lens){max-width:1040px;width:95%}
+  main .listing-form-page .market-scroll.lens{max-width:none;margin:22px auto;padding:0 40px 14px;border-radius:22px;overflow:visible}
+  .lens .lens-workspace{display:grid;grid-template-columns:minmax(0,1.1fr) minmax(0,1fr);gap:44px;align-items:start}
+  .lens .lens-upload,.lens .lens-guide,.lens .lens-questions{display:flex;flex-direction:column;min-width:0}
+  .lens .lens-guide{background:#f6f8fb;padding:24px;border-radius:16px}
+  .lens .lens-guide .guide{margin-top:0}
+  .lens .lens-pick{padding:24px;border-radius:16px;background:#fafbfd}
+  .lens .lens-compare{display:block}
+  .lens-compare img{width:100%;height:370px;object-fit:contain;background:#f5f7fa;border-radius:14px}
+  .lens-questions:only-child{grid-column:1/-1;max-width:560px;width:100%;justify-self:center}
+  .lens .lens-foot{display:flex;flex-direction:row-reverse;align-items:center;gap:16px;flex-wrap:wrap;margin-top:28px;padding:18px 0}
+  .lens .lens-foot button{width:auto;margin:0}
+  .lens .lens-foot button.orange{min-width:230px;margin-left:auto}
+  .lens .lens-foot [role=alert]{flex-basis:100%}
+  .lens button.lens-manual:not(.draft-tile){width:auto;align-self:flex-start;padding-inline:20px}
+  .lens.lens-review form{display:grid;grid-template-columns:minmax(0,1.4fr) minmax(0,1fr);grid-template-areas:"title title" "fields money" "description money" "buttons buttons";column-gap:42px;align-content:start}
+  .lens-review form>h1{grid-area:title;margin-bottom:22px}
+  .review-fields,.review-financials,.review-description{display:flex;flex-direction:column;min-width:0}
+  .review-fields{grid-area:fields}
+  .review-financials{grid-area:money}
+  .review-financials .lens-pay{margin-top:0;padding:22px}
+  .review-financials .lens-methods:first-child{margin-top:0}
+  .review-description{grid-area:description}
+  .lens-review form .lens-foot{grid-area:buttons}
+  .listing-form-page dialog.lens-modal[aria-label="Review listing"]{width:min(90vw,940px)}
+  dialog.lens-modal[aria-label="Review listing"] img{width:22%;height:150px;background:#f6f8fb;margin:1%;border-radius:12px}
+}

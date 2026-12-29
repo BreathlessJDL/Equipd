@@ -1,3 +1,4 @@
+import { ReceiptDate } from './HubReceipt'
 import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import BuyerOrderConfirmation from '../BuyerOrderConfirmation'
@@ -182,7 +183,7 @@ function HubOfferCard({
   const statusBadge = getHubItemStatusBadge(offer, {
     orderStatusRole,
     showPaymentStatus,
-    disputes: getDisputesForOrderFromMap(order?.id, disputesByOrderId),
+    disputes: getDisputesForOrderFromMap(order?.id, disputesByOrderId ?? {}),
   })
   const partyDisplayName = partyProfile
     ? getProfileDisplayName(partyProfile)
@@ -508,7 +509,8 @@ function HubOfferCard({
         </HubItemTitle>
       }
       status={<HubItemStatusBadge variant={statusBadge.variant} label={statusBadge.label} />}
-      metadata={<HubItemMetadata items={metadataItems} />}
+      date={<ReceiptDate value={orderStatusRole ? offer.updated_at ?? offer.created_at : offer.created_at} />}
+      metadata={<HubItemMetadata items={metadataItems.filter(item => item.type !== 'date')} />}
       hint={hint || null}
       message={offer.message?.trim() || null}
       finance={financeContent}

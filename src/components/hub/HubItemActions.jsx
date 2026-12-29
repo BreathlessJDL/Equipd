@@ -1,11 +1,5 @@
 import { Link } from 'react-router-dom'
-import {
-  EnvelopeIcon,
-  EyeIcon,
-  PencilIcon,
-  ReceiptIcon,
-  StarIcon,
-} from '../icons/NavIcons'
+import ReceiptIcon from './ReceiptIcon'
 
 export function HubItemNavActions({ children }) {
   if (!children) return null
@@ -16,12 +10,12 @@ export function HubItemNavActions({ children }) {
 /** @deprecated Use HubItemNavActions */
 export const HubItemIconActions = HubItemNavActions
 
-export function HubNavAction({ to, label, icon: Icon }) {
-  if (!to || !label || !Icon) return null
+export function HubNavAction({ to, label, primary = false }) {
+  if (!to || !label) return null
 
   return (
-    <Link to={to} className="hub-item-nav-action" aria-label={label} title={label}>
-      <Icon className="hub-item-nav-action__icon" aria-hidden="true" />
+    <Link to={to} data-action={label} className={primary ? "hub-item-nav-action six-primary" : "hub-item-nav-action"} aria-label={label} title={label}>
+      <ReceiptIcon name={label === 'Edit listing' ? 'edit' : undefined} label={label} />
       <span className="hub-item-nav-action__label">{label}</span>
     </Link>
   )
@@ -37,13 +31,13 @@ export function HubItemReviewButton({ to, onClick, label = 'Leave review', disab
     return (
       <button
         type="button"
-        className={className}
+        className={className} data-action={label}
         aria-label={label}
         title={label}
         disabled={disabled}
         onClick={onClick}
       >
-        <StarIcon className="hub-item-row__review-btn-icon" aria-hidden="true" />
+        <ReceiptIcon label={label} />
         <span>{label}</span>
       </button>
     )
@@ -52,8 +46,8 @@ export function HubItemReviewButton({ to, onClick, label = 'Leave review', disab
   if (!to) return null
 
   return (
-    <Link to={to} className={className} aria-label={label} title={label}>
-      <StarIcon className="hub-item-row__review-btn-icon" aria-hidden="true" />
+    <Link to={to} className={className} data-action={label} aria-label={label} title={label}>
+      <ReceiptIcon label={label} />
       <span>{label}</span>
     </Link>
   )
@@ -62,26 +56,26 @@ export function HubItemReviewButton({ to, onClick, label = 'Leave review', disab
 export function HubItemReviewSubmitted({ label = 'Review submitted' }) {
   return (
     <span className="hub-item-row__btn hub-item-row__review-submitted" role="status">
-      <StarIcon className="hub-item-row__review-submitted-icon" aria-hidden="true" />
+      <ReceiptIcon name="star" />
       <span>{label}</span>
     </span>
   )
 }
 
 export function HubViewListingAction({ to }) {
-  return <HubNavAction to={to} label="View listing" icon={EyeIcon} />
+  return <HubNavAction to={to} label="View listing" />
 }
 
 export function HubViewConversationAction({ to }) {
-  return <HubNavAction to={to} label="Message" icon={EnvelopeIcon} />
+  return <HubNavAction to={to} label="Message" />
 }
 
-export function HubViewOrderAction({ to }) {
-  return <HubNavAction to={to} label="View order" icon={ReceiptIcon} />
+export function HubViewOrderAction({ to, primary = true }) {
+  return <HubNavAction to={to} label="View order" primary={primary} />
 }
 
 export function HubEditListingAction({ to, label = 'Edit' }) {
-  return <HubNavAction to={to} label={label} icon={PencilIcon} />
+  return <HubNavAction to={to} label={label} primary />
 }
 
 export function buildHubNavActions({ order, conversationUrl, listingUrl, includeViewOrder = false }) {

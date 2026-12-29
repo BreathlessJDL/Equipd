@@ -1,82 +1,23 @@
-import NotificationTypeIcon from './notifications/NotificationTypeIcon'
-import EquipdTypeIcon from './icons/EquipdTypeIcon'
-import { EQUIPD_ICON_VARIANT } from '../lib/equipdIconVariants'
-import './icons/EquipdTypeIcon.css'
-import {
-  formatNotificationTimestamp,
-  getNotificationNavigationPath,
-} from '../lib/notifications'
-import {
-  formatNotificationRelativeTime,
-  getNotificationActionLabel,
-  getNotificationThumbnailUrl,
-  groupNotificationsByDate,
-} from '../lib/notificationPresentation'
+import { formatNotificationTimestamp } from '../lib/notifications'
+import { formatNotificationRelativeTime, groupNotificationsByDate } from '../lib/notificationPresentation'
 
 function NotificationFeedCard({ notification, openingId, onOpenNotification }) {
-  const destination = getNotificationNavigationPath(notification)
-  const actionLabel = getNotificationActionLabel(notification)
-  const thumbnailUrl = getNotificationThumbnailUrl(notification)
-  const isUnread = !notification.is_read
-
-  return (
-    <li className="notifications-feed__item">
-      <button
-        type="button"
-        className={`notification-card${isUnread ? ' notification-card--unread' : ''}${
-          destination ? ' notification-card--clickable' : ''
-        }`}
-        disabled={openingId === notification.id}
-        onClick={() => onOpenNotification(notification)}
-      >
-        <NotificationTypeIcon notification={notification} />
-
-        <div className="notification-card__content">
-          <div className="notification-card__header">
-            <span className="notification-card__title">{notification.title}</span>
-            {isUnread ? (
-              <span className="notification-card__unread-dot" aria-label="Unread" />
-            ) : null}
-          </div>
-
-          <p className="notification-card__body">{notification.body}</p>
-
-          <div className="notification-card__footer">
-            <time className="notification-card__time" dateTime={notification.created_at}>
-              {formatNotificationRelativeTime(notification.created_at)}
-            </time>
-            {destination ? (
-              <span className="notification-card__action">{actionLabel}</span>
-            ) : null}
-          </div>
-        </div>
-
-        {thumbnailUrl ? (
-          <img
-            className="notification-card__thumbnail"
-            src={thumbnailUrl}
-            alt=""
-            loading="lazy"
-          />
-        ) : null}
-      </button>
-    </li>
-  )
+  return <li>
+    <button type="button" className="note" data-new={!notification.is_read}
+      disabled={openingId === notification.id} onClick={() => onOpenNotification(notification)}>
+      {notification.thumbnailUrl && <img key={notification.thumbnailUrl} className="noticeArt"
+        alt="" loading="lazy" src={notification.thumbnailUrl} onError={event => { event.currentTarget.hidden = true }} />}
+      <span className="noticeText">
+        <strong>{notification.title}</strong>
+        <small>{notification.body}</small>
+      </span>
+      <time dateTime={notification.created_at}>{formatNotificationRelativeTime(notification.created_at)}</time>
+    </button>
+  </li>
 }
 
 function NotificationsFeedEmptyState() {
-  return (
-    <div className="notifications-feed__empty">
-      <EquipdTypeIcon
-        variant={EQUIPD_ICON_VARIANT.DEFAULT}
-        className="notifications-feed__empty-icon"
-      />
-      <p className="notifications-feed__empty-title">You&apos;re all caught up.</p>
-      <p className="notifications-feed__empty-lead">
-        We&apos;ll notify you when something important needs your attention.
-      </p>
-    </div>
-  )
+  return <p>You&apos;re all caught up.</p>
 }
 
 function NotificationsCompactList({
@@ -114,14 +55,17 @@ function NotificationsCompactList({
 }
 
 function NotificationsFeed({ notifications, openingId, onOpenNotification }) {
-  const groups = groupNotificationsByDate(notifications)
+  const dates = groupNotificationsByDate(notifications)
+  const groups = dates.filter(group => group.key === 'today')
+  const earlier = dates.filter(group => group.key !== 'today').flatMap(group => group.notifications)
+  if (earlier.length) groups.push({ key: 'earlier', label: 'Earlier', notifications: earlier })
 
   return (
     <div className="notifications-feed">
       {groups.map((group) => (
         <section key={group.key} className="notifications-feed__group" aria-label={group.label}>
-          <h3 className="notifications-feed__group-title">{group.label}</h3>
-          <ul className="notifications-feed__list">
+          <h3 className="noticeTitle">{group.label}</h3>
+          <ul className="noticeList">
             {group.notifications.map((notification) => (
               <NotificationFeedCard
                 key={notification.id}

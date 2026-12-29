@@ -1,7 +1,10 @@
 import { useEffect, useState } from 'react'
 import { useNavigate } from 'react-router-dom'
 import '../components/Notifications.css'
-import NotificationsList from '../components/NotificationsList'
+import NotificationInbox from '../components/NotificationInbox'
+import { notificationPhotos } from '../lib/notificationPhotos'
+import { supabase } from '../lib/supabase'
+import { getListingImagePublicUrl } from '../lib/listingImages'
 import { useAuth } from '../hooks/useAuth'
 import { usePageTitle } from '../hooks/usePageTitle'
 import {
@@ -63,6 +66,10 @@ function NotificationsPage() {
 
       setNotifications(data ?? [])
       setLoading(false)
+      const photos = await notificationPhotos(data ?? [], supabase, getListingImagePublicUrl)
+      if (active && photos.size) {
+        setNotifications(current => current.map(n => ({ ...n, thumbnailUrl: photos.get(n.id) })))
+      }
     }
 
     loadNotifications()
@@ -124,39 +131,9 @@ function NotificationsPage() {
     }
   }
 
-  const unreadCount = notifications.filter((notification) => !notification.is_read).length
-
-  return (
-    <section className="notifications-page">
-      <header className="notifications-page__header">
-        <div>
-          <h2 className="notifications-page__title">Notifications</h2>
-          <p className="notifications-page__lead">
-            Stay up to date with your offers, orders, payments and support requests.
-          </p>
-        </div>
-
-        {!loading && notifications.length > 0 && unreadCount > 0 ? (
-          <button
-            type="button"
-            className="notifications-page__clear-all"
-            disabled={markingAll}
-            onClick={handleClearAll}
-          >
-            {markingAll ? 'Clearing…' : 'Clear all'}
-          </button>
-        ) : null}
-      </header>
-
-      <NotificationsList
-        notifications={notifications}
-        loading={loading}
-        error={error}
-        openingId={openingId}
-        onOpenNotification={handleOpenNotification}
-      />
-    </section>
-  )
+  return <NotificationInbox notifications={notifications} loading={loading} error={error}
+    openingId={openingId} onOpenNotification={handleOpenNotification}
+    markingAll={markingAll} onClearAll={handleClearAll} />
 }
 
 export default NotificationsPage

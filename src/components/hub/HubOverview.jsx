@@ -3,7 +3,7 @@ import { Link } from 'react-router-dom'
 import { getProfileDisplayName } from '../../lib/profiles'
 import { HUB_SECTIONS } from '../../lib/hubNavigation'
 import UserAvatar from '../UserAvatar'
-import { HubAttention, HubRecentActivity } from './HubMobileSummary'
+import './HubMobileSummary.css'
 import { HUB_TRANSACTION_ACTION_CARDS } from './HubSummaryShared'
 import Icon from './HubOverviewIcon'
 import './HubOverview.css'
@@ -70,7 +70,7 @@ export default function HubOverview({ notifications, unreadCount, profile, userI
         </Link>
         <QuickActions notifications={notifications} unreadCount={unreadCount} offers={sectionBadges.offers} onNavigate={onNavigate} />
       </div>
-      {needsAttention.length > 0 && <HubAttention needsAttention={needsAttention} onNavigate={onNavigate} />}
+      <HubDesktop key={userId} activity={activity} needsAttention={needsAttention} recentActivity={recentActivity} onNavigate={onNavigate} />
       <div className="hub-overview__columns">
         <div className="hub-overview__column">
           <section className="hub-mobile-marketplace hub-overview__group" aria-label="Shopping">
@@ -110,7 +110,6 @@ export default function HubOverview({ notifications, unreadCount, profile, userI
           </section>
         </div>
       </div>
-      {recentActivity.length > 0 && <HubRecentActivity recentActivity={recentActivity} onNavigate={onNavigate} />}
     </div>
   )
 }

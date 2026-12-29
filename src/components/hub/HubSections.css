@@ -53,8 +53,7 @@
   background: var(--color-navy);
   color: white;
 }
-.hub-dashboard--section :is(.hub-item-row:not(.hub-item-row--highlighted), .hub-review-card,
-  .hub-empty-state, .wanted-requests-hub__item, .wanted-requests-hub__empty) {
+.hub-dashboard--section :is(.hub-empty-state, .wanted-requests-hub__empty) {
   border: 1px solid var(--section-line);
   border-radius: 17px;
   background: white;

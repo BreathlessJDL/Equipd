@@ -1,3 +1,4 @@
+import { ReceiptDate } from './HubReceipt'
 import {
   HubEditListingAction,
   HubItemNavActions,
@@ -58,17 +59,18 @@ function HubListingRow({
           label={statusLabel ?? badge.label}
         />
       }
+      date={(listing.published_at || listing.created_at) && <ReceiptDate value={listing.published_at || listing.created_at} />}
       metadata={(
         <>
           {metadata ? <p className="hub-item-row__metadata">{metadata}</p> : null}
           <p className="hub-item-row__metadata">Inventory: {formatInventorySummary(listing)}</p>
         </>
       )}
-      finance={<HubItemPrice amount={formatPricePence(listing.price_pence)} label="Price" />}
+      finance={<HubItemPrice amount={formatPricePence(listing.price_pence)} label="Asking price" />}
       iconActions={
         <HubItemNavActions>
           {canEdit ? (
-            <HubEditListingAction to={editUrl} label={isDraft ? 'Edit draft' : 'Edit'} />
+            <HubEditListingAction to={editUrl} label={isDraft ? 'Finish listing' : 'Edit listing'} />
           ) : null}
           {listingUrl && !isDraft ? <HubViewListingAction to={listingUrl} /> : null}
           {orderUrl ? <HubViewOrderAction to={orderUrl} /> : null}

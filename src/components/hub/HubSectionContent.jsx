@@ -6,14 +6,14 @@ import { HubOfferList } from './HubOfferCard'
 import { HubListingList } from './HubListingRow'
 import {
   HubItemList,
-  HubItemMetadata,
   HubItemPrice,
   HubItemRow,
   HubItemStatusBadge,
   HubItemThumbnail,
   HubItemTitle,
 } from './HubItemRow'
-import { HubItemReviewButton } from './HubItemActions'
+import HubReceipt, { ReceiptDate, ReceiptAmount } from './HubReceipt'
+import { HubItemReviewButton, HubViewOrderAction } from './HubItemActions'
 import './HubItemRow.css'
 import { HubSectionTabs } from './HubLayout'
 import HubSummarySection from './HubOverview'
@@ -27,7 +27,7 @@ import {
   HUB_REVIEWS_TABS,
   HUB_SELLING_TABS,
 } from '../../lib/hubNavigation'
-import { formatReviewTimestamp, formatReviewDateShort, getReviewText, renderStarRating } from '../../lib/reviews'
+import { formatReviewDateShort, getReviewText, renderStarRating } from '../../lib/reviews'
 import { getProfileDisplayName } from '../../lib/profiles'
 import { formatPricePence } from '../../lib/listings'
 import { isPaymentComplete } from '../../lib/payments'
@@ -41,7 +41,6 @@ import {
   isHubCompletedOffer,
   isHubPurchasesInProgressOffer,
   isOrderAwaitingFulfilment,
-  isOrderCompleted,
   isOrderHubHistory,
   isOrderRefundedForHub,
 } from '../../lib/orders'
@@ -540,7 +539,7 @@ function HubOrdersSection({
   )
 }
 
-function HubSavedSection({ savedListings, savedLoading, savedError }) {
+function HubSavedSection({ savedListings, savedLoading, savedError, onToggleSaved }) {
   if (savedLoading) {
     return <HubPanel title="Saved listings" lead="Loading saved listings…" />
   }
@@ -549,20 +548,15 @@ function HubSavedSection({ savedListings, savedLoading, savedError }) {
     <HubPanel
       title="Saved listings"
       lead="Equipment you have saved for later."
-      action={
-        <Link to="/saved-listings" className="hub-panel__action">
-          Open full page
-        </Link>
-      }
     >
       {savedError ? (
         <p className="hub-page__message hub-page__message--error">{savedError}</p>
       ) : savedListings.length === 0 ? (
         <HubEmptyState {...HUB_EMPTY_STATES.saved} />
       ) : (
-        <div className="hub-listings-grid">
+        <div className="hub-saved-grid">
           {savedListings.map((listing) => (
-            <ListingCard key={listing.id} listing={listing} variant="home" />
+            <ListingCard key={listing.id} listing={listing} onSavedChange={saved => onToggleSaved(listing, saved)} />
           ))}
         </div>
       )}
@@ -580,11 +574,7 @@ function HubPendingReviewRow({ entry, onOpenLeaveReview }) {
       media={<HubItemThumbnail src={entry.thumbnailUrl} href={listingUrl} alt="" />}
       title={<HubItemTitle href={listingUrl}>{entry.title}</HubItemTitle>}
       status={<HubItemStatusBadge variant="completed" label={entry.roleLabel} />}
-      metadata={
-        entry.completedLabel ? (
-          <HubItemMetadata items={[{ type: 'date', text: entry.completedLabel }]} />
-        ) : null
-      }
+      date={entry.completedLabel}
       finance={<HubItemPrice amount={formatPricePence(entry.amountPence)} label="Offer price" />}
       primaryActions={
         <HubItemReviewButton
@@ -633,14 +623,14 @@ function HubReviewsSection({
           <ul className="hub-review-list">
             {reviewsReceived.map((review) => (
               <li key={review.id} className="hub-review-card">
-                <p className="hub-review-card__rating">{renderStarRating(review.rating)}</p>
-                <p className="hub-review-card__meta">
-                  {getProfileDisplayName(review.reviewer)} ·{' '}
-                  {formatReviewTimestamp(review.created_at)}
-                </p>
-                {getReviewText(review) ? (
-                  <p className="hub-review-card__comment">{getReviewText(review)}</p>
-                ) : null}
+                <HubReceipt
+                  title={getProfileDisplayName(review.reviewer)}
+                  status="Review received" tone="ok"
+                  date={<ReceiptDate value={review.created_at} />}
+                  note={getReviewText(review)}
+                  amount={<ReceiptAmount label="Rating" value={renderStarRating(review.rating)} />}
+                  actions={review.order_id && <HubViewOrderAction to={`/orders/${review.order_id}`} />}
+                />
               </li>
             ))}
           </ul>
@@ -654,13 +644,14 @@ function HubReviewsSection({
           <ul className="hub-review-list">
             {reviewsLeft.map((review) => (
               <li key={review.id} className="hub-review-card">
-                <p className="hub-review-card__rating">{renderStarRating(review.rating)}</p>
-                <p className="hub-review-card__meta">
-                  {formatReviewTimestamp(review.created_at)}
-                </p>
-                {getReviewText(review) ? (
-                  <p className="hub-review-card__comment">{getReviewText(review)}</p>
-                ) : null}
+                <HubReceipt
+                  title={'Your review'}
+                  status="Review given" tone="blue"
+                  date={<ReceiptDate value={review.created_at} />}
+                  note={getReviewText(review)}
+                  amount={<ReceiptAmount label="Rating" value={renderStarRating(review.rating)} />}
+                  actions={review.order_id && <HubViewOrderAction to={`/orders/${review.order_id}`} />}
+                />
               </li>
             ))}
           </ul>

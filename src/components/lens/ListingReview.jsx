@@ -53,6 +53,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
     <Step n={4} pause={close} busy={disabled}/>
     <form noValidate onSubmit={e=>disabled?e.preventDefault():onSubmit(e)}>
       <h1>Your listing</h1>
+      <div className="review-fields">
       <div className="photo-heading"><strong>Listing photos</strong><small>{files.length} of {MAX_LISTING_IMAGES} photos</small></div>
       <small className="reorder">Drag or tap a photo to move it. The first photo is your cover.</small>
       <DraftPhotos images={images} busy={disabled} change={rearrange}
@@ -83,6 +84,8 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
         <label>Price (£)<input {...field('price')} inputMode="decimal" required placeholder="0.00"/></label>
         <ValueButton form={form} apply={update}/>
       </div>
+      </div>
+      <div className="review-financials">
       {price>0&&<div className="lens-pay" aria-live="polite">
         <h2>Your payout</h2>
         <SellerPayoutSummary itemPricePence={price} offerAmountLabel={Number(form.quantity)>1?'Listing price per item':'Listing price'} compact/>
@@ -94,6 +97,8 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
           checked={form.deliveryOptions?.includes(value)??false} onChange={e=>toggle(value,e.target.checked)}/>{titles[value]}</label>)}
       </fieldset>
       {deliveryDetails}
+      </div>
+      <div className="review-description">
       <label>Description<textarea {...field('description')} rows={3} placeholder="Mention wear, repairs and accessories"/></label>
       <label htmlFor="listing-location">Town</label>
       {location}
@@ -101,6 +106,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
         {form.categoryId && category}{quantity}{extras}
       </details>
       <button className="bare" type="button" onClick={saveDraft} disabled={disabled}>Save draft</button>
+      </div>
       <div className="lens-foot">
         {error&&<p role="alert">{error}</p>}
         <button type="submit" className="orange" disabled={disabled}>{disabled?'Preparing…':'Review listing'}</button>

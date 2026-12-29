@@ -930,6 +930,9 @@ function HubPage() {
         return (
           <HubSavedSection
             savedListings={savedListings}
+            onToggleSaved={(listing, saved) => setSavedListings(rows => saved
+              ? rows.some(row => row.id === listing.id) ? rows : [...rows, listing]
+              : rows.filter(row => row.id !== listing.id))}
             savedLoading={savedLoading}
             savedError={savedError}
           />

@@ -1,3 +1,4 @@
+import HubReceipt, { ReceiptAmount } from '../hub/HubReceipt'
 import { useCallback, useEffect, useState } from 'react'
 import { HubEmptyState } from '../hub/HubEmptyState'
 import { HubSectionTabs } from '../hub/HubLayout'
@@ -183,20 +184,13 @@ function WantedRequestsHubSection() {
 
             return (
               <li key={row.id} className="wanted-requests-hub__item">
-                <div className="wanted-requests-hub__item-main">
-                  <div className="wanted-requests-hub__item-heading">
-                    <h4 className="wanted-requests-hub__item-title">{row.title}</h4>
-                    <span className={`wanted-requests-hub__status wanted-requests-hub__status--${row.status}`}>
-                      {statusLabel(row.status)}
-                    </span>
-                  </div>
-                  <p className="wanted-requests-hub__item-meta">
-                    {[row.location || null, radius, condition, budget ? `Up to ${budget}` : null]
-                      .filter(Boolean)
-                      .join(' · ')}
-                  </p>
-                </div>
-                {isActive ? (
+                <HubReceipt
+                  title={row.title}
+                  status={statusLabel(row.status)}
+                  tone={isActive ? 'ok' : 'blue'}
+                  meta={[row.location, radius, condition].filter(Boolean).join(' · ')}
+                  amount={budget && <ReceiptAmount label="Budget" value={'Up to ' + budget} />}
+                  actions={isActive ? (
                   <button
                     type="button"
                     className="wanted-requests-hub__cancel"
@@ -206,6 +200,7 @@ function WantedRequestsHubSection() {
                     {cancellingId === row.id ? 'Cancelling…' : 'Cancel'}
                   </button>
                 ) : null}
+                />
               </li>
             )
           })}

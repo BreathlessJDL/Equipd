@@ -95,14 +95,15 @@ export default function Lens({pause,api,d,patch,savePhotos,upload,busy,lock,erro
  return <section className={"market-scroll lens stage-"+step} ref={scroll}>
   <Step pause={pause} busy={busy} n={step} status={status}/>
   <fieldset disabled={busy}>
-  {step===1?<><h1>Show us your equipment</h1>
+   <div className="lens-workspace">
+  {step===1?<><div className="lens-upload"><h1>Show us your equipment</h1>
    <p>Add up to 8 photos. You can rearrange them and choose your cover on the last step.</p>
    <div className="lens-pick"><button className="orange" onClick={()=>upload('camera')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.65"><path d="M3 6h4l2-3h6l2 3h4a2 2 0 0 1 2 2v11a2 2 0 0 1-2 2H3a2 2 0 0 1-2-2Z"/><circle cx="12" cy="13" r="4"/></svg>Camera</button><button onClick={()=>upload('library')}><svg viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="1.7"><rect x="3" y="3" width="18" height="18" rx="2"/><circle cx="8" cy="8" r="1"/><path d="m3 17 6-6 4 4 3-3 5 5"/></svg>Upload photos</button></div>
    {!!d.images.length&&<><div className="lens-row"><b>{d.images.length} of 8 photos</b><button onClick={()=>savePhotos([])}>Remove all</button></div><DraftPhotos images={d.images} busy={busy} change={savePhotos}/></>}
-   <div className="lens-row guide"><h2>Help Lens find a match</h2><small>Optional</small></div>
+   </div><div className="lens-guide"><div className="lens-row guide"><h2>Help Lens find a match</h2><small>Optional</small></div>
    <div className="lens-views">{views.map((v,i)=><button key={v} onClick={()=>choose(i)}>{art(i)}{v}</button>)}</div>
-   <p>Continue checks resized photos with Equipd Lens. Published photos and equipment details may be used to improve Lens. Cover personal details and serial numbers.</p></>:
-   <><span className="lens-tag">{step===2?(type&&result.type===type?cap(type)+' detected':'Check equipment type'):[brand,cap(type)].filter(Boolean).join(' · ')}</span>
+   <p>Continue checks resized photos with Equipd Lens. Published photos and equipment details may be used to improve Lens. Cover personal details and serial numbers.</p></div></>:
+   <>{d.images.length>0&&<div className="lens-compare"><img src={d.images[0]} alt="Your equipment"/></div>}<div className="lens-questions"><span className="lens-tag">{step===2?(type&&result.type===type?cap(type)+' detected':'Check equipment type'):[brand,cap(type)].filter(Boolean).join(' · ')}</span>
    <h1>{step===2?'Equipment type and brand':'Closest matches'}</h1>
    <button className="lens-tip" onClick={()=>choose(tip)}>{art(tip)}<span>{step===2?'Try a logo close-up':'Check the model name'}<small>{step===2?'Look on the frame or above the console.':'Add a close-up of the label or side rail.'}</small></span></button>
    {step===2?<><small>Both fields are required. You can skip the model on the next step.</small><label>Equipment type<select aria-label="Equipment type" required value={type} onChange={e=>patch({lensType:e.target.value,typeEdited:true,lensModel:''})}><option value="">Choose type</option>{(config.types||fallback).map(v=><option key={v} value={v}>{cap(v)}</option>)}</select></label>
@@ -118,7 +119,8 @@ export default function Lens({pause,api,d,patch,savePhotos,upload,busy,lock,erro
    <>{!!cards.length&&<p>Closest visual matches. Check the plate before selecting.</p>}
    {cards.map((item,i)=><button className="lens-choice" key={key+i+item.model} aria-pressed={model===item.model} onClick={()=>{patch({lensModel:item.model});setSession(s=>({...s,custom:false}))}}><ModelPhoto id={ids[key]?.[item.model]}/>{item.model}{model===item.model&&' ✓'}</button>)}
    {manual?<label>Model<input list="lensModels" placeholder="Search or enter a model" value={model} maxLength={70} onChange={e=>{patch({lensModel:e.target.value});setSession(s=>({...s,custom:true}))}}/><datalist id="lensModels">{[...new Set(config.catalogue?.[key]||[])].map(m=><option key={m} value={m}/>)}</datalist></label>:<button className="lens-choice" onClick={()=>setSession(s=>({...s,custom:true}))}>Search instead</button>}</>}
-   <button className="bare return" onClick={()=>patch({lensStep:step-1})}>Back to {step===2?'photos':'brand'}</button></>}
+   <button className="bare return" onClick={()=>patch({lensStep:step-1})}>Back to {step===2?'photos':'brand'}</button></div></>}
+   </div>
    {step===1&&d.images.length>0&&<button className="bare" onClick={discard}>Start again</button>}
    <div className="lens-foot">{error&&<p role="alert">{error}</p>}
    <button className="orange" disabled={step===3&&!model.trim()} onClick={()=>step===1?analyse(d.images,2):step===2?nextBrand():finish(false)}>{busy?'Checking photos…':step===3?'Use selected model':'Continue'}</button>

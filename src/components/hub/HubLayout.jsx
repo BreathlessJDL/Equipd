@@ -101,9 +101,7 @@ function HubSectionTabs({ tabs, activeTab, onChange, tabBadges = {}, ariaLabel =
 function HubLayout({
   profile, counts, notifications, unreadCount,
   section,
-  tab,
   onSectionChange,
-  onTabChange,
   onBackToHub,
   sectionBadges = {},
   title,

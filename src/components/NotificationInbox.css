@@ -1,0 +1,23 @@
+.noticeTools button{font:inherit;cursor:pointer;border:1px solid #d8e1eb;background:white;border-radius:10px;color:#14263b;padding:9px 13px}
+.noticeDemo{font-size:14px}
+.noticeDemo>small,.noticeDemo .note small,.noticeDemo .note time{font-size:12px;color:#596e84;line-height:1.5}
+.noticeDemo h1{margin:7px 0 16px}
+.noticeDemo h1 span{font-size:14px;background:#ffe4d2;padding:4px 9px;color:#ab4100;border-radius:18px;vertical-align:middle}
+.noticeDemo h3{font-size:15px;margin:20px 0 9px}
+.noticeTools{display:flex;align-items:center;gap:5px;margin-bottom:15px;font-size:13px}
+.noticeTools button[aria-pressed=true]{background:#10243c;color:white}
+.noticeTools button:last-child{margin-left:auto;background:transparent;color:#b64305;border:0;padding:6px}
+.noticeList{display:grid;grid-template-columns:minmax(0,1fr);border:1px solid #dde5ed;border-radius:17px;overflow:hidden;background:white}
+.noticeDemo .note{min-width:0;color:#14263b;display:flex;gap:14px;padding:17px;align-items:center;position:relative;text-decoration:none}
+.noticeList li+li{border-top:1px solid #e7ebf1}
+.noticeDemo .note[data-new=true]{background:#fff5ec}
+.noticeDemo .note[data-new=true] strong:after{content:'';display:inline-block;margin-left:7px;width:7px;height:7px;background:#f56816;border-radius:50%;vertical-align:middle}
+.noticeDemo .note strong{font-size:15px;letter-spacing:-.02em}
+.noticeDemo{max-width:680px;margin:auto;padding:18px 12px}
+.noticeList{padding:0;list-style:none;margin:0}
+.noticeDemo .note{font:inherit;width:100%;text-align:left;border:0;background:white;cursor:pointer;padding-block:11px}
+.noticeDemo .note:focus-visible{outline-offset:-3px}
+.noticeDemo .noticeArt{width:40px;height:40px;object-fit:cover;flex:none;border-radius:12px}
+.noticeDemo .noticeText{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
+.noticeTools button:disabled{opacity:.6;cursor:default}
+@media(max-width:700px){.noticeDemo .note{padding:11px 12px;gap:9px}.noticeTools button{padding:8px}.noticeDemo{padding-inline:6px}}
