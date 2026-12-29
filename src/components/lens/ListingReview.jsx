@@ -84,11 +84,12 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
         <label>Price (£)<input {...field('price')} inputMode="decimal" required placeholder="0.00"/></label>
         <ValueButton form={form} apply={update}/>
       </div>
+      <div className="review-quantity">{quantity}</div>
       </div>
       <div className="review-financials">
       {price>0&&<div className="lens-pay" aria-live="polite">
         <h2>Your payout</h2>
-        <SellerPayoutSummary itemPricePence={price} offerAmountLabel={Number(form.quantity)>1?'Listing price per item':'Listing price'} compact/>
+        <SellerPayoutSummary itemPricePence={price} receiveLabel={Number(form.quantity)>1?'You’ll receive per item':'You’ll receive'} offerAmountLabel={Number(form.quantity)>1?'Listing price per item':'Listing price'} compact/>
         <small>If you accept a different offer, your payout changes with the sale price.</small>
         <details><summary>What does the fee cover?</summary><small>{SELLER_SERVICE_FEE_NOTE}</small></details>
       </div>}
@@ -102,8 +103,8 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
       <label>Description<textarea {...field('description')} rows={3} placeholder="Mention wear, repairs and accessories"/></label>
       <label htmlFor="listing-location">Town</label>
       {location}
-      <details className="lens-more"><summary>More equipment details</summary>
-        {form.categoryId && category}{quantity}{extras}
+      <details className="lens-more"><summary><span>Additional details<small>Category, colour and dimensions</small></span></summary>
+        {form.categoryId && category}{extras}
       </details>
       <button className="bare" type="button" onClick={saveDraft} disabled={disabled}>Save draft</button>
       </div>

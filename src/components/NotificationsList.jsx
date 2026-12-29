@@ -1,4 +1,4 @@
-import { formatNotificationTimestamp } from '../lib/notifications'
+import './NotificationInbox.css'
 import { formatNotificationRelativeTime, groupNotificationsByDate } from '../lib/notificationPresentation'
 
 function NotificationFeedCard({ notification, openingId, onOpenNotification }) {
@@ -20,37 +20,16 @@ function NotificationsFeedEmptyState() {
   return <p>You&apos;re all caught up.</p>
 }
 
-function NotificationsCompactList({
-  notifications,
-  openingId,
-  onOpenNotification,
-}) {
+function NotificationsCompactList({ notifications, openingId, onOpenNotification }) {
   return (
-    <ul className="notifications-list notifications-list--compact">
-      {notifications.map((notification) => (
-        <li key={notification.id} className="notifications-list__item">
-          <button
-            type="button"
-            className={`notifications-list__button${
-              notification.is_read ? '' : ' notifications-list__button--unread'
-            }`}
-            disabled={openingId === notification.id}
-            onClick={() => onOpenNotification(notification)}
-          >
-            <span className="notifications-list__item-header">
-              <span className="notifications-list__item-title">{notification.title}</span>
-              {!notification.is_read ? (
-                <span className="notifications-list__unread-dot" aria-hidden="true" />
-              ) : null}
-            </span>
-            <span className="notifications-list__item-body">{notification.body}</span>
-            <time className="notifications-list__item-time" dateTime={notification.created_at}>
-              {formatNotificationTimestamp(notification.created_at)}
-            </time>
-          </button>
-        </li>
-      ))}
-    </ul>
+    <div className="noticeDemo noticeCompact">
+      <ul className="noticeList">
+        {notifications.map(notification => (
+          <NotificationFeedCard key={notification.id} notification={notification}
+            openingId={openingId} onOpenNotification={onOpenNotification} />
+        ))}
+      </ul>
+    </div>
   )
 }
 

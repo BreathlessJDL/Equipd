@@ -21,3 +21,12 @@
 .noticeDemo .noticeText{display:grid;gap:4px;flex:1;min-width:0;overflow-wrap:anywhere}
 .noticeTools button:disabled{opacity:.6;cursor:default}
 @media(max-width:700px){.noticeDemo .note{padding:11px 12px;gap:9px}.noticeTools button{padding:8px}.noticeDemo{padding-inline:6px}}
+
+.noticeDemo .note time{flex:none;max-width:9ch;text-align:right;font-variant-numeric:tabular-nums}
+.noticeDemo .noticeText strong{line-height:1.35}
+.noticeDemo .noticeText small{overflow-wrap:anywhere}
+.noticeDemo.noticeCompact{padding:0}
+.noticeCompact .noticeList{border:0;border-radius:0}
+.noticeCompact .note{padding:12px 14px;gap:10px}
+.noticeCompact .note strong{font-size:14px}
+.noticeCompact .note time{font-size:11px}

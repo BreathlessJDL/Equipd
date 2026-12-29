@@ -13,6 +13,9 @@ import {
   NOTIFICATION_POPOVER_LIMIT,
 } from '../lib/notifications'
 import { BellIcon } from './icons/NavIcons'
+import { notificationPhotos } from '../lib/notificationPhotos'
+import { getListingImagePublicUrl } from '../lib/listingImages'
+import { supabase } from '../lib/supabase'
 import NotificationsList from './NotificationsList'
 import './icons/NavIcons.css'
 import './NotificationBell.css'
@@ -56,6 +59,11 @@ function NotificationBell({ onNavigate, iconOnly = false }) {
       setNotifications([])
     } else {
       setNotifications(data ?? [])
+      notificationPhotos(data ?? [], supabase, getListingImagePublicUrl).then(photos => {
+        if (photos.size) setNotifications(current => current.map(item =>
+          photos.has(item.id) ? { ...item, thumbnailUrl: photos.get(item.id) } : item
+        ))
+      })
     }
 
     setLoading(false)

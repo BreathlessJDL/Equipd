@@ -54,3 +54,22 @@
 .lens-review .lens-progress{position:static}
 .lens-review :is(input,select,textarea){scroll-margin-block: 9rem}
 .lens-review .lens-foot{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}
+
+.lens-review .review-quantity .listing-form__row {
+  margin-top:16px;
+  display:grid;
+  grid-template-columns:minmax(0,1fr) 6rem;
+  align-items:center;
+  gap:6px 12px;
+}
+.lens-review .review-quantity .listing-form__row-control{display:contents}
+.lens-review .review-quantity :is(label,input,.listing-form__hint){margin:0}
+.lens-review .review-quantity .listing-form__hint{grid-column:1/-1;font-size:13px;line-height:1.45}
+.lens-review .lens-more{background:#f6f8fb;border:1px solid #dbe4ee;border-radius:14px;padding:0 16px;margin-bottom:12px}
+.lens-review .lens-more summary{display:flex;justify-content:space-between;align-items:center;gap:12px;padding:16px 0;list-style:none;font-weight:650;font-size:16px}
+.lens-more summary::-webkit-details-marker{display:none}
+.lens-review .lens-more summary small{display:block;font-weight:400;margin-top:4px}
+.lens-more summary::after{content:"";width:9px;height:9px;border:solid #bd460a;border-width:0 2px 2px 0;transform:rotate(45deg);flex:none;margin-right:4px}
+.lens-more[open] summary::after{transform:rotate(225deg)}
+.lens-more[open]{padding-bottom:16px}
+.lens-more[open] summary{border-bottom:1px solid #dbe4ee}
