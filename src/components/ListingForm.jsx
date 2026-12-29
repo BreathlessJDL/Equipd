@@ -9,10 +9,8 @@ import {
 } from '../lib/listingOptions'
 import { parsePriceToPence } from '../lib/listings'
 import SellerPayoutSummary from './SellerPayoutSummary'
-import { emptyListingForm } from '../lib/createListingForm'
 import './ListingForm.css'
 
-export { emptyListingForm }
 
 const DELIVERY_OPTIONS = [
   {
@@ -64,6 +62,7 @@ function ListingForm({
   categories,
   idPrefix = 'listing',
   showDraftHints = false,
+  valuationButton,
   existingImages = [],
   pendingFiles = [],
   uploadingImages = false,
@@ -195,7 +194,7 @@ function ListingForm({
 
         {showItemDetails ? (
           <div className="listing-form__expand">
-            <ListingFormRow label="Brand" htmlFor={fieldId('brand')} optional>
+            <ListingFormRow label="Brand" htmlFor={fieldId('brand')} optional={!valuationButton}>
               <select
                 id={fieldId('brand')}
                 className="listing-form__select listing-form__select--underline"
@@ -430,6 +429,7 @@ function ListingForm({
               value={form.price}
               onChange={(event) => onFieldChange('price', event.target.value)}
             />
+            {valuationButton}
           </div>
         </ListingFormRow>
         {showQuantity ? (

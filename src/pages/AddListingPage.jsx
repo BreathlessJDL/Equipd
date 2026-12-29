@@ -1,4 +1,7 @@
-import { useCallback, useEffect, useMemo, useState } from 'react'
+import GuidedListing from "../components/lens/GuidedListing"
+import ValueButton from "../components/lens/ValueButton"
+import SellerPayoutSummary from "../components/SellerPayoutSummary"
+import { useRef, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
 import LeaveListingDraftModal from '../components/listing/LeaveListingDraftModal'
 import ListingForm from '../components/ListingForm'
@@ -24,7 +27,6 @@ import {
 } from '../lib/listingImages'
 import {
   getListingFulfilmentPrivateErrorMessage,
-  mergeFulfilmentPrivateIntoForm,
   persistListingFulfilmentPrivate,
 } from '../lib/listingFulfilmentPrivate'
 import {
@@ -57,6 +59,10 @@ function AddListingPage() {
     || ''
   const isValuationPrefill = Boolean(valuationParams)
   const { user } = useAuth()
+  const guided = import.meta.env.VITE_LENS_ENABLED === 'true' && !equipmentKeyParam && !isValuationPrefill
+  const [flow,setFlow] = useState({})
+  const review = useRef(null)
+  const [incomplete,setIncomplete] = useState(null)
   const [form, setForm] = useState(emptyListingForm)
   const [categories, setCategories] = useState([])
   const [loadingCategories, setLoadingCategories] = useState(true)
@@ -107,11 +113,11 @@ function AddListingPage() {
     onBlock: handleNavigationBlocked,
   })
 
-  useEffect(() => {
-    return () => {
-      pendingFiles.forEach((pending) => URL.revokeObjectURL(pending.previewUrl))
-    }
-  }, [pendingFiles])
+  const latestFiles = useRef([])
+  useEffect(() => { latestFiles.current = pendingFiles }, [pendingFiles])
+  useEffect(() => () => {
+    latestFiles.current.forEach(p => URL.revokeObjectURL(p.previewUrl))
+  }, [])
 
   useEffect(() => {
     let active = true
@@ -254,6 +260,9 @@ function AddListingPage() {
       return { ok: false, error: 'Select a category to save your listing.' }
     }
 
+    if (guided && (!form.brand.trim() || /^other$/i.test(form.brand.trim()))) {
+      return { ok: false, error: 'Enter a brand before saving.' }
+    }
     const payload = prepareListingPayload(form, status)
     const hasPhotos = pendingFiles.length > 0 || uploadedImageCount > 0
     const quantity = parseListingQuantity(form.quantity)
@@ -307,7 +316,7 @@ function AddListingPage() {
       delivery_notes: payload.delivery_notes,
       seller_delivery_radius_miles: payload.seller_delivery_radius_miles,
       quantity_total: quantity,
-      status,
+      status: guided ? 'draft' : status,
       equipment_product_id: payload.equipment_product_id,
       canonical_product_key: payload.canonical_product_key,
     }
@@ -315,7 +324,7 @@ function AddListingPage() {
     let listing
     let nextUploadedImageCount = uploadedImageCount
 
-    if (status === 'draft' && draftListingId) {
+    if ((guided || status === 'draft') && draftListingId) {
       const { data, error } = await updateListing(draftListingId, listingFields)
 
       if (error) {
@@ -350,7 +359,7 @@ function AddListingPage() {
 
       listing = data
 
-      if (status === 'draft') {
+      if (guided || status === 'draft') {
         setDraftListingId(data.id)
       }
     }
@@ -403,6 +412,11 @@ function AddListingPage() {
       setSavedSnapshot(createListingFormSnapshot(form, [], nextUploadedImageCount))
     }
 
+    if (guided && status === 'active') {
+      const {data,error} = await updateListing(listing.id, {status:'active'})
+      if (error) return {ok:false,error:getListingErrorMessage(error),listing}
+      listing = data
+    }
     return { ok: true, listing }
   }
 
@@ -411,11 +425,19 @@ function AddListingPage() {
     setFormError('')
     setFormSuccess('')
 
-    const result = await persistListing(status)
-
-    setSubmitting(false)
+    let result
+    try {
+      result = await persistListing(status)
+    } catch {
+      setFormError('Connection interrupted. Check My listings before trying again.')
+      return
+    } finally {
+      setSubmitting(false)
+      setUploadingImages(false)
+    }
 
     if (!result.ok) {
+      if (guided && result.listing) setIncomplete(result.listing)
       setFormError(result.error)
       return
     }
@@ -484,9 +506,20 @@ function AddListingPage() {
     )
   }
 
+  if (guided && incomplete) return <div className="listing-form-page">
+    <h1>Check your saved draft</h1>
+    <p role="alert">{formError}</p>
+    <a href={'/listings/'+incomplete.slug+'/edit'} onClick={()=>setBypassGuard(true)}>Review photos and finish your draft</a>
+  </div>
+
+  const entering = guided && flow.lensStep !== 4
   return (
     <div className="listing-form-page">
-      <h1 className="listing-form-page__title">Sell equipment</h1>
+      {entering ? <GuidedListing key={user?.id} flow={flow} setFlow={setFlow} form={form} setForm={setForm}
+        categories={categories} files={pendingFiles} setFiles={setPendingFiles} close={()=>navigate('/')} /> : <>
+      <h1 className="listing-form-page__title">{guided?'Your listing · 4 of 4':'Sell equipment'}</h1>
+      {guided && <button className="lens-value" disabled={submitting} onClick={()=>setFlow(f=>({...f,lensStep:2,
+        brand:form.brand,lensModel:form.model,customBrand:false}))}>Edit equipment details</button>}
 
       {equipmentPrefillError ? (
         <p className="listing-form__message listing-form__message--error" role="status">
@@ -497,6 +530,7 @@ function AddListingPage() {
       <ListingForm
         form={form}
         categories={categories}
+        valuationButton={guided && <ValueButton form={form} apply={updateField}/>}
         showDraftHints
         pendingFiles={pendingFiles}
         uploadingImages={uploadingImages}
@@ -510,7 +544,8 @@ function AddListingPage() {
         formSuccess={formSuccess}
         onSubmit={(event) => {
           event.preventDefault()
-          handleSave('active')
+          if (guided) review.current.showModal()
+          else handleSave('active')
         }}
       >
         <div className="listing-form__actions">
@@ -527,10 +562,21 @@ function AddListingPage() {
             className="listing-form__button listing-form__button--primary"
             disabled={submitting || uploadingImages || leaveModalSaving}
           >
-            {submitting || uploadingImages ? 'Uploading…' : 'Upload'}
+            {submitting || uploadingImages ? 'Uploading…' : guided ? 'Review listing' : 'Upload'}
           </button>
         </div>
       </ListingForm>
+      {guided && <dialog className="lens-modal" ref={review} aria-label="Review listing">
+        <h2>{form.title}</h2>
+        {pendingFiles.map(x=><img key={x.id} src={x.previewUrl} alt="Listing"/>)}
+        <p>{[form.brand,form.model,form.condition,form.rating].filter(Boolean).join(' · ')}</p>
+        <p>{form.description}</p>
+        <SellerPayoutSummary amountInput={form.price} compact offerAmountLabel="Price per item" receiveLabel="You’ll receive per item" showNote/>
+        <p>Published photos are public. Equipd may use them with the equipment type, brand and model to improve Lens.</p>
+        <button disabled={submitting} onClick={()=>{review.current.close();handleSave('active')}}>Publish listing</button>
+        <button onClick={()=>review.current.close()}>Back to editing</button>
+      </dialog>}
+      </>}
 
       <LeaveListingDraftModal
         open={leaveModalOpen}
