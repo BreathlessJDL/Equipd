@@ -1,3 +1,4 @@
+import trend from './valuation-trend.svg'
 import {useState,useRef} from 'react'
 import {getValuationCatalogProducts} from '../../lib/valuationCatalogCache'
 import {fetchEquipmentProductByKey} from '../../lib/equipmentProducts'
@@ -39,7 +40,7 @@ export default function ValueButton({form,apply}){
   }
   const matches=resolveValuationSearchMatches(products,query).matches.slice(0,5)
   return <>
-    <button type="button" className="lens-value" onClick={open}>Value your equipment</button>
+    <button type="button" className="lens-value" onClick={open}><img src={trend} alt=""/><span>Value your equipment</span></button>
     <dialog className="lens-modal" ref={modal} aria-label="Equipment valuation" onClose={()=>{seq.current++}}>
       <h2>Find your model</h2>
       <input aria-label="Search models" value={query} onKeyDown={e=>{if(e.key==='Enter')e.preventDefault()}}

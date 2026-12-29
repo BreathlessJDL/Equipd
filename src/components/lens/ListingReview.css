@@ -1,0 +1,56 @@
+.lens-review form{display:flex;flex-direction:column;flex:1}
+.lens-review form>*{flex-shrink:0}
+.lens-review .photo-heading{display:flex;justify-content:space-between;align-items:center;font-size:15px}
+.lens-review small{font-size:13px;margin:0}
+.lens-review .reorder{margin:7px 0 12px}
+.lens-review button.bare.edit-details{align-self:flex-start;color:#bd460a;padding:0;font-size:13px;margin:12px 0 0}
+.lens-review label{font-size:15px;margin:15px 0 0;min-width:0}
+.lens-review :is(input:not([type=checkbox],[type=file]),select,textarea){display:block;box-sizing:border-box;width:100%;margin-top:7px;min-height:48px;border:1px solid #cbd6e3;border-radius:10px;background:white;padding:10px 12px;color:#102742;font:400 16px var(--font-sans)}
+.lens-review .lens-pair{display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:12px}
+.lens-review fieldset.lens-methods,.lens-pay{display:block;flex:none;padding:12px 18px 18px;border:1px solid #dbe4ee;border-radius:14px;background:#f6f8fb;margin-top:16px}
+.lens-methods legend{font-size:15px;font-weight:600}
+.lens-methods label{display:flex;align-items:center;gap:12px;font:400 14px var(--font-sans);margin:10px 0 6px}
+.lens-methods input[type=checkbox]{width:20px;height:20px;padding:0;margin:0;accent-color:#ed5a15}
+.lens-more{margin-top:18px;font-size:14px}
+.lens-pay h2{margin-bottom:8px}
+.lens-review form .lens-foot{margin-top:16px}
+@media(max-width:360px){main .market-scroll.lens{padding-inline:12px}.lens-review .lens-pair{gap:7px}.lens-review .lens-pair select{padding-inline:3px}.lens .draft-grid button.add-shot{font-size:11px}}
+
+.lens-review .lens-pair select{height:48px;padding:0 5px}
+.lens-review .lens-pair input{height:48px}
+.lens-review input[hidden]{display:none}
+.lens-review .draft-grid button.add-shot{border:1px solid #cbd6e3}
+.lens-value-row{align-items:end}
+.lens-review .lens-value-row button.lens-value{display:flex;align-items:center;justify-content:center;gap:7px;padding:0 7px;min-width:0;height:48px;width:100%;background:#fff4e9;border:1px solid #ffccb0;color:#142942;border-radius:10px;font-size:13px;font-weight:650;line-height:1.14}
+.lens-value :is(svg,img){width:21px;height:21px;flex:none}
+.lens-value span{max-width:11ch;text-align:left}
+.lens-value-row button.lens-value:active{background:#ffe4ce}
+@media(max-width:355px){.lens-value-row button.lens-value span{font-size:12px}}
+.lens-review .lens-pair select{font-size:16px;text-overflow:ellipsis}
+.lens-review #listing-rating{padding-right:0}
+
+.lens-review .lens-pay{background:#fff8f2;border-color:#ffdbc1;padding:17px}
+.lens-pay h2{font-size:19px}
+.lens-pay .seller-payout-summary{border:0;background:none;padding:0;margin:14px 0 10px}
+.lens-pay .seller-payout-summary__row{font-size:14px;align-items:baseline;flex-wrap:wrap;gap:4px}
+.lens-pay .seller-payout-summary__row dt{color:inherit}
+.lens-pay .seller-payout-summary__row:nth-child(2) dd{color:#99430d}
+.lens-pay .seller-payout-summary__row--total{border-top:1px solid #f2d9c6;padding-top:10px;margin-top:6px}
+.lens-pay .seller-payout-summary__row--total dt{font-size:17px;font-weight:700}
+.lens-pay .seller-payout-summary__row--total dd{font-size:23px;color:inherit}
+.lens-pay details{margin-top:12px;font-size:13px;color:#a33c04}
+
+.lens-review .lens-notice{margin-top:16px;font-size:12px}
+.market-scroll.lens-review{overflow:visible}
+.lens-review .lens-methods label{display:flex;align-items:center;margin:10px 0 6px;font-weight:400;font-size:14px}
+.lens-review .listing-form__row{display:block;min-width:0;padding:0;border:none}
+.lens-review .listing-form__fulfilment-private{min-width:0}
+.lens-review summary{cursor:pointer}
+.lens-review .lens-foot{padding-bottom:env(safe-area-inset-bottom,0px)}
+.lens-review .lens-foot [role=alert]{max-height:20vh;overflow:auto}
+.lens-review .draft-grid span{text-align:center}
+.lens-review .lens-value-row dialog{position:fixed}
+
+.lens-review .lens-progress{position:static}
+.lens-review :is(input,select,textarea){scroll-margin-block: 9rem}
+.lens-review .lens-foot{padding-bottom:max(8px,env(safe-area-inset-bottom,0px))}

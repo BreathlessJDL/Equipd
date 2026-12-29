@@ -62,7 +62,7 @@ function ListingForm({
   categories,
   idPrefix = 'listing',
   showDraftHints = false,
-  valuationButton,
+  renderGuided,
   existingImages = [],
   pendingFiles = [],
   uploadingImages = false,
@@ -132,51 +132,8 @@ function ListingForm({
     formError?.includes('Select a location from the suggestions'),
   )
 
-  return (
-    <form id={formId} className="listing-form" onSubmit={onSubmit} noValidate>
-      <ListingFormSection title="Photos">
-        <ListingImageUpload
-          variant="dropzone"
-          existingImages={existingImages}
-          pendingFiles={pendingFiles}
-          uploading={uploadingImages}
-          uploadError={imageError}
-          disabled={imageUploadDisabled}
-          onAddPendingFiles={onAddPendingFiles}
-          onRemovePendingFile={onRemovePendingFile}
-          onReorderPendingFiles={onReorderPendingFiles}
-          onRemoveExistingImage={onRemoveExistingImage}
-          onReorderExistingImages={onReorderExistingImages}
-        />
-      </ListingFormSection>
-
-      <ListingFormSection title="About your item">
-        <ListingFormRow label="Title" htmlFor={fieldId('title')}>
-          <input
-            id={fieldId('title')}
-            className="listing-form__input listing-form__input--underline"
-            type="text"
-            maxLength={120}
-            placeholder="Tell buyers what you're selling"
-            value={form.title}
-            onChange={(event) => onFieldChange('title', event.target.value)}
-          />
-        </ListingFormRow>
-
-        <ListingFormRow label="Description" htmlFor={fieldId('description')} className="listing-form__row--top">
-          <textarea
-            id={fieldId('description')}
-            className="listing-form__textarea listing-form__textarea--underline"
-            placeholder="Tell buyers more about it — condition, usage, why you're selling"
-            value={form.description}
-            onChange={(event) => onFieldChange('description', event.target.value)}
-            rows={4}
-          />
-        </ListingFormRow>
-      </ListingFormSection>
-
-      <ListingFormSection title="Item details">
-        <ListingFormRow label="Category" htmlFor={fieldId('category')}>
+  const category = (<>
+<ListingFormRow label="Category" htmlFor={fieldId('category')}>
           <select
             id={fieldId('category')}
             className="listing-form__select listing-form__select--underline"
@@ -191,121 +148,9 @@ function ListingForm({
             ))}
           </select>
         </ListingFormRow>
-
-        {showItemDetails ? (
-          <div className="listing-form__expand">
-            <ListingFormRow label="Brand" htmlFor={fieldId('brand')} optional={!valuationButton}>
-              <select
-                id={fieldId('brand')}
-                className="listing-form__select listing-form__select--underline"
-                value={form.brand}
-                onChange={(event) => onFieldChange('brand', event.target.value)}
-              >
-                <option value="">Select a brand</option>
-                {brandOptions.map((brandOption) => (
-                  <option key={brandOption} value={brandOption}>
-                    {brandOption}
-                  </option>
-                ))}
-              </select>
-            </ListingFormRow>
-
-            <ListingFormRow label="Condition" htmlFor={fieldId('condition')}>
-              <select
-                id={fieldId('condition')}
-                className="listing-form__select listing-form__select--underline"
-                value={form.condition}
-                onChange={(event) => onFieldChange('condition', event.target.value)}
-              >
-                <option value="">Select condition</option>
-                {LISTING_CONDITIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </ListingFormRow>
-
-            <ListingFormRow label="Usage rating" htmlFor={fieldId('rating')} optional>
-              <select
-                id={fieldId('rating')}
-                className="listing-form__select listing-form__select--underline"
-                value={form.rating}
-                onChange={(event) => onFieldChange('rating', event.target.value)}
-              >
-                <option value="">Select usage rating</option>
-                {LISTING_RATING_OPTIONS.map(({ value, label }) => (
-                  <option key={value} value={value}>
-                    {label}
-                  </option>
-                ))}
-              </select>
-            </ListingFormRow>
-
-            <ListingFormRow label="Model" htmlFor={fieldId('model')} optional>
-              <input
-                id={fieldId('model')}
-                className="listing-form__input listing-form__input--underline"
-                type="text"
-                placeholder="e.g. Pro 5000"
-                value={form.model}
-                onChange={(event) => onFieldChange('model', event.target.value)}
-              />
-            </ListingFormRow>
-
-            <ListingFormRow label="Colour" htmlFor={fieldId('colour')} optional>
-              <input
-                id={fieldId('colour')}
-                className="listing-form__input listing-form__input--underline"
-                type="text"
-                placeholder="e.g. Black"
-                value={form.colour}
-                onChange={(event) => onFieldChange('colour', event.target.value)}
-              />
-            </ListingFormRow>
-
-            <ListingFormRow label="Length" htmlFor={fieldId('length')} optional>
-              <input
-                id={fieldId('length')}
-                className="listing-form__input listing-form__input--underline"
-                type="text"
-                inputMode="decimal"
-                placeholder="cm"
-                value={form.length}
-                onChange={(event) => onFieldChange('length', event.target.value)}
-              />
-            </ListingFormRow>
-
-            <ListingFormRow label="Width" htmlFor={fieldId('width')} optional>
-              <input
-                id={fieldId('width')}
-                className="listing-form__input listing-form__input--underline"
-                type="text"
-                inputMode="decimal"
-                placeholder="cm"
-                value={form.width}
-                onChange={(event) => onFieldChange('width', event.target.value)}
-              />
-            </ListingFormRow>
-
-            <ListingFormRow label="Height" htmlFor={fieldId('height')} optional>
-              <input
-                id={fieldId('height')}
-                className="listing-form__input listing-form__input--underline"
-                type="text"
-                inputMode="decimal"
-                placeholder="cm"
-                value={form.height}
-                onChange={(event) => onFieldChange('height', event.target.value)}
-              />
-            </ListingFormRow>
-          </div>
-        ) : null}
-      </ListingFormSection>
-
-      <ListingFormSection title="Location">
-        <ListingFormRow label="Item location" htmlFor={fieldId('location')}>
-          <ListingLocationAutocomplete
+  </>)
+  const location = (<>
+<ListingLocationAutocomplete
             inputId={fieldId('location')}
             value={form.locationSearch}
             selectedPlace={form.locationPlace}
@@ -313,40 +158,9 @@ function ListingForm({
             onSearchChange={handleListingLocationSearchChange}
             onPlaceSelected={handleListingLocationPlaceSelected}
           />
-        </ListingFormRow>
-      </ListingFormSection>
-
-      <ListingFormSection title="Collection and delivery">
-        <fieldset className="listing-form__delivery">
-          <legend className="visually-hidden">Collection and delivery options</legend>
-          {DELIVERY_OPTIONS.map((option) => {
-            const isSelected = selectedDeliveryOptions.includes(option.value)
-
-            return (
-              <label
-                key={option.value}
-                className={`listing-form__delivery-option${
-                  isSelected ? ' listing-form__delivery-option--selected' : ''
-                }`}
-              >
-                <input
-                  type="checkbox"
-                  name={`${idPrefix}-delivery-option-${option.value}`}
-                  className="listing-form__delivery-checkbox"
-                  value={option.value}
-                  checked={isSelected}
-                  onChange={(event) => handleDeliveryToggle(option.value, event.target.checked)}
-                />
-                <span className="listing-form__delivery-copy">
-                  <span className="listing-form__delivery-label">{option.label}</span>
-                  <span className="listing-form__delivery-description">{option.description}</span>
-                </span>
-              </label>
-            )
-          })}
-        </fieldset>
-
-        {showCollectionPrivateFields ? (
+  </>)
+  const deliveryDetails = (<>
+{showCollectionPrivateFields ? (
           <div className="listing-form__fulfilment-private">
             <p className="listing-form__hint">
               Your address and phone number remain private and are only shared with the buyer
@@ -410,6 +224,227 @@ function ListingForm({
             />
           </ListingFormRow>
         ) : null}
+  </>)
+  const extras = (<>
+<ListingFormRow label="Colour" htmlFor={fieldId('colour')} optional>
+              <input
+                id={fieldId('colour')}
+                className="listing-form__input listing-form__input--underline"
+                type="text"
+                placeholder="e.g. Black"
+                value={form.colour}
+                onChange={(event) => onFieldChange('colour', event.target.value)}
+              />
+            </ListingFormRow>
+
+            <ListingFormRow label="Length" htmlFor={fieldId('length')} optional>
+              <input
+                id={fieldId('length')}
+                className="listing-form__input listing-form__input--underline"
+                type="text"
+                inputMode="decimal"
+                placeholder="cm"
+                value={form.length}
+                onChange={(event) => onFieldChange('length', event.target.value)}
+              />
+            </ListingFormRow>
+
+            <ListingFormRow label="Width" htmlFor={fieldId('width')} optional>
+              <input
+                id={fieldId('width')}
+                className="listing-form__input listing-form__input--underline"
+                type="text"
+                inputMode="decimal"
+                placeholder="cm"
+                value={form.width}
+                onChange={(event) => onFieldChange('width', event.target.value)}
+              />
+            </ListingFormRow>
+
+            <ListingFormRow label="Height" htmlFor={fieldId('height')} optional>
+              <input
+                id={fieldId('height')}
+                className="listing-form__input listing-form__input--underline"
+                type="text"
+                inputMode="decimal"
+                placeholder="cm"
+                value={form.height}
+                onChange={(event) => onFieldChange('height', event.target.value)}
+              />
+            </ListingFormRow>
+  </>)
+  const quantity = (<>
+{showQuantity ? (
+          <ListingFormRow label="Quantity available" htmlFor={fieldId('quantity')}>
+            <input
+              id={fieldId('quantity')}
+              className="listing-form__input listing-form__input--underline"
+              type="number"
+              min="1"
+              max="999"
+              step="1"
+              inputMode="numeric"
+              value={form.quantity}
+              onChange={(event) => onFieldChange('quantity', event.target.value)}
+              aria-describedby={`${fieldId('quantity')}-hint`}
+            />
+            <p id={`${fieldId('quantity')}-hint`} className="listing-form__hint listing-form__hint--inline">
+              Enter 1–999 identical items. The price above is per item.
+            </p>
+          </ListingFormRow>
+        ) : null}
+  </>)
+  if (renderGuided) return renderGuided({category,location,deliveryDetails,extras,quantity,options:DELIVERY_OPTIONS,toggle:handleDeliveryToggle})
+
+  return (
+    <form id={formId} className="listing-form" onSubmit={onSubmit} noValidate>
+      <ListingFormSection title="Photos">
+        <ListingImageUpload
+          variant="dropzone"
+          existingImages={existingImages}
+          pendingFiles={pendingFiles}
+          uploading={uploadingImages}
+          uploadError={imageError}
+          disabled={imageUploadDisabled}
+          onAddPendingFiles={onAddPendingFiles}
+          onRemovePendingFile={onRemovePendingFile}
+          onReorderPendingFiles={onReorderPendingFiles}
+          onRemoveExistingImage={onRemoveExistingImage}
+          onReorderExistingImages={onReorderExistingImages}
+        />
+      </ListingFormSection>
+
+      <ListingFormSection title="About your item">
+        <ListingFormRow label="Title" htmlFor={fieldId('title')}>
+          <input
+            id={fieldId('title')}
+            className="listing-form__input listing-form__input--underline"
+            type="text"
+            maxLength={120}
+            placeholder="Tell buyers what you're selling"
+            value={form.title}
+            onChange={(event) => onFieldChange('title', event.target.value)}
+          />
+        </ListingFormRow>
+
+        <ListingFormRow label="Description" htmlFor={fieldId('description')} className="listing-form__row--top">
+          <textarea
+            id={fieldId('description')}
+            className="listing-form__textarea listing-form__textarea--underline"
+            placeholder="Tell buyers more about it — condition, usage, why you're selling"
+            value={form.description}
+            onChange={(event) => onFieldChange('description', event.target.value)}
+            rows={4}
+          />
+        </ListingFormRow>
+      </ListingFormSection>
+
+      <ListingFormSection title="Item details">
+        {category}
+
+        {showItemDetails ? (
+          <div className="listing-form__expand">
+            <ListingFormRow label="Brand" htmlFor={fieldId('brand')} optional>
+              <select
+                id={fieldId('brand')}
+                className="listing-form__select listing-form__select--underline"
+                value={form.brand}
+                onChange={(event) => onFieldChange('brand', event.target.value)}
+              >
+                <option value="">Select a brand</option>
+                {brandOptions.map((brandOption) => (
+                  <option key={brandOption} value={brandOption}>
+                    {brandOption}
+                  </option>
+                ))}
+              </select>
+            </ListingFormRow>
+
+            <ListingFormRow label="Condition" htmlFor={fieldId('condition')}>
+              <select
+                id={fieldId('condition')}
+                className="listing-form__select listing-form__select--underline"
+                value={form.condition}
+                onChange={(event) => onFieldChange('condition', event.target.value)}
+              >
+                <option value="">Select condition</option>
+                {LISTING_CONDITIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </ListingFormRow>
+
+            <ListingFormRow label="Usage rating" htmlFor={fieldId('rating')} optional>
+              <select
+                id={fieldId('rating')}
+                className="listing-form__select listing-form__select--underline"
+                value={form.rating}
+                onChange={(event) => onFieldChange('rating', event.target.value)}
+              >
+                <option value="">Select usage rating</option>
+                {LISTING_RATING_OPTIONS.map(({ value, label }) => (
+                  <option key={value} value={value}>
+                    {label}
+                  </option>
+                ))}
+              </select>
+            </ListingFormRow>
+
+            <ListingFormRow label="Model" htmlFor={fieldId('model')} optional>
+              <input
+                id={fieldId('model')}
+                className="listing-form__input listing-form__input--underline"
+                type="text"
+                placeholder="e.g. Pro 5000"
+                value={form.model}
+                onChange={(event) => onFieldChange('model', event.target.value)}
+              />
+            </ListingFormRow>
+
+            {extras}
+          </div>
+        ) : null}
+      </ListingFormSection>
+
+      <ListingFormSection title="Location">
+        <ListingFormRow label="Item location" htmlFor={fieldId('location')}>
+          {location}
+        </ListingFormRow>
+      </ListingFormSection>
+
+      <ListingFormSection title="Collection and delivery">
+        <fieldset className="listing-form__delivery">
+          <legend className="visually-hidden">Collection and delivery options</legend>
+          {DELIVERY_OPTIONS.map((option) => {
+            const isSelected = selectedDeliveryOptions.includes(option.value)
+
+            return (
+              <label
+                key={option.value}
+                className={`listing-form__delivery-option${
+                  isSelected ? ' listing-form__delivery-option--selected' : ''
+                }`}
+              >
+                <input
+                  type="checkbox"
+                  name={`${idPrefix}-delivery-option-${option.value}`}
+                  className="listing-form__delivery-checkbox"
+                  value={option.value}
+                  checked={isSelected}
+                  onChange={(event) => handleDeliveryToggle(option.value, event.target.checked)}
+                />
+                <span className="listing-form__delivery-copy">
+                  <span className="listing-form__delivery-label">{option.label}</span>
+                  <span className="listing-form__delivery-description">{option.description}</span>
+                </span>
+              </label>
+            )
+          })}
+        </fieldset>
+
+        {deliveryDetails}
       </ListingFormSection>
 
       <ListingFormSection title="Pricing">
@@ -429,28 +464,9 @@ function ListingForm({
               value={form.price}
               onChange={(event) => onFieldChange('price', event.target.value)}
             />
-            {valuationButton}
           </div>
         </ListingFormRow>
-        {showQuantity ? (
-          <ListingFormRow label="Quantity available" htmlFor={fieldId('quantity')}>
-            <input
-              id={fieldId('quantity')}
-              className="listing-form__input listing-form__input--underline"
-              type="number"
-              min="1"
-              max="999"
-              step="1"
-              inputMode="numeric"
-              value={form.quantity}
-              onChange={(event) => onFieldChange('quantity', event.target.value)}
-              aria-describedby={`${fieldId('quantity')}-hint`}
-            />
-            <p id={`${fieldId('quantity')}-hint`} className="listing-form__hint listing-form__hint--inline">
-              Enter 1–999 identical items. The price above is per item.
-            </p>
-          </ListingFormRow>
-        ) : null}
+        {quantity}
         {parsePriceToPence(form.price) ? (
           <SellerPayoutSummary
             amountInput={form.price}

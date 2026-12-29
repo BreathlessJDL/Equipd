@@ -1,5 +1,5 @@
 import GuidedListing from "../components/lens/GuidedListing"
-import ValueButton from "../components/lens/ValueButton"
+import ListingReview from "../components/lens/ListingReview"
 import SellerPayoutSummary from "../components/SellerPayoutSummary"
 import { useRef, useCallback, useEffect, useMemo, useState } from 'react'
 import { useNavigate, useSearchParams } from 'react-router-dom'
@@ -517,9 +517,7 @@ function AddListingPage() {
     <div className="listing-form-page">
       {entering ? <GuidedListing key={user?.id} flow={flow} setFlow={setFlow} form={form} setForm={setForm}
         categories={categories} files={pendingFiles} setFiles={setPendingFiles} close={()=>navigate('/')} /> : <>
-      <h1 className="listing-form-page__title">{guided?'Your listing · 4 of 4':'Sell equipment'}</h1>
-      {guided && <button className="lens-value" disabled={submitting} onClick={()=>setFlow(f=>({...f,lensStep:2,
-        brand:form.brand,lensModel:form.model,customBrand:false}))}>Edit equipment details</button>}
+      {!guided && <h1 className="listing-form-page__title">Sell equipment</h1>}
 
       {equipmentPrefillError ? (
         <p className="listing-form__message listing-form__message--error" role="status">
@@ -530,7 +528,13 @@ function AddListingPage() {
       <ListingForm
         form={form}
         categories={categories}
-        valuationButton={guided && <ValueButton form={form} apply={updateField}/>}
+        renderGuided={guided ? sections => (
+          <ListingReview sections={sections} form={form} update={updateField}
+            files={pendingFiles} setFiles={setPendingFiles} busy={submitting || leaveModalSaving}
+            error={formError} close={()=>navigate('/')} saveDraft={()=>handleSave('draft')}
+            previous={lensStep=>setFlow(f=>({...f,lensStep,brand:form.brand,lensModel:form.model,customBrand:false}))}
+            onSubmit={event=>{event.preventDefault();review.current.showModal()}} />
+        ) : undefined}
         showDraftHints
         pendingFiles={pendingFiles}
         uploadingImages={uploadingImages}
@@ -544,8 +548,7 @@ function AddListingPage() {
         formSuccess={formSuccess}
         onSubmit={(event) => {
           event.preventDefault()
-          if (guided) review.current.showModal()
-          else handleSave('active')
+          handleSave('active')
         }}
       >
         <div className="listing-form__actions">
@@ -562,7 +565,7 @@ function AddListingPage() {
             className="listing-form__button listing-form__button--primary"
             disabled={submitting || uploadingImages || leaveModalSaving}
           >
-            {submitting || uploadingImages ? 'Uploading…' : guided ? 'Review listing' : 'Upload'}
+            {submitting || uploadingImages ? 'Uploading…' : 'Upload'}
           </button>
         </div>
       </ListingForm>
