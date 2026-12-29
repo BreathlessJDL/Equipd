@@ -29,6 +29,7 @@ import {
   MARKETPLACE_MESSAGE_PAYMENT_CONTACT_NOTE,
   MARKETPLACE_MESSAGE_PHONE_BLOCK_MESSAGE,
   isPostPaymentContactBlockReason,
+  shouldShowPhoneReminder,
   validateMarketplaceMessageWithContext,
 } from '../lib/marketplaceMessageValidation'
 import {
@@ -571,10 +572,12 @@ function MessagesPage() {
     }
   }
 
+  const showPhoneReminder = shouldShowPhoneReminder(messageBody, contactExchangeAllowed)
+
   async function handleSendMessage(event) {
     event.preventDefault()
 
-    if (!selectedConversation || !user?.id || sending) return
+    if (!selectedConversation || !user?.id || sending || showPhoneReminder) return
 
     const trimmedBody = messageBody.trim()
     const imageFiles = pendingImages.map((image) => image.file)
@@ -924,6 +927,7 @@ function MessagesPage() {
                 ) : null}
 
                 <MessageThreadComposer
+                  phoneBlocked={showPhoneReminder}
                   messageBody={messageBody}
                   onMessageBodyChange={handleMessageBodyChange}
                   pendingImages={pendingImages}

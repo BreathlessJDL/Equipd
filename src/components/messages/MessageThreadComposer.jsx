@@ -1,4 +1,5 @@
 import { useLayoutEffect, useRef } from 'react'
+import { Link } from 'react-router-dom'
 import { ErrorState } from '../ui/UiState'
 import {
   MAX_MESSAGE_ATTACHMENTS_PER_MESSAGE,
@@ -45,13 +46,14 @@ function MessageThreadComposer({
   onPendingImagesChange,
   onSubmit,
   sending = false,
+  phoneBlocked = false,
   sendError = '',
   selectionError = '',
 }) {
   const fileInputRef = useRef(null)
   const textareaRef = useRef(null)
   const canAddImages = pendingImages.length < MAX_MESSAGE_ATTACHMENTS_PER_MESSAGE
-  const canSend = Boolean(messageBody.trim() || pendingImages.length > 0)
+  const canSend = !phoneBlocked && Boolean(messageBody.trim() || pendingImages.length > 0)
 
   useLayoutEffect(() => {
     resizeComposerTextarea(textareaRef.current)
@@ -134,6 +136,20 @@ function MessageThreadComposer({
         </div>
       ) : null}
 
+      {phoneBlocked && (
+        <p className="message-thread-composer__phone-note" role="status" id="phone-reminder">
+          <strong>
+            <svg width="18" height="18" viewBox="0 0 24 24" fill="none" stroke="currentColor" strokeWidth="2" aria-hidden="true">
+              <rect x="4" y="10" width="16" height="12" rx="3" />
+              <path d="M7 10V7a5 5 0 0 1 10 0v3M12 14v4" />
+            </svg>
+            Phone numbers are blocked
+          </strong>
+          Remove the number or request to send your message. After payment, you can share numbers for collection or delivery.{' '}
+          <Link to="/help/terms-and-conditions" target="_blank" rel="noopener noreferrer">Terms, section 8</Link>
+        </p>
+      )}
+
       <div className="messages-page__composer-row message-thread-composer__controls">
         <input
           ref={fileInputRef}
@@ -170,6 +186,7 @@ function MessageThreadComposer({
           rows={1}
           disabled={sending}
           aria-label="Message"
+          aria-describedby={phoneBlocked ? 'phone-reminder' : undefined}
         />
 
         <button

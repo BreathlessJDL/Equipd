@@ -23,6 +23,22 @@ const URL_PATTERN = /\b(?:https?:\/\/|www\.)[^\s]+/i
 const DOMAIN_PATH_PATTERN =
   /\b(?:[a-z0-9-]+\.)+(?:com|co\.uk|net|org|io|me|app)(?:\/[^\s]*)?\b/i
 const PHONE_PATTERN = /(?:\+?\d[\d\s().-]{7,}\d)/i
+// Keep these in sync with marketplace_message_is_blocked. Bare "number"
+// is common in model, serial and quantity questions.
+const PHONE_REQUEST_PATTERNS = [
+  /\b(?:phone|mobile|telephone|contact|whatsapp)\s*(?:number|no|num)\b/i,
+  /\b(?:your|ur|my)\s+(?:number|digits|num|no)\b(?!\s+(?:of|one|1)\b)/i,
+  /\b(?:your|ur|my)\s+mobile\b(?!\s+(?:phone\s+)?(?:app|holder|stand|device|data|site|signal|screen)\b)/i,
+  /\b(?:(?:call|ring|phone|text)\s+(?:me|you)|give\s+(?:me|you)\s+a\s+(?:call|ring))\b/i,
+  /\bnumber\s+(?:to|i\s+can|can\s+i)\s+(?:call|ring|text|reach|contact)\b/i,
+  /\b(?:send|share|give|have|get|take)\s+(?:me\s+)?(?:your|ur)\s+phone\b(?!\s+(?:holder|stand|screen|charger)\b)/i,
+  /\b(?:can|could|may)\s+i\s+(?:have|get|take)\s+a\s+number\b(?!\s+of\b)/i,
+]
+
+export function shouldShowPhoneReminder(body, contactExchangeAllowed) {
+  return !contactExchangeAllowed &&
+    (PHONE_PATTERN.test(body) || PHONE_REQUEST_PATTERNS.some(pattern => pattern.test(body)))
+}
 const SOCIAL_HANDLE_PATTERN = /(?:^|\s)@[A-Za-z0-9._]{2,}\b/
 
 const UK_POSTCODE_PATTERN =
@@ -71,10 +87,7 @@ const BLOCK_RULES = [
     pattern:
       /\b(?:email me|message me on|contact me on|add me on|dm me|reach me on)\b/i,
   },
-  {
-    type: 'phone_request',
-    pattern: /\b(?:call me|text me|my number is|phone number|mobile number|send me your number)\b/i,
-  },
+  ...PHONE_REQUEST_PATTERNS.map(pattern => ({ type: 'phone_request', pattern })),
   {
     type: 'off_platform_payment',
     pattern: /\b(?:pay outside equipd|pay off platform|outside equipd|off platform|direct payment)\b/i,
@@ -117,7 +130,6 @@ const BLOCK_RULES = [
   { type: 'collection_location', pattern: /\b(?:my\s+)?address\s+is\b/i },
 ]
 
-const PHONE_EXCHANGE_RULE_TYPES = new Set(['phone', 'phone_request'])
 const POST_PAYMENT_CONTACT_RULE_TYPES = new Set([
   'phone',
   'phone_request',
@@ -322,8 +334,8 @@ function validateMessageSequence(recentBodies, currentBody, options = {}) {
   const combinations = buildContextCombinations(recentBodies, currentBody)
 
   for (const combined of combinations) {
-    if (isMeasurementText(combined)) continue
-    if (shouldAllowPriceNegotiationSequence(recentBodies, currentBody, combined)) continue
+    if (!shouldShowPhoneReminder(combined, allowPhoneNumbers) &&
+        (isMeasurementText(combined) || shouldAllowPriceNegotiationSequence(recentBodies, currentBody, combined))) continue
 
     const blocked = findBlockedMatch(combined, { allowPhoneNumbers })
     if (blocked) {
