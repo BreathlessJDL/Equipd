@@ -1,5 +1,6 @@
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
+import { useValuationPlaceholder } from '../hooks/useValuationPlaceholder'
 import EquipmentDepreciationGraph from '../components/equipment/EquipmentDepreciationGraph'
 import ValuationStepper, {
   VALUATION_STEPPER_STEPS,
@@ -335,6 +336,7 @@ function EmptyPreview() {
 }
 
 function ValuationPage() {
+  const searchPlaceholder = useValuationPlaceholder('Search by brand, model or product')
   const [searchParams, setSearchParams] = useSearchParams()
   const location = useLocation()
   const productKeyParam = searchParams.get('product')?.trim()
@@ -965,7 +967,7 @@ function ValuationPage() {
                     id="valuation-product-search"
                     type="search"
                     className="valuation-page__input"
-                    placeholder="Search by brand, model or product"
+                    placeholder={searchPlaceholder}
                     value={searchQuery}
                     onChange={(event) => setSearchQuery(event.target.value)}
                     autoComplete="off"

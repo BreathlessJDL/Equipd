@@ -115,6 +115,12 @@ main .market-scroll.lens{padding:0 20px 20px;background:#fff;flex:1;min-height:0
 
 .lens-workspace,.lens-upload,.lens-guide,.lens-questions,.review-fields,.review-financials,.review-description{display:contents}
 .lens-compare{display:none}
+@media (max-width: 767px) {
+  .listing-form-page:has(.market-scroll.lens) { padding-top: 0; }
+  .listing-form-page .market-scroll.lens { margin-top: 0; padding-top: 0; }
+  .listing-form-page .lens .lens-progress { margin-bottom: 14px; }
+  .listing-form-page .lens .draft-grid { grid-template-columns: repeat(3, minmax(0, 1fr)); }
+}
 @media(min-width:900px){
   .listing-form-page:has(.market-scroll.lens){max-width:1040px;width:95%}
   main .listing-form-page .market-scroll.lens{max-width:none;margin:22px auto;padding:0 40px 14px;border-radius:22px;overflow:visible}

@@ -1,4 +1,5 @@
-import { useEffect, useId, useState } from 'react'
+import { useId, useState } from 'react'
+import { useValuationPlaceholder } from '../../hooks/useValuationPlaceholder'
 import { Link, useNavigate } from 'react-router-dom'
 import DeferredEquipmentAutocomplete from '../DeferredEquipmentAutocomplete'
 import {
@@ -301,28 +302,7 @@ export default function HomeEquipmentValuator({
   const navigate = useNavigate()
   const [query, setQuery] = useState('')
   const [selectedProduct, setSelectedProduct] = useState(null)
-  const [useCompactPlaceholder, setUseCompactPlaceholder] = useState(false)
-  const isCompactMobileVariant = className.split(/\s+/).includes('home-valuator--compact-mobile')
-    || searchOnly
-
-  useEffect(() => {
-    if (!isCompactMobileVariant || typeof window === 'undefined' || typeof window.matchMedia !== 'function') {
-      setUseCompactPlaceholder(false)
-      return undefined
-    }
-
-    const media = window.matchMedia('(max-width: 767px)')
-    const sync = () => setUseCompactPlaceholder(media.matches)
-    sync()
-
-    if (typeof media.addEventListener === 'function') {
-      media.addEventListener('change', sync)
-      return () => media.removeEventListener('change', sync)
-    }
-
-    media.addListener(sync)
-    return () => media.removeListener(sync)
-  }, [isCompactMobileVariant])
+  const placeholder = useValuationPlaceholder('Search by brand, model or product...')
 
   const titleId = `${idPrefix}-title`
   const inputId = `${idPrefix}-search`
@@ -433,11 +413,7 @@ export default function HomeEquipmentValuator({
                 onChange={setQuery}
                 selectedProduct={selectedProduct}
                 onSelectedProductChange={setSelectedProduct}
-                placeholder={
-                  useCompactPlaceholder
-                    ? 'Search brand or model...'
-                    : 'Search by brand, model or product...'
-                }
+                placeholder={placeholder}
                 inputClassName="home-valuator__input"
                 resultLimit={10}
                 debounceMs={250}
