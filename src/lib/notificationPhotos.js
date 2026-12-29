@@ -20,32 +20,61 @@ function reference(link) {
   return null
 }
 
-// Resolve only references visible under the signed-in user's normal read policies.
-export async function notificationPhotos(rows,client,urlFor) {
-  const groups=new Map()
-  for(const row of rows){
-    const ref=reference(row.link_url)
-    if(!ref)continue
-    const [kind,id]=ref
-    if(!groups.has(kind))groups.set(kind,new Map())
-    const refs=groups.get(kind)
-    if(!refs.has(id))refs.set(id,[])
-    refs.get(id).push(row.id)
+// Use the same participant-scoped order view as My Hub. Fetch covers once per listing.
+export async function notificationPhotos(rows, client, urlFor) {
+  const groups = new Map()
+  const listingRefs = new Map()
+  function add(map, key, ids) {
+    if (!map.has(key)) map.set(key, [])
+    map.get(key).push(...ids)
   }
-  const photos=new Map()
-  await Promise.allSettled(Array.from(groups,async ([kind,refs])=>{
-    const field=kind==='slug'?'slug':'id'
-    const ids=[...refs.keys()]
-    for(let i=0;i<ids.length;i+=40){
-      const query=kind==='slug'||kind==='listings'?client.from('listings').select(field+',listing_images(storage_path,sort_order)'):
-        client.from(kind).select('id,listing:listings(listing_images(storage_path,sort_order))')
-      const {data}=await query.in(field,ids.slice(i,i+40))
-      for(const row of data || []){
-        const images=(row.listing || row).listing_images || []
-        const cover=images.slice().sort((a,b)=>a.sort_order-b.sort_order)[0]?.storage_path
-        if(cover)for(const id of refs.get(row[field])||[])photos.set(id,urlFor(cover))
+  for (const row of rows) {
+    const ref = reference(row.link_url)
+    if (!ref) continue
+    const [kind, id] = ref
+    if (!groups.has(kind)) groups.set(kind, new Map())
+    add(groups.get(kind), id, [row.id])
+  }
+
+  async function batches(refs, table, fields, key, collect) {
+    const ids = [...refs.keys()]
+    for (let i = 0; i < ids.length; i += 40) {
+      try {
+        const { data, error } = await client.from(table).select(fields).in(key, ids.slice(i, i + 40))
+        if (error) throw error
+        for (const row of data ?? []) collect(row, refs.get(row[key]) ?? [])
+      } catch {
+        // A failed optional lookup must not remove the rest of the inbox.
+        console.warn('Notification photo lookup failed for', table)
       }
     }
+  }
+
+  await Promise.all(Array.from(groups, ([kind, refs]) => {
+    if (kind === 'listings') {
+      for (const [id, ids] of refs) add(listingRefs, id, ids)
+      return
+    }
+    if (kind === 'slug') {
+      return batches(refs, 'listings', 'id,slug', 'slug', (row, ids) => add(listingRefs, row.id, ids))
+    }
+    const table = kind === 'orders' ? 'orders_client' : kind
+    return batches(refs, table, 'id,listing_id', 'id', (row, ids) => {
+      if (row.listing_id) add(listingRefs, row.listing_id, ids)
+    })
   }))
+
+  const covers = new Map()
+  await batches(listingRefs, 'listing_images', 'id,listing_id,storage_path,sort_order', 'listing_id', row => {
+    if (!row.storage_path) return
+    const old = covers.get(row.listing_id)
+    if (!old || row.sort_order < old.sort_order ||
+        (row.sort_order === old.sort_order && row.id < old.id)) covers.set(row.listing_id, row)
+  })
+  const photos = new Map()
+  for (const [listingId, cover] of covers) {
+    const url = urlFor(cover.storage_path)
+    for (const id of listingRefs.get(listingId) ?? []) photos.set(id, url)
+  }
   return photos
 }

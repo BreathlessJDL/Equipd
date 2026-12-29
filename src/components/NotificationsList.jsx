@@ -1,17 +1,29 @@
 import './NotificationInbox.css'
-import { formatNotificationRelativeTime, groupNotificationsByDate } from '../lib/notificationPresentation'
+import { useState } from 'react'
+import { groupNotificationsByDate } from '../lib/notificationPresentation'
+
+const day = new Intl.DateTimeFormat('en-GB', { day: 'numeric', month: 'short', year: 'numeric' })
+const clock = new Intl.DateTimeFormat('en-GB', { hour: '2-digit', minute: '2-digit' })
+
+function NotificationPhoto({ url }) {
+  const [failed, setFailed] = useState(false)
+  if (!url || failed) return <span className="noticeArt noticeMissing">No photo</span>
+  return <img className="noticeArt" alt="" loading="lazy" src={url} onError={() => setFailed(true)} />
+}
 
 function NotificationFeedCard({ notification, openingId, onOpenNotification }) {
+  const date = new Date(notification.created_at)
   return <li>
     <button type="button" className="note" data-new={!notification.is_read}
       disabled={openingId === notification.id} onClick={() => onOpenNotification(notification)}>
-      {notification.thumbnailUrl && <img key={notification.thumbnailUrl} className="noticeArt"
-        alt="" loading="lazy" src={notification.thumbnailUrl} onError={event => { event.currentTarget.hidden = true }} />}
+      <NotificationPhoto key={notification.thumbnailUrl} url={notification.thumbnailUrl} />
       <span className="noticeText">
         <strong>{notification.title}</strong>
         <small>{notification.body}</small>
       </span>
-      <time dateTime={notification.created_at}>{formatNotificationRelativeTime(notification.created_at)}</time>
+      {Number.isFinite(date.getTime()) && <time dateTime={date.toISOString()}>
+        <span>{day.format(date)}</span>{' '}<span>{clock.format(date)}</span>
+      </time>}
     </button>
   </li>
 }
