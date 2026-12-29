@@ -26,7 +26,8 @@ assert.match(mobileBlock, /\.listing-gallery__layout[\s\S]*align-items:\s*stretc
 assert.match(mobileBlock, /\.listing-gallery__main-wrap[\s\S]*width:\s*100%/, 'mobile main wrap full width')
 assert.match(mobileBlock, /\.listing-gallery__thumbs\s*\{\s*display: none/, 'mobile uses one swipeable photo')
 assert.match(mobileBlock, /\.listing-gallery__nav\s*\{\s*display: none/, 'mobile gallery hides arrows')
-assert.match(mobileBlock, /max-height: 60dvh/, 'tall photos leave space for listing content')
+assert.match(mobileBlock, /max-height: 60svh/, 'tall photos use a stable mobile viewport')
+assert.doesNotMatch(mobileBlock, /\d+dvh/, 'toolbar changes must not resize the photo')
 assert.match(galleryCss, /^\.listing-gallery\s*\{[\s\S]*width:\s*100%/m, 'gallery root is full width')
 
 assert.match(

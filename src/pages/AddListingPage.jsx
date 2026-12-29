@@ -59,7 +59,7 @@ function AddListingPage() {
     || ''
   const isValuationPrefill = Boolean(valuationParams)
   const { user } = useAuth()
-  const guided = import.meta.env.VITE_LENS_ENABLED === 'true' && !equipmentKeyParam && !isValuationPrefill
+  const guided = import.meta.env.VITE_LENS_ENABLED === 'true'
   const [flow,setFlow] = useState({})
   const review = useRef(null)
   const [incomplete,setIncomplete] = useState(null)
@@ -158,13 +158,15 @@ function AddListingPage() {
       setEquipmentPrefillLoading(true)
       setEquipmentPrefillError('')
 
+      function applyPrefill(prefill) {
+        setForm(current => mergeListingFormPrefill(current, prefill))
+        setFlow({ standalone: true, needsBrand: !prefill.brand?.trim() || /^other$/i.test(prefill.brand.trim()) })
+        setEquipmentPrefillLoading(false)
+      }
+
       if (!equipmentKeyParam) {
         if (!active) return
-        setForm((current) => mergeListingFormPrefill(
-          current,
-          buildListingFormPrefillFromValuation({ valuationParams, categories }),
-        ))
-        setEquipmentPrefillLoading(false)
+        applyPrefill(buildListingFormPrefillFromValuation({ valuationParams, categories }))
         return
       }
 
@@ -191,8 +193,7 @@ function AddListingPage() {
         })
         : buildListingFormPrefillFromEquipmentProduct(result.product, categories)
 
-      setForm((current) => mergeListingFormPrefill(current, prefill))
-      setEquipmentPrefillLoading(false)
+      applyPrefill(prefill)
     }
 
     prefillFromEquipment()
@@ -512,7 +513,7 @@ function AddListingPage() {
     <a href={'/listings/'+incomplete.slug+'/edit'} onClick={()=>setBypassGuard(true)}>Review photos and finish your draft</a>
   </div>
 
-  const entering = guided && flow.lensStep !== 4
+  const entering = guided && !flow.standalone && flow.lensStep !== 4
   return (
     <div className="listing-form-page">
       {entering ? <GuidedListing key={user?.id} flow={flow} setFlow={setFlow} form={form} setForm={setForm}
@@ -532,7 +533,8 @@ function AddListingPage() {
           <ListingReview sections={sections} form={form} update={updateField}
             files={pendingFiles} setFiles={setPendingFiles} busy={submitting || leaveModalSaving}
             error={formError} close={()=>navigate('/')} saveDraft={()=>handleSave('draft')}
-            previous={lensStep=>setFlow(f=>({...f,lensStep,brand:form.brand,lensModel:form.model,customBrand:false}))}
+            needsBrand={flow.needsBrand}
+            previous={flow.standalone ? undefined : lensStep=>setFlow(f=>({...f,lensStep,brand:form.brand,lensModel:form.model,customBrand:false}))}
             onSubmit={event=>{event.preventDefault();review.current.showModal()}} />
         ) : undefined}
         showDraftHints

@@ -2,6 +2,7 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import EquipdLogo from '../EquipdLogo'
 import MobileMenuIconImage from '../icons/MobileMenuIconImage'
+import HubOverviewIcon from '../hub/HubOverviewIcon'
 import {
   getMobileMenuAccountIconSrc,
   getMobileMenuCategoryIconSrc,
@@ -269,10 +270,7 @@ function LoggedInMobileMenu({ user, onClose, onSignOut, onHomeBrandClick }) {
             onClick={onClose}
           >
             <MenuIconSlot variant="account">
-              <MobileMenuIconImage
-                src={getMobileMenuAccountIconSrc('hub')}
-                className="home-mobile-menu__icon home-mobile-menu__icon--account"
-              />
+              <span className="home-mobile-menu__icon"><HubOverviewIcon icon="trend" /></span>
             </MenuIconSlot>
             <span className="home-mobile-menu__row-label">Equipment Values</span>
           </Link>

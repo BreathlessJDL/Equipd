@@ -14,7 +14,7 @@ import './ListingReview.css'
 const titles = {collection:'Buyer collection',seller_delivery:'Seller delivery',buyer_courier:'Buyer-arranged courier'}
 
 export default function ListingReview({form, files, setFiles, update, busy, previous, close, saveDraft,
-  onSubmit, error, sections}) {
+  onSubmit, error, sections, needsBrand}) {
   const camera = useRef(null)
   const library = useRef(null)
   const picker = useRef(null)
@@ -50,7 +50,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
     finally { setProcessing(false) }
   }
   return <section className="market-scroll lens lens-review">
-    <Step n={4} pause={close} busy={disabled}/>
+    <Step n={previous ? 4 : undefined} pause={close} busy={disabled}/>
     <form noValidate onSubmit={e=>disabled?e.preventDefault():onSubmit(e)}>
       <h1>Your listing</h1>
       <div className="review-fields">
@@ -67,8 +67,9 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
       <input hidden type="file" ref={camera} aria-label="Camera photo" capture="environment" accept="image/*" onChange={add}/>
       <input hidden type="file" ref={library} aria-label="Equipment photo" multiple accept="image/*" onChange={add}/>
       {photoError&&<p role="alert">{photoError}</p>}
-      <button type="button" className="bare edit-details" disabled={disabled} onClick={()=>previous(2)}>Edit equipment details</button>
+      {previous && <button type="button" className="bare edit-details" disabled={disabled} onClick={()=>previous(2)}>Edit equipment details</button>}
       <label>Title<input {...field('title')} maxLength={120}/></label>
+      {needsBrand && <label>Brand<input {...field('brand')} required/></label>}
       {!form.categoryId && category}
       <div className="lens-pair">
         <label>Condition<select {...field('condition')} required>
@@ -111,7 +112,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
       <div className="lens-foot">
         {error&&<p role="alert">{error}</p>}
         <button type="submit" className="orange" disabled={disabled}>{disabled?'Preparing…':'Review listing'}</button>
-        <button type="button" className="bare" disabled={disabled} onClick={()=>previous(3)}>Back</button>
+        {previous && <button type="button" className="bare" disabled={disabled} onClick={()=>previous(3)}>Back</button>}
       </div>
     </form>
   </section>

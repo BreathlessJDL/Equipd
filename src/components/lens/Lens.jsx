@@ -28,10 +28,10 @@ const cap=s=>s?s[0].toUpperCase()+s.slice(1):''
 export function Step({n,status,pause,busy}){
  const saving=status==='Saving…'
  return <header className="lens-progress">
-   <div><EquipdLogo variant="header"/><span>{n} of 4</span>
+   <div><EquipdLogo variant="header"/>{n && <span>{n} of 4</span>}
     <button type="button" disabled={busy||saving} onClick={pause}>Close</button>
    </div>
-   <progress aria-label="Listing progress" max="4" value={n}/>
+   {n && <progress aria-label="Listing progress" max="4" value={n}/>}
    {(status?.includes('not saved')||status?.includes('unavailable'))&&<small role="alert">{status}</small>}
  </header>
 }

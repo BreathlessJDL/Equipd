@@ -19,7 +19,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  let calls=0
  await page.route('**/*',async r=>{
  const q=r.request(),u=new URL(q.url()),p=u.pathname
- if(p.endsWith('/equipment_products'))return r.fulfill({json:{image_storage_path:'fixture.jpg',image_status:'approved'}})
+ if(p.endsWith('/equipment_products'))return r.fulfill({json:{image_storage_path:'fixture.jpg',image_status:'approved',canonical_product_key:'test',brand:'NordicTrack',canonical_product_name:'NordicTrack 1750',equipment_type:'Treadmill',model:'1750'}})
  if(p.endsWith('fixture.jpg'))return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')})
  if(p==='/api/lens'){
  calls++
@@ -37,9 +37,42 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  return r.fulfill({json:{}})}
  if(u.hostname==='127.0.0.1')return r.fulfill({json:p.endsWith('/categories')?[{id:'test',name:'Treadmills',slug:'treadmill'}]:p.endsWith('/user')?user:p.endsWith('/profiles')?user:[]})
  if(u.hostname!=='localhost')return r.abort()
- const f='dist'+(p==='/listings/new'?'/index.html':p)
+ const f='dist'+(['/listings/new','/sell','/hub'].includes(p)?'/index.html':p)
  return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({path:f}):r.fulfill({status:404})
  })
+ if(width===390||width===1440){
+   await page.goto('http://localhost:4312/hub')
+   await page.locator(width===390?'.hub-overview__quick-actions':'.hub-overview.hub-stream').waitFor()
+   await page.getByText('Reject non-essential',{exact:true}).click()
+   assert.equal(await page.locator('.hub-overview.hub-stream').count(),width===390?0:1)
+   if(width===390){
+     const menu=page.getByLabel('Open menu',{exact:true})
+     await menu.click()
+     await page.locator('.home-mobile-menu__row[href="/brands"] svg path[d="M2 18l7-7 4 4 8-9M15 6h6v6"]').waitFor()
+   }
+   const checkStandalone=async()=>{
+     const review=page.locator('.lens-review')
+     assert.equal(await review.locator('progress,.edit-details').count(),0)
+     assert.equal(await review.getByText('4 of 4',{exact:true}).count(),0)
+     assert.equal(await review.getByRole('button',{name:'Back',exact:true}).count(),0)
+     assert(await review.getByRole('button',{name:'Review listing'}).isVisible())
+   }
+   await page.goto('http://localhost:4312/sell?source=valuation&brand=NordicTrack&model=1750&title=NordicTrack+1750&estimatedMid=599&condition=good')
+   await page.locator('.lens-review').waitFor()
+   await checkStandalone()
+   assert.equal(await page.locator('#listing-price').inputValue(),'599')
+   assert.equal(await page.getByLabel('Title',{exact:true}).inputValue(),'NordicTrack 1750')
+   await page.goto('http://localhost:4312/sell?source=valuation&equipment=test&estimatedMid=650&model=1750&condition=good')
+   await page.locator('.lens-review').waitFor()
+   await checkStandalone()
+   assert.equal(await page.locator('#listing-price').inputValue(),'650')
+   assert.equal(await page.locator('#listing-category').inputValue(),'test')
+   assert.equal(await page.locator('#listing-condition').inputValue(),'good')
+   await page.getByLabel('Equipment photo',{exact:true}).setInputFiles('public/dev-seed-images/treadmills.jpg')
+   await page.locator('.lens-review .draft-grid img').waitFor()
+   assert.equal(calls,0)
+   console.log('Hub and valuation handoff passed',width)
+ }
  await page.goto('http://localhost:4312/listings/new')
  const click=name=>page.getByRole('button',{name,exact:true}).first().click()
  await page.locator('.lens-pick').waitFor()
@@ -62,6 +95,9 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  if(width===320)await click('Continue without a model')
  else{await page.waitForFunction(()=>document.querySelector('.lens-choice img')?.naturalWidth>0);await click('Commercial 1750');await click('Use selected model')}
  await page.locator('#listing-title').waitFor()
+ assert(await page.getByText('4 of 4',{exact:true}).isVisible())
+ assert(await page.getByRole('button',{name:'Back',exact:true}).isVisible())
+ assert(await page.locator('.edit-details').isVisible())
  console.log(width,calls,await page.locator('#listing-title').inputValue(),await page.locator('#listing-category').inputValue(),await page.evaluate(()=>document.documentElement.scrollWidth))
  assert.equal(await page.evaluate(()=>document.documentElement.scrollWidth),width)
  assert.equal(await page.locator('#listing-category').inputValue(),'test')

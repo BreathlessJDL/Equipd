@@ -70,7 +70,6 @@ export default function HubOverview({ notifications, unreadCount, profile, userI
         </Link>
         <QuickActions notifications={notifications} unreadCount={unreadCount} offers={sectionBadges.offers} onNavigate={onNavigate} />
       </div>
-      <HubDesktop key={userId} activity={activity} needsAttention={needsAttention} recentActivity={recentActivity} onNavigate={onNavigate} />
       <div className="hub-overview__columns">
         <div className="hub-overview__column">
           <section className="hub-mobile-marketplace hub-overview__group" aria-label="Shopping">

@@ -324,7 +324,9 @@
 
   .listing-gallery__main-image {
     min-height: 0;
-    max-height: 60dvh;
+    /* Keep portrait photos stable when the browser toolbar retracts. */
+    max-height: 60vh;
+    max-height: 60svh;
   }
 
   .listing-gallery__nav {
