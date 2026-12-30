@@ -1,6 +1,7 @@
 import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import EquipdLogo from '../EquipdLogo'
 import DraftPhotos from './DraftPhotos'
+import useListingPosition from './useListingPosition'
 import './lens.css'
 
 import ids from './productIds.json'
@@ -39,6 +40,7 @@ export default function Lens({pause,api,d,patch,savePhotos,upload,busy,lock,erro
  const {config={},result={},custom=false}=session
  const [slot,choose]=useState(null)
  const step=d.lensStep||1
+ const positionEvents=useListingPosition(step,d.images)
  const scroll=useRef(null)
  const pending=useRef(null)
  useEffect(()=>()=>pending.current?.abort(),[])
@@ -99,7 +101,7 @@ export default function Lens({pause,api,d,patch,savePhotos,upload,busy,lock,erro
  }
  const tip=step===2?1:2
  const manual=custom||!cards.length||!!model&&!cards.some(x=>x.model===model)
- return <section className={"market-scroll lens stage-"+step} ref={scroll}>
+ return <section className={"market-scroll lens stage-"+step} ref={scroll} {...positionEvents}>
   <Step pause={pause} busy={busy} n={step} status={status}/>
   <fieldset disabled={busy}>
    <div className="lens-workspace">
@@ -135,7 +137,7 @@ export default function Lens({pause,api,d,patch,savePhotos,upload,busy,lock,erro
   </fieldset>
   {step===1&&<button className="lens-manual" onClick={enterManually}>Enter details manually</button>}
   {slot!==null&&<dialog ref={node=>{if(node&&!node.open)node.showModal()}} onCancel={()=>choose(null)} aria-label="Add guided photo"><h2>{d.lensSlots?.includes(slot)?'Replace':'Add'} {views[slot].toLowerCase()}</h2>
-   {['camera','library'].map(source=><button key={source} onClick={()=>{choose(null);upload(source,slot,step>1?images=>analyse(images,step):null)}}>{source==='camera'?'Camera':'Upload photo'}</button>)}
+   {['camera','library'].map(source=><button key={source} className={source==='camera'?'lens-camera':undefined} onClick={()=>{choose(null);upload(source,slot,step>1?images=>analyse(images,step):null)}}>{source==='camera'?'Camera':'Upload photo'}</button>)}
    <button className="bare" onClick={()=>choose(null)}>Cancel</button></dialog>}
  </section>
 }

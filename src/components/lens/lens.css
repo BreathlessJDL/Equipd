@@ -16,6 +16,10 @@
 .lens-progress progress{display:block;appearance:none;border:none;height:4px;width:100%;background:#e4ebf3;margin-top:12px;border-radius:5px;overflow:hidden}
 .lens-progress progress::-webkit-progress-bar{background:#e4ebf3}.lens-progress progress::-webkit-progress-value{background:#f7691c}
 .lens fieldset{border:0;padding:0;margin:0;min-width:0;display:flex;flex-direction:column;flex:1}
+@media (max-width: 767px) {
+  .market-scroll.lens{overflow-anchor:none}
+  .lens dialog button.lens-camera{background:#ed5a15;color:white;border:0;min-height:48px}
+}
 .lens h1{font-size:clamp(22px,6.6vw,29px);letter-spacing:-.045em;margin:0 0 12px;line-height:1.2}
 .lens h2{font-size:17px;letter-spacing:-.03em;margin:0}
 .lens p,.lens small{font-size:14px;line-height:1.5;color:#50667c;margin:0 0 16px}

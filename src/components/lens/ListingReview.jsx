@@ -1,6 +1,7 @@
 import { useLayoutEffect, useRef, useState } from 'react'
 import { Step } from './Lens'
 import DraftPhotos from './DraftPhotos'
+import useListingPosition from './useListingPosition'
 import ValueButton from './ValueButton'
 import { preparePhoto } from './preparePhoto'
 import { LISTING_CONDITIONS, MAX_LISTING_IMAGES } from '../../lib/constants'
@@ -22,6 +23,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
   const [photoError, warn] = useState('')
   const disabled = busy || processing
   const images = files.map(item => item.previewUrl)
+  const positionEvents = useListingPosition(4, images)
   const price = parsePriceToPence(form.price)
   const {category, location, deliveryDetails, options, toggle, extras, quantity} = sections
   useLayoutEffect(() => { window.scrollTo({top:0,behavior:'instant'}) }, [])
@@ -49,7 +51,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
     } catch { warn('Unable to read this photo. Try a JPEG, PNG or WebP image.') }
     finally { setProcessing(false) }
   }
-  return <section className="market-scroll lens lens-review">
+  return <section className="market-scroll lens lens-review" {...positionEvents}>
     <Step n={previous ? 4 : undefined} pause={close} busy={disabled}/>
     <form noValidate onSubmit={e=>disabled?e.preventDefault():onSubmit(e)}>
       <h1>Your listing</h1>
@@ -60,7 +62,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
         add={files.length<MAX_LISTING_IMAGES ? ()=>picker.current.showModal() : null}/>
       <dialog ref={picker} aria-label="Add listing photos">
         <h2>Add photos</h2>
-        <button type="button" onClick={()=>{picker.current.close();camera.current.click()}}>Take photo</button>
+        <button type="button" className="lens-camera" onClick={()=>{picker.current.close();camera.current.click()}}>Take photo</button>
         <button type="button" onClick={()=>{picker.current.close();library.current.click()}}>Upload photos</button>
         <button type="button" className="bare" onClick={()=>picker.current.close()}>Cancel</button>
       </dialog>
