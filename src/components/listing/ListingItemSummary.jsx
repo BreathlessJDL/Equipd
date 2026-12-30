@@ -65,6 +65,7 @@ function ListingItemSummary({
   seller,
   equipmentProduct = null,
   actions = null,
+  separateFooter = false,
   reportListing = null,
   buyerProfile = null,
   viewerUserId = null,
@@ -271,8 +272,15 @@ function ListingItemSummary({
         </details>
       ) : null}
 
-      {seller ?? (listing.seller_id ? <ListingSummarySeller sellerId={listing.seller_id} /> : null)}
+      {!separateFooter && <ListingSummaryFooter seller={seller} listing={listing} valuationHref={valuationHref} />}
+    </aside>
+  )
+}
 
+export function ListingSummaryFooter({ seller, listing, valuationHref }) {
+  return (
+    <>
+      {seller ?? (listing.seller_id ? <ListingSummarySeller sellerId={listing.seller_id} /> : null)}
       <div className="listing-summary__valuation-cta">
         <Link to={valuationHref} className="listing-summary__valuation-button">
           <span className="listing-summary__valuation-icon" aria-hidden="true">
@@ -296,7 +304,7 @@ function ListingItemSummary({
           Value this equipment
         </Link>
       </div>
-    </aside>
+    </>
   )
 }
 

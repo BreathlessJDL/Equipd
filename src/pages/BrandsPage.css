@@ -113,3 +113,7 @@
     grid-template-columns: 1fr;
   }
 }
+
+.brands-page .brand-logo--technogym .brand-logo__image {
+  transform: scale(0.78);
+}

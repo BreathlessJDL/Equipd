@@ -21,7 +21,7 @@ import { useRequireAuth } from '../hooks/useRequireAuth'
 import { useProfileBrowseLocation } from '../hooks/useProfileBrowseLocation'
 import BuyerOrderConfirmation from '../components/BuyerOrderConfirmation'
 import ListingImageGallery from '../components/listing/ListingImageGallery'
-import ListingItemSummary from '../components/listing/ListingItemSummary'
+import ListingItemSummary, { ListingSummaryFooter } from '../components/listing/ListingItemSummary'
 import ListingRecommendations from '../components/listing/ListingRecommendations'
 import ListingSavedCountOverlay from '../components/listing/ListingSavedCountOverlay'
 import ListingSellerDescription from '../components/listing/ListingSellerDescription'
@@ -610,6 +610,7 @@ function ListingDetailPage() {
           }
           onQuantityValidationError={setQuantityValidationError}
           actions={mobileActions ? null : summaryActions}
+          separateFooter={mobileActions}
           reportListing={
             canReportListing(listing, user?.id) ? (
               <ReportTrigger
@@ -624,7 +625,13 @@ function ListingDetailPage() {
           {!desktop && listingNotes}
         </ListingItemSummary>
         {desktop && listingNotes}
+        {mobileActions && (
+          <div className="listing-detail__mobile-actions" role="group" aria-label="Buyer actions">
+            {summaryActions}
+          </div>
+        )}
       </div>
+      {mobileActions && <ListingSummaryFooter listing={listing} valuationHref={valuationHref} />}
 
       {!isOwner && buyerConfirmableOffer?.order?.id ? (
         <section className="listing-detail__section listing-detail__panel">
@@ -668,12 +675,6 @@ function ListingDetailPage() {
         placement="mobile"
         showWhenEmpty={isSoldListing}
       />
-
-      {mobileActions && (
-        <div className="listing-detail__mobile-actions" role="group" aria-label="Buyer actions">
-          {summaryActions}
-        </div>
-      )}
 
       <MakeOfferModal
         open={offerModalOpen}

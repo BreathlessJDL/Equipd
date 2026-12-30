@@ -19,6 +19,12 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  let calls=0
  await page.route('**/*',async r=>{
  const q=r.request(),u=new URL(q.url()),p=u.pathname
+ if(p.endsWith('/get_user_completed_sales_count'))return r.fulfill({json:0})
+ if(p.endsWith('/listings') && u.searchParams.get('slug')==='eq.test-listing'){
+   return r.fulfill({json:[{...listing,title:'Test treadmill',seller_id:'00000000-0000-4000-8000-000000000004',
+     status:'active',price_pence:35000,quantity_available:1,delivery_notes:'Buyer can arrange a courier',
+     listing_images:[{id:'image',storage_path:'fixture.jpg',sort_order:0}]}]})
+ }
  if(p.endsWith('/equipment_products'))return r.fulfill({json:{image_storage_path:'fixture.jpg',image_status:'approved',canonical_product_key:'test',brand:'NordicTrack',canonical_product_name:'NordicTrack 1750',equipment_type:'Treadmill',model:'1750'}})
  if(p.endsWith('fixture.jpg'))return r.fulfill({contentType:'image/png',body:Buffer.from('iVBORw0KGgoAAAANSUhEUgAAAAEAAAABCAQAAAC1HAwCAAAAC0lEQVR42mNk+A8AAQUBAScY42YAAAAASUVORK5CYII=','base64')})
  if(p==='/api/lens'){
@@ -37,7 +43,7 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
  return r.fulfill({json:{}})}
  if(u.hostname==='127.0.0.1')return r.fulfill({json:p.endsWith('/categories')?[{id:'test',name:'Treadmills',slug:'treadmill'}]:p.endsWith('/user')?user:p.endsWith('/profiles')?user:[]})
  if(u.hostname!=='localhost')return r.abort()
- const f='dist'+(['/listings/new','/sell','/hub'].includes(p)?'/index.html':p)
+ const f='dist'+(['/listings/new','/listings/test-listing','/sell','/hub'].includes(p)?'/index.html':p)
  return fs.existsSync(f)&&fs.statSync(f).isFile()?r.fulfill({path:f}):r.fulfill({status:404})
  })
  if(width===390||width===1440){
@@ -72,6 +78,22 @@ const {chromium}=require('playwright'),fs=require('fs'),assert=require('assert')
    await page.locator('.lens-review .draft-grid img').waitFor()
    assert.equal(calls,0)
    console.log('Hub and valuation handoff passed',width)
+   await page.goto('http://localhost:4312/listings/test-listing')
+   const delivery=page.locator('.listing-summary__section--fulfilment')
+   await delivery.waitFor()
+   const actions=page.getByRole('group',{name:'Buyer actions'})
+   if(width===390){
+     await page.waitForFunction(()=>document.querySelector('.listing-detail__mobile-actions')?.getBoundingClientRect().bottom===innerHeight)
+     await delivery.evaluate(el=>el.scrollIntoView({block:'center',behavior:'instant'}))
+     const bar=await actions.boundingBox(), section=await delivery.boundingBox()
+     const gap=bar.y-section.y-section.height
+     assert(gap>=0 && gap<24 && bar.y+bar.height<850)
+     await page.evaluate(()=>window.scrollBy({top:80,behavior:'instant'}))
+     assert((await actions.boundingBox()).y<bar.y)
+   }else{
+     assert.equal(await actions.count(),0)
+     assert(await page.locator('.listing-summary__actions').isVisible())
+   }
  }
  await page.goto('http://localhost:4312/listings/new')
  const click=name=>page.getByRole('button',{name,exact:true}).first().click()

@@ -319,6 +319,10 @@
   flex-shrink: 0;
 }
 
+.valuation-page__brand-logo[src$="/technogym.png"] {
+  max-width: 3.5rem;
+}
+
 .valuation-page__brand-name {
   font-size: 0.875rem;
   font-weight: 600;
