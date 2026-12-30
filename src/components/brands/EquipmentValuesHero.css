@@ -117,6 +117,7 @@
 
 @media (max-width: 767px) {
   .equipment-values-hero {
+    --equipment-values-hero-cream: #fff8ef;
     margin: 0.2rem 0 1rem;
     border-radius: 1rem;
   }
@@ -126,7 +127,7 @@
   }
 
   .equipment-values-hero .equipment-values-hero__search.home-valuator--contained {
-    padding: 0.625rem 0.85rem 1.5rem;
+    padding: 0.2rem 4.5% 4.5%;
   }
 
   .equipment-values-hero .home-valuator__card {
@@ -145,7 +146,7 @@
     border: 1px solid var(--color-border);
     border-radius: 999px;
     background: #fff;
-    box-shadow: 0 1px 2px rgba(15, 33, 55, 0.03);
+    box-shadow: 0 4px 20px #10233914;
   }
 
   .equipment-values-hero .home-valuator__search:focus-within {
@@ -170,9 +171,11 @@
   }
 
   .equipment-values-hero .home-valuator__submit {
+    background: #ffead7;
+    color: #ab3900;
     width: auto;
-    min-height: 2.35rem;
-    height: 2.35rem;
+    min-height: 2.75rem;
+    height: 2.75rem;
     padding: 0 0.85rem;
     border-radius: 999px;
     font-size: 0.8125rem;

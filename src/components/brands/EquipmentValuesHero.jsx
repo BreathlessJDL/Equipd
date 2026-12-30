@@ -1,3 +1,4 @@
+import { useMobileValuationLayout } from '../../hooks/useValuationPlaceholder'
 import HomeEquipmentValuator from '../home/HomeEquipmentValuator'
 import {
   EQUIPMENT_VALUES_HERO,
@@ -7,6 +8,7 @@ import {
 import './EquipmentValuesHero.css'
 
 export default function EquipmentValuesHero() {
+  const mobile = useMobileValuationLayout()
   const banner = EQUIPMENT_VALUES_HERO
 
   return (
@@ -21,7 +23,7 @@ export default function EquipmentValuesHero() {
           />
           <img
             src={banner.src}
-            alt={banner.alt}
+            alt={mobile ? banner.mobileAlt : banner.alt}
             className="equipment-values-hero__image"
             width={banner.width}
             height={banner.height}

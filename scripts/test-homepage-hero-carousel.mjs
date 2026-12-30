@@ -26,17 +26,17 @@ assert.equal(existsSync(join(process.cwd(), 'public/design-reference/build your 
 assert.doesNotMatch(lib, /build your home gym banner 7\.png/, 'previous home-gym desktop banner is no longer referenced')
 assert.match(lib, /Gym Equipment Valuation Landing Page 4\.png/, 'uses supplied valuation banner')
 assert.match(lib, /find your next cardio 3\.png/, 'uses supplied cardio banner')
-assert.match(lib, /Turn Your Gym Into Cash mobile 3\.png/, 'uses supplied coat-rack mobile banner')
-assert.match(lib, /mobileWidth: 1645/, 'coat-rack mobile intrinsic width matches the new artwork')
-assert.match(lib, /mobileHeight: 956/, 'coat-rack mobile intrinsic height matches the new artwork')
-assert.match(lib, /Build Your Home Gym for Less Mobile\.png/, 'uses supplied home-gym mobile banner')
-assert.match(lib, /Gym Equipment Valuation Hero Banner Mobile\.png/, 'uses supplied valuation mobile banner')
-assert.match(lib, /Find Your Next Cardio Setup Mobile\.png/, 'uses supplied cardio mobile banner')
+assert.match(lib, /mobile-sell-02\.png/, 'uses supplied coat-rack mobile banner')
+assert.match(lib, /mobileWidth: 1200/, 'coat-rack mobile intrinsic width matches the new artwork')
+assert.match(lib, /mobileHeight: 828/, 'coat-rack mobile intrinsic height matches the new artwork')
+assert.match(lib, /mobile-buy-02\.png/, 'uses supplied home-gym mobile banner')
+assert.match(lib, /mobile-value-02\.png/, 'uses supplied valuation mobile banner')
+assert.match(lib, /mobile-cardio-02\.png/, 'uses supplied cardio mobile banner')
 assert.match(lib, /HOME_HERO_MOBILE_MEDIA = '\(max-width: 767px\)'/, 'mobile art is selected below 768px')
-assert.equal(existsSync(join(process.cwd(), 'public/design-reference/Turn Your Gym Into Cash mobile 3.png')), true)
-assert.equal(existsSync(join(process.cwd(), 'public/design-reference/Build Your Home Gym for Less Mobile.png')), true)
-assert.equal(existsSync(join(process.cwd(), 'public/design-reference/Gym Equipment Valuation Hero Banner Mobile.png')), true)
-assert.equal(existsSync(join(process.cwd(), 'public/design-reference/Find Your Next Cardio Setup Mobile.png')), true)
+assert.equal(existsSync(join(process.cwd(), 'public/design-reference/mobile-sell-02.png')), true)
+assert.equal(existsSync(join(process.cwd(), 'public/design-reference/mobile-buy-02.png')), true)
+assert.equal(existsSync(join(process.cwd(), 'public/design-reference/mobile-value-02.png')), true)
+assert.equal(existsSync(join(process.cwd(), 'public/design-reference/mobile-cardio-02.png')), true)
 assert.match(lib, /href: BROWSE_PATH/, 'home-gym CTA uses browse route')
 assert.match(lib, /CARDIO_CATEGORY_SLUGS/, 'cardio CTA uses cardio browse categories')
 assert.match(
@@ -105,7 +105,7 @@ assert.match(imageSlide, /visually-hidden/, 'image CTAs have accessible names wi
 assert.match(lib, /label: 'Value now'/, 'valuation CTA uses the painted button label')
 
 assert.match(css, /--home-hero-desktop-ratio: 1846 \/ 399/, 'desktop slides match the original coat-rack ratio')
-assert.match(css, /--home-hero-mobile-ratio: 1672 \/ 941/, 'mobile slides match the supplied mobile banner ratio')
+assert.match(css, /--home-hero-mobile-ratio: 1200 \/ 828/, 'mobile slides match the supplied mobile banner ratio')
 assert.match(css, /@media \(max-width:\s*767px\)/, 'mobile carousel layout matches the picture breakpoint')
 assert.match(css, /aspect-ratio: var\(--home-hero-desktop-ratio\)/, 'desktop slides share a locked ratio')
 assert.match(css, /aspect-ratio: var\(--home-hero-mobile-ratio\)/, 'mobile slides share a locked ratio')
@@ -115,3 +115,15 @@ assert.match(css, /prefers-reduced-motion|data-reduce-motion/, 'motion can be di
 assert.match(pageCss, /\.home-page--feed \.home-hero/, 'signed-in homepage keeps the carousel above the feed')
 
 console.log('homepage-hero-carousel: ok')
+
+for (const [asset, height] of Object.entries({
+  'sell-02': 828,
+  'buy-02': 828,
+  'cardio-02': 828,
+  'value-02': 828,
+  'search-05': 660,
+})) {
+  const image = readFileSync(join(process.cwd(), 'public/design-reference', `mobile-${asset}.png`))
+  assert.equal(image.readUInt32BE(16), 1200, asset)
+  assert.equal(image.readUInt32BE(20), height, asset)
+}

@@ -38,7 +38,7 @@ assert.match(hero, /searchOnly/, 'hero does not duplicate baked-in heading or ch
 assert.match(hero, /showShowcase=\{false\}/, 'hero does not render the old graph/card showcase')
 assert.match(hero, /<picture>/, 'hero uses responsive picture')
 assert.match(heroLib, /Equipment Valuations Hero Banner Desktop\.png/, 'desktop artwork is wired')
-assert.match(heroLib, /Equipment Valuations Hero Banner Mobile\.png/, 'mobile artwork is wired')
+assert.match(heroLib, /mobile-search-05\.png/, 'mobile artwork is wired')
 assert.match(hero, /submitLabel=["']Find value["']/, 'hero uses a Find value submit button')
 assert.match(
   hero,

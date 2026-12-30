@@ -12,7 +12,10 @@ function subscribe(onChange) {
   return () => mobile.removeListener(onChange)
 }
 
+export function useMobileValuationLayout() {
+  return useSyncExternalStore(subscribe, () => Boolean(mobile?.matches), () => false)
+}
+
 export function useValuationPlaceholder(desktopText) {
-  const isMobile = useSyncExternalStore(subscribe, () => Boolean(mobile?.matches), () => false)
-  return isMobile ? 'Search' : desktopText
+  return useMobileValuationLayout() ? 'Search' : desktopText
 }

@@ -11,9 +11,10 @@ export const EQUIPMENT_VALUES_HERO = Object.freeze({
   src: designReferenceSrc('Equipment Valuations Hero Banner Desktop.png'),
   width: 1918,
   height: 605,
-  mobileSrc: designReferenceSrc('Equipment Valuations Hero Banner Mobile.png'),
-  mobileWidth: 934,
-  mobileHeight: 495,
+  mobileSrc: designReferenceSrc('mobile-search-05.png'),
+  mobileAlt: 'What’s it worth? Search by brand or model.',
+  mobileWidth: 1200,
+  mobileHeight: 660,
   alt:
     'Find the value of your gym equipment. Get an estimated resale value based on the model, original pricing and equipment-specific adjustments. Illustrative Technogym Skillmill modelled estimate.',
 })

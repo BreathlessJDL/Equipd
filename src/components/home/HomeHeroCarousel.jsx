@@ -23,8 +23,6 @@ function useHomeHeroSwipe({ enabled, slideCount, goBy, pause, resume }) {
   const stageRef = useRef(null)
   const gestureRef = useRef(null)
   const ignoreClickUntilRef = useRef(0)
-  const actionsRef = useRef({ goBy, pause, resume })
-  actionsRef.current = { goBy, pause, resume }
 
   useEffect(() => {
     const stage = stageRef.current
@@ -38,17 +36,17 @@ function useHomeHeroSwipe({ enabled, slideCount, goBy, pause, resume }) {
       const dx = point ? point.x - gesture.x : 0
       if (commit && gesture.locked && Math.abs(dx) >= HOME_HERO_SWIPE_COMMIT_PX) {
         ignoreClickUntilRef.current = performance.now() + HOME_HERO_SWIPE_CLICK_GUARD_MS
-        actionsRef.current.goBy(dx < 0 ? 1 : -1)
+        goBy(dx < 0 ? 1 : -1)
       }
 
-      actionsRef.current.resume('swipe')
+      resume('swipe')
       gestureRef.current = null
     }
 
     const onTouchStart = (event) => {
       if (event.touches.length !== 1) {
         gestureRef.current = null
-        actionsRef.current.resume('swipe')
+        resume('swipe')
         return
       }
       const point = getTouchPoint(event)
@@ -72,7 +70,7 @@ function useHomeHeroSwipe({ enabled, slideCount, goBy, pause, resume }) {
         }
         if (Math.abs(dx) >= Math.abs(dy)) {
           gesture.locked = true
-          actionsRef.current.pause('swipe')
+          pause('swipe')
         } else {
           gestureRef.current = null
           return
@@ -107,7 +105,7 @@ function useHomeHeroSwipe({ enabled, slideCount, goBy, pause, resume }) {
       stage.removeEventListener('touchcancel', onTouchCancel)
       stage.removeEventListener('click', onClickCapture, true)
     }
-  }, [enabled, slideCount])
+  }, [enabled, slideCount, goBy, pause, resume])
 
   return stageRef
 }
@@ -142,6 +140,10 @@ function isEditableTarget(target) {
 }
 
 function HomeHeroCarousel({ isLoggedIn = false }) {
+  return <HeroSlides key={isLoggedIn ? 'member' : 'guest'} isLoggedIn={isLoggedIn} />
+}
+
+function HeroSlides({ isLoggedIn }) {
   const slides = getHomeHeroSlides(isLoggedIn)
   const slideCount = slides.length
   const labelId = useId()
@@ -150,10 +152,6 @@ function HomeHeroCarousel({ isLoggedIn = false }) {
   const [paused, setPaused] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(false)
   const [isMobileHero, setIsMobileHero] = useState(false)
-
-  useEffect(() => {
-    setIndex(0)
-  }, [isLoggedIn])
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
@@ -286,11 +284,12 @@ function HomeHeroCarousel({ isLoggedIn = false }) {
                 inert={active ? undefined : true}
               >
                 {slide.type === 'coat-rack' ? (
-                  <HomeHero priority={priority && active} />
+                  <HomeHero mobile={isMobileHero} priority={priority && active} />
                 ) : null}
                 {slide.type === 'image-cta' ? (
                   <HomeHeroImageSlide
                     banner={slide.banner}
+                    mobile={isMobileHero}
                     priority={priority}
                     variant={slide.id}
                   />
@@ -327,7 +326,7 @@ function HomeHeroCarousel({ isLoggedIn = false }) {
         <p className="visually-hidden" aria-live="polite">
           {activeSlide?.type === 'coat-rack'
             ? 'Sell now'
-            : activeSlide?.banner?.label || activeSlide?.banner?.alt || 'Homepage highlight'}
+            : (isMobileHero && activeSlide?.banner?.mobileLabel) || activeSlide?.banner?.label || activeSlide?.banner?.alt || 'Homepage highlight'}
         </p>
       </div>
     </section>

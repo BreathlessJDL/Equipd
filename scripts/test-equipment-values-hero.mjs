@@ -23,7 +23,7 @@ assert.equal(
   'desktop banner file exists',
 )
 assert.equal(
-  existsSync(join(root, 'public/design-reference/Equipment Valuations Hero Banner Mobile.png')),
+  existsSync(join(root, 'public/design-reference/mobile-search-05.png')),
   true,
   'mobile banner file exists',
 )

@@ -1,6 +1,6 @@
 .home-hero--carousel {
   --home-hero-desktop-ratio: 1846 / 399;
-  --home-hero-mobile-ratio: 1672 / 941;
+  --home-hero-mobile-ratio: 1200 / 828;
   --home-hero-cream: #f4efe6;
 }
 
@@ -214,32 +214,12 @@
     object-position: center;
   }
 
-  .home-hero-image-slide--coat-rack .home-hero-image-slide__cta {
-    left: 6.9%;
-    top: 60.9%;
-    width: 26.4%;
-    height: 12.2%;
-  }
-
-  .home-hero-image-slide--home-gym .home-hero-image-slide__cta {
-    left: 5.9%;
-    top: 59.8%;
-    width: 29.2%;
-    height: 10.5%;
-  }
-
-  .home-hero-image-slide--valuation .home-hero-image-slide__cta {
-    left: 6.2%;
-    top: 71.5%;
-    width: 26%;
-    height: 10.5%;
-  }
-
-  .home-hero-image-slide--cardio .home-hero-image-slide__cta {
-    left: 5.4%;
-    top: 63.2%;
-    width: 33.2%;
-    height: 10.5%;
+  /* The entire mobile slide is tappable. Swipes are handled by the carousel. */
+  .home-hero--carousel .home-hero-image-slide .home-hero-image-slide__cta {
+    inset: 0;
+    width: 100%;
+    height: 100%;
+    border-radius: inherit;
   }
 
   .home-hero-carousel__arrow {
