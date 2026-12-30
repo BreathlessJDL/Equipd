@@ -1,7 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ListingAvailabilityReview from './ListingAvailabilityReview'
-import { BuyNow } from '../components/BuyNow'
+import { BuyNow, BuyNowAnnouncement } from '../components/BuyNow'
 import ListingCard from '../components/ListingCard'
 import '../components/ListingBrowse.css'
 import { useAuth } from '../hooks/useAuth'
@@ -59,6 +59,10 @@ function MyListingsPage() {
           {reviewing ? 'Close availability review' : 'Confirm listing availability'}
         </Link>
       </header>
+
+      {!reviewing && !loading && !error && user && (
+        <BuyNowAnnouncement key={user.id} listings={listings} inListings />
+      )}
 
       {reviewing && !loading && !error && user && listings.length > 0 && (
         <ListingAvailabilityReview key={user.id} listings={listings} sellerId={user.id} />

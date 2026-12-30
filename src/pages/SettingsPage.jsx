@@ -1,3 +1,4 @@
+import { EmailPreferences } from '../components/SellerUpdates'
 import DeleteAccountSection from '../components/settings/DeleteAccountSection'
 import { isAccountDeletionUiEnabled, accountHasPasswordIdentity } from '../lib/accountDeletion'
 import { useEffect, useMemo, useState } from 'react'
@@ -540,6 +541,7 @@ function SettingsPage() {
         ) : null}
       </header>
 
+      {usernameRequired && <EmailPreferences key={user.id} />}
       <div className="settings-page__layout">
         <div className="settings-page__main">
           <form className="settings-card settings-form" onSubmit={handleSubmit}>
@@ -834,6 +836,8 @@ function SettingsPage() {
               </button>
             ) : null}
           </div>
+
+          {!usernameRequired && <EmailPreferences key={user.id} />}
 
           <div className="settings-card settings-preview">
             <h2 className="settings-card__title">Profile preview</h2>

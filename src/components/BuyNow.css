@@ -168,3 +168,24 @@ dialog.bn-panel {
   .bn-layout .bn-heading { padding-right: 36px; }
   .bn-row.bn-item { align-items: flex-start; }
 }
+.bn-announcement { position: relative; padding-right: 46px; }
+.bn-hide {
+  position: absolute;
+  right: 4px;
+  top: 4px;
+  width: 38px;
+  height: 38px;
+  border-radius: 50%;
+  background: transparent;
+  color: #455266;
+  border: 0;
+  font-size: 21px;
+  cursor: pointer;
+}
+.bn-hide:hover { background: #ffffffad; }
+.bn-manage:focus { outline: 3px solid var(--color-navy); outline-offset: 2px; }
+@media (max-width: 560px) {
+  .bn-announcement { padding-right: 18px; }
+  .bn-announcement .bn-primary { width: 100%; }
+  .bn-announcement .bn-label { padding-right: 28px; }
+}

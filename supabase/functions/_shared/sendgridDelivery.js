@@ -1,11 +1,11 @@
-import { createPublicKey, verify } from 'node:crypto'
+import { createHash, createPublicKey, verify } from 'node:crypto'
 import { Buffer } from 'node:buffer'
 
 const types = new Set(['processed', 'delivered', 'deferred', 'bounce', 'dropped'])
 const uuid = /^[0-9a-f]{8}-(?:[0-9a-f]{4}-){3}[0-9a-f]{12}$/i
 const maxBytes = 4 * 1024 * 1024
 
-export async function handleDelivery(request, publicKey, record) {
+export async function handleDelivery(request, publicKey, record, recordPreferences) {
   const respond = (status) => new Response(null, { status })
   if (request.method !== 'POST') return respond(405)
   if (!publicKey) return respond(503)
@@ -48,10 +48,23 @@ export async function handleDelivery(request, publicKey, record) {
   }
   if (!Array.isArray(events)) return respond(400)
   const rows = []
+  const preferences = []
   for (const event of events) {
-    if (!types.has(event?.event) || !uuid.test(event.equipd_email_log_id)) continue
+    if (!event) continue
     if (typeof event.sg_event_id !== 'string' || !event.sg_event_id || event.sg_event_id.length > 512) continue
     if (!Number.isSafeInteger(event.timestamp) || event.timestamp <= 0 || event.timestamp > Date.now() / 1000 + 300) continue
+    const groupEvent = event.event === 'group_unsubscribe' || event.event === 'group_resubscribe'
+    if (event.event === 'unsubscribe' || (groupEvent && String(event.asm_group_id) === '37728')) {
+      if (typeof event.email !== 'string' || !event.email.includes('@')) continue
+      preferences.push({
+        event_id: event.sg_event_id,
+        kind: event.event,
+        address_key: createHash('sha256').update(event.email.trim().toLowerCase()).digest('hex'),
+        occurred_at: new Date(event.timestamp * 1000).toISOString(),
+      })
+      continue
+    }
+    if (!types.has(event.event) || !uuid.test(event.equipd_email_log_id)) continue
     rows.push({
       event_id: event.sg_event_id,
       log_id: event.equipd_email_log_id,
@@ -60,6 +73,7 @@ export async function handleDelivery(request, publicKey, record) {
     })
   }
   try {
+    if (preferences.length) await recordPreferences(preferences)
     if (rows.length) await record(rows)
     return respond(204)
   } catch {

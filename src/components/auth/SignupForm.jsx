@@ -12,6 +12,7 @@ import {
 } from '../../lib/profiles'
 import { validatePassword, validatePasswordWithServer } from '../../lib/passwordPolicy'
 import { isSupabaseConfigured, supabase } from '../../lib/supabase'
+import { SellerUpdatesChoice, sellerUpdatesVersion } from '../SellerUpdates'
 import GoogleAuthButton from './GoogleAuthButton'
 import PasswordField from './PasswordField'
 import './PasswordField.css'
@@ -25,6 +26,7 @@ function SignupForm({
   showSwitchLink = true,
   compact = false,
 }) {
+  const [updates, setUpdates] = useState(false)
   const [username, setUsername] = useState('')
   const [email, setEmail] = useState('')
   const [password, setPassword] = useState('')
@@ -33,6 +35,7 @@ function SignupForm({
   const [error, setError] = useState('')
 
   function clearForm() {
+    setUpdates(false)
     setUsername('')
     setEmail('')
     setPassword('')
@@ -86,6 +89,7 @@ function SignupForm({
         emailRedirectTo: getEmailAuthRedirectUrl(),
         data: {
           username: validation.username,
+          ...(updates ? { seller_updates: sellerUpdatesVersion } : {}),
         },
       },
     })
@@ -222,6 +226,8 @@ function SignupForm({
             }}
           />
         </div>
+
+        <SellerUpdatesChoice checked={updates} disabled={submitting} onChange={setUpdates} />
 
         {error ? (
           <p className="auth-form__message auth-form__message--error" role="alert">

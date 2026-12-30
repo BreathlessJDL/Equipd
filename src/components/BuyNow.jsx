@@ -12,8 +12,51 @@ async function purchase(action, id, options = {}) {
   return data
 }
 
-export function HubPayoutPrompt({ listings }) {
-  return listings.some(isSingleItem) ? <PayoutPrompt /> : null
+export function BuyNowAnnouncement({ listings, inListings = false }) {
+  const [offer, setOffer] = useState(null)
+  const [dismissed, dismiss] = useState(false)
+  const candidate = listings.some(isSingleItem)
+  useEffect(() => {
+    const hide = () => dismiss(true)
+    window.addEventListener('equipd:buy-now-enabled', hide)
+    return () => window.removeEventListener('equipd:buy-now-enabled', hide)
+  }, [])
+  useEffect(() => {
+    if (!candidate || dismissed) return
+    let current = true
+    async function check() {
+      try {
+        const { data, error } = await supabase.rpc('my_buy_now_announcement')
+        if (current) setOffer(error ? null : data)
+      } catch {
+        if (current) setOffer(null)
+      }
+    }
+    check()
+    return () => { current = false }
+  }, [candidate, dismissed, listings])
+
+  if (dismissed || !offer || !listings.some(l => l.id === offer.listing_id && isSingleItem(l))) return null
+  const focusOptions = () => {
+    const button = document.getElementById('buy-options-' + offer.listing_id)
+    button?.focus({ preventScroll: true })
+    button?.scrollIntoView({ block: 'center' })
+  }
+  return <section className="bn-prompt bn-announcement" aria-label="Buy Now for sellers">
+    <div>
+      <span className="bn-label">New for sellers</span>
+      <h3>Buy Now is here</h3>
+      <p>{offer.ready
+        ? 'Let buyers order at your asking price while you keep taking offers. You have 24 hours to confirm each order.'
+        : 'Set up Stripe payouts, then choose which items buyers can order at your asking price. You can still take offers.'}</p>
+    </div>
+    {!offer.ready
+      ? <Link className="bn-primary" to={STRIPE_SETUP_SETTINGS_PATH}>Set up payouts <span aria-hidden="true">→</span></Link>
+      : inListings
+        ? <button type="button" className="bn-primary" onClick={focusOptions}>Find selling options <span aria-hidden="true">↓</span></button>
+        : <Link className="bn-primary" to="/my-listings">Review my listings <span aria-hidden="true">→</span></Link>}
+    <button type="button" className="bn-hide" aria-label="Dismiss Buy Now announcement" onClick={() => dismiss(true)}>×</button>
+  </section>
 }
 
 function isSingleItem(listing) {
@@ -148,6 +191,7 @@ export function BuyNow({ listing, owner, buyerProfile, requireAuth, manage = fal
         const result = await supabase.rpc('set_buy_now', { p_listing: id, p_enable: enable, p_price: price })
         if (result.error) throw new Error('Check your price, availability and Stripe payout setup.')
         setStatus({ ...status, enabled: enable, available: enable })
+        if (enable && manage) window.dispatchEvent(new Event('equipd:buy-now-enabled'))
         setOpen(false)
       } else {
         const { url } = await purchase('start', id, { method: form.get('method'), price })
@@ -162,7 +206,7 @@ export function BuyNow({ listing, owner, buyerProfile, requireAuth, manage = fal
   }
 
   return <>
-    <button type="button" disabled={busy} aria-haspopup="dialog"
+    <button id={manage ? 'buy-options-' + id : undefined} type="button" disabled={busy} aria-haspopup="dialog"
       className={manage ? 'bn-manage' : 'buy-now-trigger listing-detail__button listing-detail__button--' + (owner ? 'secondary' : 'primary')}
       onClick={show}>
       {manage ? (busy ? 'Checking…' : 'Buy Now options' + (status ? (status.available ? ' · On' : ' · Off') : ''))

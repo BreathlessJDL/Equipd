@@ -1,5 +1,5 @@
 import assert from 'node:assert/strict'
-import { generateKeyPairSync, sign, randomUUID } from 'node:crypto'
+import { createHash, generateKeyPairSync, sign, randomUUID } from 'node:crypto'
 import { readFileSync } from 'node:fs'
 import { pathToFileURL } from 'node:url'
 import { handleDelivery } from '../supabase/functions/_shared/sendgridDelivery.js'
@@ -51,6 +51,22 @@ assert.equal((await handleDelivery(request(), key, capture)).status, 204)
 assert.deepEqual(rows.map(r => r.outcome), ['delivered','deferred','processed','bounce','dropped','blocked'])
 assert.doesNotMatch(JSON.stringify(rows), /private|reason|email/)
 console.log('Mocked sending, signed event handling, privacy and retry tests passed')
+
+const unsubscribe = {event:'group_unsubscribe',asm_group_id:37728,sg_event_id:'stop',email:' Seller@example.invalid ',timestamp:now}
+const mixed = JSON.stringify([events[0],unsubscribe,{...unsubscribe,asm_group_id:42},
+  {...unsubscribe,sg_event_id:'global',event:'unsubscribe',asm_group_id:undefined},
+  {...unsubscribe,sg_event_id:'restore',event:'group_resubscribe'},
+  {...unsubscribe,email:undefined}, {...unsubscribe,sg_event_id:''}])
+let preferences
+const collect = async batch => { preferences = batch }
+assert.equal((await handleDelivery(request(mixed,now,raw),key,capture,collect)).status,401)
+assert.equal(preferences,undefined)
+assert.equal((await handleDelivery(request(mixed),key,capture,async()=>{throw Error()})).status,503)
+assert.equal((await handleDelivery(request(mixed),key,async batch=>assert.equal(batch.length,1),collect)).status,204)
+assert.deepEqual(preferences.map(x=>x.kind),['group_unsubscribe','unsubscribe','group_resubscribe'])
+assert.equal(preferences[0].address_key,createHash('sha256').update('seller@example.invalid').digest('hex'))
+assert.doesNotMatch(JSON.stringify(preferences),/@|email|reason/)
+console.log('Signed seller opt-outs, group isolation, privacy and retries passed')
 
 // Optional in-memory PostgreSQL integration. No network clients or database URLs.
 if (process.argv[2]) {

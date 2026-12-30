@@ -1,4 +1,4 @@
-import { BuyNowHub, HubPayoutPrompt } from '../components/BuyNow'
+import { BuyNowHub, BuyNowAnnouncement } from '../components/BuyNow'
 import { useHubIndicators } from '../components/hub/useHubIndicators'
 import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
 import { Link, useNavigate, useSearchParams } from 'react-router-dom'
@@ -1008,8 +1008,8 @@ function HubPage() {
       sectionLead={section !== 'summary' ? getHubSectionLead(section) : undefined}
     >
       <BuyNowHub key={userId} />
-      {section === 'summary' && profile && !stripeOnboardingComplete && !showPayoutSetupBanner &&
-        <HubPayoutPrompt listings={myListings} />}
+      {(section === 'summary' || (section === 'listings' && tab === 'active')) && profile && !showPayoutSetupBanner &&
+        <BuyNowAnnouncement key={userId} listings={myListings} inListings={section === 'listings'} />}
       {paymentNotice ? (
         <p className="hub-page__message hub-page__message--success" role="status">
           {paymentNotice}
