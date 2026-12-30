@@ -60,3 +60,7 @@ verify_jwt = false
 [functions.seller-followups]
 # Cron bearer secret checked in the handler.
 verify_jwt = false
+
+[functions.buy-now]
+# Worker uses CRON_SECRET. All buyer and seller actions validate a user JWT in the handler.
+verify_jwt = false

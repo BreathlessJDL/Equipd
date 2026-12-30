@@ -448,7 +448,8 @@ function OrderDetailPage() {
   const payment = order.payment
   const offer = order.offer
   const listingUrl = listing?.slug ? `/listings/${listing.slug}` : null
-  const conversationUrl = offer?.conversation_id ? `/messages/${offer.conversation_id}` : null
+  const conversationId = offer?.conversation_id || order.buy_now_conversation_id
+  const conversationUrl = conversationId ? `/messages/${conversationId}` : null
   const statusBadge = getOrderStatusBadge({
     order,
     payment,
@@ -874,7 +875,7 @@ function OrderDetailPage() {
             <h3 className="order-detail__info-subtitle">Payment &amp; offer</h3>
             <dl className="order-detail__info-list">
               <OrderDetailInfoRow label="Offer status">
-                {offer ? formatOfferStatus(offer.status) : '—'}
+                {offer ? formatOfferStatus(offer.status) : order.buy_now_conversation_id ? 'Buy Now' : '—'}
               </OrderDetailInfoRow>
               <OrderDetailInfoRow label="Payment status">
                 {payment ? formatPaymentStatus(payment.status) : '—'}

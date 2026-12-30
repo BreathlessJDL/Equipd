@@ -268,6 +268,12 @@ export async function fetchOrderById(orderId) {
     return { data: null, error }
   }
 
+  if (data && !data.offer_id) {
+    const { data: thread } = await supabase.from('conversations').select('id')
+      .eq('buyer_id', data.buyer_id).eq('seller_id', data.seller_id)
+      .eq('listing_id', data.listing_id).maybeSingle()
+    return { data: enrichOrderDetail({ ...data, buy_now_conversation_id: thread?.id }), error: null }
+  }
   return { data: enrichOrderDetail(data), error: null }
 }
 

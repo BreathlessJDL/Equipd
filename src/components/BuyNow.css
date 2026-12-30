@@ -1,0 +1,18 @@
+.buy-now-trigger { grid-column: 1 / -1; }
+.buy-now-dialog {
+  width: min(92vw, 28rem);
+  max-height: 88dvh;
+  padding: 0;
+  border: 0;
+  border-radius: 1rem;
+  color: var(--color-navy);
+  background: var(--color-surface);
+}
+.buy-now-dialog::backdrop { background: rgb(10 26 47 / 50%); }
+.buy-now { display: grid; gap: .9rem; padding: 1.25rem; line-height: 1.45; overflow-wrap: anywhere; }
+.buy-now-order { background: var(--color-surface); border: 1px solid var(--color-border); border-radius: 1rem; margin-bottom: 1rem; }
+.buy-now :is(h2,p) { margin: 0; }
+.buy-now label { cursor: pointer; padding-block: .35rem; }
+.buy-now button { min-height: 44px; white-space: normal; }
+.buy-now button:not(.listing-detail__button) { background: transparent; border: 1px solid var(--color-border); border-radius: .65rem; cursor: pointer; color: var(--color-navy); }
+.buy-now input { accent-color: var(--color-orange); }

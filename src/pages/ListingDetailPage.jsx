@@ -1,5 +1,6 @@
 import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
+import { BuyNow } from '../components/BuyNow'
 import ListingShare from '../components/WebsiteListingShare'
 import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import '../components/ListingDetail.css'
@@ -490,6 +491,8 @@ function ListingDetailPage() {
           Edit listing
         </Link>
       ) : null}
+
+      {isActiveListing && <BuyNow key={listing.id} listing={listing} owner={isOwner} buyerProfile={buyerProfile} requireAuth={requireAuth} />}
 
       {canContactSeller ? (
         <button
