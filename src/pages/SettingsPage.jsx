@@ -1,3 +1,5 @@
+import DeleteAccountSection from '../components/settings/DeleteAccountSection'
+import { isAccountDeletionUiEnabled, accountHasPasswordIdentity } from '../lib/accountDeletion'
 import { useEffect, useMemo, useState } from 'react'
 import { Link, useLocation, useNavigate, useSearchParams } from 'react-router-dom'
 import ProfileImageUpload from '../components/settings/ProfileImageUpload'
@@ -50,7 +52,7 @@ import './SettingsPage.css'
 
 function SettingsPage() {
   usePageTitle('Settings')
-  const { user, session } = useAuth()
+  const { user, session, signOut } = useAuth()
   const sensitiveAuthUiBlocked = isSensitiveAccountActionBlockedByImpersonation(session, user)
   const navigate = useNavigate()
   const location = useLocation()
@@ -767,6 +769,20 @@ function SettingsPage() {
             </div>
           </form>
 
+          {isAccountDeletionUiEnabled() && (
+            <DeleteAccountSection
+              blockedByImpersonation={sensitiveAuthUiBlocked}
+              passwordAuthAvailable={accountHasPasswordIdentity(user) && !user.phone &&
+                !user.identities?.some(identity => identity.provider !== 'email')}
+              onDeleted={async () => {
+                try {
+                  await signOut()
+                } finally {
+                  navigate('/', { replace: true })
+                }
+              }}
+            />
+          )}
         </div>
 
         <aside className="settings-page__sidebar">

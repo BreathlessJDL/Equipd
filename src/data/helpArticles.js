@@ -3269,7 +3269,19 @@ export const HELP_ARTICLES = [
       },
       {
         type: 'paragraph',
-        text: 'Retention periods may vary depending on the type of information and legal requirements.',
+        text: 'When we close your account, we disable sign-in, remove personal profile details and hide your listings. We remove your messages, offer notes and eligible photos from ordinary enquiries. Other people’s messages remain. If a message, photo or review still identifies you, you can ask us to review it.',
+      },
+      {
+        type: 'paragraph',
+        text: 'We keep records needed for orders, payments, refunds, disputes and fraud investigations. We normally keep required accounting records for six years from the end of the last company financial year they relate to. Where digital platform reporting rules apply, we keep the required reporting records for five years after the relevant reporting period ends. If several requirements apply, we follow the longest applicable period for those records.',
+      },
+      {
+        type: 'paragraph',
+        text: 'We review other evidence, including order conversations and collection details, according to the particular transaction or claim. We may need to keep records longer for a specific investigation or legal obligation. Backup copies may remain until overwritten. Stripe handles its own records under its privacy policy.',
+      },
+      {
+        type: 'paragraph',
+        text: 'If you have a sales history, our support team reviews your request before closure to protect required transaction records. To request erasure, contact support@equipd.co.uk, including if you signed in through another provider or have an outstanding transaction. We normally respond within one month. If we need to retain information, we will explain why and how to challenge our decision.',
       },
       {
         type: 'heading',

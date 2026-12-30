@@ -44,11 +44,11 @@ function DeleteAccountSection({
   }, [modalOpen, submitting])
 
   useEffect(() => {
-    if (!modalOpen) return undefined
+    if (!modalOpen || !passwordAuthAvailable) return undefined
 
     let active = true
 
-    evaluateAccountDeletion().then(({ data, error: evalError }) => {
+    evaluateAccountDeletion().catch(() => ({ error: new Error('Unable to verify your account. Please try again.') })).then(({ data, error: evalError }) => {
       if (!active) return
       setLoadingEval(false)
       if (evalError) {
@@ -61,7 +61,7 @@ function DeleteAccountSection({
     return () => {
       active = false
     }
-  }, [modalOpen])
+  }, [modalOpen, passwordAuthAvailable])
 
   function closeModal() {
     if (submitting) return
@@ -73,20 +73,23 @@ function DeleteAccountSection({
 
   async function handleSubmit(event) {
     event.preventDefault()
-    if (submitting || !passwordAuthAvailable) return
+    if (submitting || !canSelfDelete) return
 
     setSubmitting(true)
     setError('')
 
-    const { error: deleteError } = await requestAccountDeletion({
+    const { data, error: deleteError } = await requestAccountDeletion({
       password,
       confirmationText,
       passwordRequired: true,
-    })
+    }).catch(() => ({ error: new Error('Could not confirm deletion. Check your connection and try again.') }))
 
     setSubmitting(false)
 
     if (deleteError) {
+      setPassword('')
+      if (data?.closed) setEvaluation({ allowed: false, closed: true })
+      else if (data?.evaluation) setEvaluation(data.evaluation)
       setError(getAccountDeletionErrorMessage(deleteError))
       return
     }
@@ -95,8 +98,9 @@ function DeleteAccountSection({
   }
 
   const blockers = evaluation?.blockers ?? []
+  const sellerReview = blockers.some(blocker => blocker.code === 'seller_review')
   const deletionBlocked = evaluation && evaluation.allowed === false
-  const canSelfDelete = passwordAuthAvailable && !deletionBlocked && !loadingEval
+  const canSelfDelete = passwordAuthAvailable && evaluation?.allowed === true && !loadingEval
 
   return (
     <section className="settings-card settings-danger-zone">
@@ -121,7 +125,7 @@ function DeleteAccountSection({
             setEvaluation(null)
             setPassword('')
             setConfirmationText('')
-            setLoadingEval(true)
+            setLoadingEval(passwordAuthAvailable)
             setModalOpen(true)
           }}
         >
@@ -157,37 +161,41 @@ function DeleteAccountSection({
             </h2>
             <p className="settings-danger-zone__modal-lead">
               This cannot be undone. We remove personal profile details and hide your listings.
-              Financial, fraud-prevention and legal records are retained. Contact details in
-              completed orders stay with those orders.
+              We remove your messages and photos from ordinary enquiries. Other people’s messages
+              remain. We keep records needed for orders, payments, disputes, support, fraud
+              prevention and legal obligations.
             </p>
 
             {loadingEval ? <p className="settings-form__hint">Checking whether deletion is available…</p> : null}
 
-            {deletionBlocked ? (
+            {evaluation?.closed ? (
+              <p role="status">Your profile is closed. <Link to="/support">Contact support</Link> to check the remaining cleanup.</p>
+            ) : deletionBlocked ? (
               <div className="settings-danger-zone__blockers" role="alert">
-                <p>Your account cannot be deleted yet:</p>
+                <p>{sellerReview ? 'Request account closure through support' : 'Your account cannot be deleted yet:'}</p>
                 <ul>
                   {blockers.map((blocker) => (
                     <li key={blocker.code || blocker.message}>{blocker.message}</li>
                   ))}
                 </ul>
                 <p>
-                  Finish those items, or contact <Link to="/support">Equipd support</Link>.
+                  {sellerReview ? (
+                    <a href="mailto:support@equipd.co.uk?subject=Account%20closure%20request">Email Equipd support</a>
+                  ) : (
+                    <>Finish those items, or contact <Link to="/support">Equipd support</Link>.</>
+                  )}
                 </p>
               </div>
             ) : null}
 
-            {!passwordAuthAvailable ? (
+            {sellerReview ? null : !passwordAuthAvailable ? (
               <div className="settings-danger-zone__support" role="status">
                 <p>
-                  This account uses Google or Apple sign-in, so Equipd cannot confirm deletion with
-                  a password. For safety, social-only accounts are closed by Equipd support after
-                  identity checks.
+                  This account has a linked sign-in method. Equipd support will verify your identity before closing it.
                 </p>
                 <p>
                   Contact <Link to="/support">Equipd support</Link> and ask to delete this account.
-                  Keep using this signed-in Google or Apple login until support confirms it is
-                  closed.
+                  Keep access to this login until support confirms closure.
                 </p>
               </div>
             ) : (

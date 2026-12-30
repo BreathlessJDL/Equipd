@@ -1,38 +1,35 @@
-# Account deletion and data retention
+# Equipd Ltd account closure and retention schedule
 
-This is the Equipd schedule for user-requested account deletion. It is a **proposed operational policy** for legal review. It is **not** an automatic deletion job.
+Owner-approved retention policy. Accounts with paid or refunded sales, or evidence of a completed sale or payout, go to support before closure. Support verifies the requester and the status of outstanding payments, reviews reporting evidence with Finance, and records the disposition before any removal. Do not bypass the guard or remove payment references to allow a request through. The website closes accounts. It does not run a timed purge. Linked records remain personal data even when the public name changes. Keep access to retained information limited to the people who need it for the stated purpose.
 
-UK GDPR still requires a lawful basis for anything we keep after erasure is requested. Equipd uses **anonymisation plus selective retention**, because deleting `auth.users` / `profiles` would cascade into orders, payments and disputes.
+## Operating procedure
 
-## Principles
+- Equipd Support owns requests sent to support@equipd.co.uk, including social login, inaccessible accounts and requests blocked by an order. Record receipt, verify identity proportionately, review the scope and normally respond within one month. If a lawful extension is needed, explain it within that month. A blocked self-service action must not end the erasure review.
+- Remove what is no longer needed. Tell the requester what was removed, what remains, the reason, the review date and how to complain to the ICO or seek a judicial remedy. Notify recipients where required and review processor copies. Do not request account passwords by email.
+- Record the lawful basis, necessary fields, owner, trigger and deadline for each exception. Document any applicable legal obligation or specific legal claim. Assess legitimate interests and objections individually. A general possibility of fraud does not justify indefinite retention.
+- Finance must confirm applicable marketplace reporting duties and where required seller and payment records are kept before enabling deletion. Ensure those records survive profile and Auth changes. Never rely on the public profile as the only copy. Keep only required fields in restricted records.
+- Support reviews closures and pending files weekly, and outstanding holds and due records monthly. These are proposed manual responsibilities, not scheduled jobs. Record the decision without copying message text, photos or credentials. At expiry remove or irreversibly anonymise unnecessary fields and record completion. A legal hold needs a reason and a next review date. Apply the longest applicable deadline only to shared required fields.
+- Restrict backup copies from normal use until rotation. Before reopening restored data, reconcile closure events since the backup and reapply erasure, suspensions and storage cleanup. Confirm provider backup periods before launch.
 
-- Erase or minimise identity data that is not needed after closure.
-- Keep records required for contract, tax, payment reconciliation, chargebacks and fraud prevention.
-- Do **not** run unattended permanent wipes until this schedule is signed off.
-- Cleanup that fails must be retryable and must never delete media attached to an order.
+## Record schedule
 
-## Schedule
+| Records | Automatic closure behaviour | Retention and manual review |
+|---|---|---|
+| Profile and login | Hide public identity, clear profile location and avatar, replace login email, lock account and revoke sessions. Linked social accounts require support. | Remove remaining identity data on review. Retain only a pseudonymous link while needed to preserve dependent records. Never cascade-delete orders. Review social identity unlinking and revocation with support. |
+| Ordinary enquiries | Redact outgoing message bodies, offer notes and matching message previews, remove own notifications and eligible unshared private attachments. | At closure. No blanket chat period. Other participants’ messages and system events remain. Review any residual identifying material on request. |
+| Listings, saved items and wanted requests | Archive eligible listings and requests, clear wanted contact and location, remove saves and eligible unsold media. | Check residual descriptions, photos, cached copies and any separate training copies for personal data at closure. Preserve only evidence still needed. |
+| Company accounts, fees, payments and payouts | Transaction records remain linked. | Finance retains required accounting records six years from the end of the last company financial year to which they relate. Extend only where required, for example an ongoing HMRC check. Keep Connect references only for necessary reconciliation or reporting. |
+| Platform seller reporting | No separate reporting archive is created by this migration. | If applicable, retain required seller due diligence and reporting evidence for five years after the end of the relevant reportable period. Check every period the information relates to. |
+| Handover details, messages, reports, delivery evidence, refunds, chargebacks and support | Protected threads and order evidence remain. Unresolved transactions and unverifiable Stripe status block self-service. | Review at closure and again on resolution. Remove unnecessary contact details promptly. Record the specific remaining claim or payment deadline. Do not apply accounting periods to whole conversations or photographs. |
+| Reviews and free text | Reviews remain associated with the account ID. | Check public content for personal information. Redact identifying text where appropriate. Review continued need when the associated order is reviewed. |
+| Closure events | A restricted event tracks completion and failures. | Keep minimum proof while needed for accountability, cleanup and backup reconciliation. Review once those purposes end and at each monthly review. No automatic six-year rule. |
 
-| Record | After user deletion | Statutory / regulatory | Proposed Equipd period | Auto-purge? |
-|---|---|---|---|---|
-| Auth login (email, password, sessions) | Tombstone email, ban, sessions revoked | GDPR Art. 17; keep only what is needed to prevent re-use | Keep banned Auth row while any order/payment still references the user id | No |
-| OAuth identities (Google etc.) | Unlinked after Auth lock, where the Admin API allows | GDPR Art. 17 | Immediate unlink on successful deletion | No job; retry on next deletion request |
-| Profile identity (name, username, location, avatar, last active) | Replaced with “Deleted account”; location/avatar cleared | GDPR Art. 17 | Immediate | No |
-| Stripe Connect account id on profile | Retained | Payment Services / Stripe contract; tax | Life of related payouts + 6 years from last payout | No |
-| Orders, payments, fees, payouts | Retained, linked to anonymised profile id | UK tax records typically **6 years** from end of accounting period; Stripe reconciliation | **6 years** from order completion or last payout/refund | No |
-| Disputes, refunds, chargebacks, case notes | Retained | Chargeback windows; fraud; tax | **6 years** from case close, or longer if a chargeback remains open. Self-serve deletion is blocked while a Stripe dispute is open, and blocked if Stripe cannot be checked. | No |
-| Order handover details (phones, addresses) | Retained on the order | Contract performance; disputes | Same as the parent order | No |
-| Courier / collection evidence | Retained | Disputes and fraud | Same as the parent order | No |
-| Reviews (rating + text, user UUIDs) | Retained; public name is “Deleted account” | Legitimate interest: marketplace integrity | Life of the related order, then **6 years** | No |
-| Chat message bodies | Retained | Fraud / disputes | **2 years** after last message if **no** linked paid order; otherwise same as the order | No (proposed only) |
-| Message image attachments | Retained (private bucket) | Evidence | Same as the conversation/order rule above | No |
-| Unsold listing images (draft/archived, **no** orders) | Eligible for Storage delete on deletion retry | GDPR Art. 17 | Immediate after successful anonymisation | Retryable cleanup only; **no cron** |
-| Sold / in-progress listing images | Retained | Order evidence | Same as the parent order | No |
-| Wanted-request contact email | Cleared; request archived | GDPR Art. 17 | Immediate | No |
-| Support tickets | Retained if tied to an order; otherwise minimise | Legal claims (often 6 years) | 6 years from close | No |
-| Account deletion audit row | Retained | Accountability (Art. 5(2)) | 6 years from deletion | No |
+## Policy references
 
-Statutory periods above are **typical UK practice**, not legal advice. Finance should confirm the Equipd accounting year and Stripe’s own retention.
+- [ICO guidance on erasure](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/individual-rights/individual-rights/right-to-erasure/)
+- [ICO storage limitation](https://ico.org.uk/for-organisations/uk-gdpr-guidance-and-resources/data-protection-principles/a-guide-to-the-data-protection-principles/storage-limitation/)
+- [Company accounting records](https://www.gov.uk/running-a-limited-company/company-and-accounting-records)
+- [HMRC digital platform record keeping](https://www.gov.uk/hmrc-internal-manuals/international-exchange-of-information/ieim902240)
 
 ## What we deliberately do not do
 
@@ -43,14 +40,18 @@ Statutory periods above are **typical UK practice**, not legal advice. Finance s
 
 ## Retry
 
-If anonymisation succeeds and Auth lock or Storage cleanup fails, the user is already write-blocked (`deletion_requested_at` / `is_suspended`). They (or support) can retry. Retry:
+If the marketplace profile closes before identity or storage cleanup finishes, it stays suspended. Session revocation, Auth locking and eligible media cleanup each get one retry for an interruption. Persistent failures leave a pending audit record for support. Do not repeat the customer request. Follow the recovery steps below.
 
-1. Skips anonymisation when `deleted_at` is set.
-2. Re-applies Auth ban, tombstone email and OAuth unlink.
-3. Re-lists only **unsold, unordered** listing images plus profile images.
+## Website rollout and recovery
 
-## Legal review still required
+Keep both flags off until review. Apply the account closure migration after the two 20261030 migrations in a test project, deploy request-account-deletion there and set ACCOUNT_DELETION_ENABLED=true for that function. Build the test website with VITE_ACCOUNT_DELETION_ENABLED=true. Repeat password, impersonation, order, recent rename, Stripe test-mode dispute, sign-out and file checks. Confirm support coverage and review this retention schedule before release.
 
-- Confirm 6-year financial retention vs Equipd’s actual accounting period.
-- Confirm whether 2-year unused chat retention is acceptable.
-- Confirm whether banned Auth rows must later be hard-deleted after all FKs expire.
+Enable the server before the client. Disable the server flag first to stop new requests. Never reverse an existing closure to roll back the UI. A profile closure and its event commit together. Auth and Storage run afterwards. Inspect incomplete work with:
+
+```sql
+select user_id, completed_at, storage_cleanup
+from public.account_deletion_events
+where storage_cleanup @> '{"pending":true}'::jsonb;
+```
+
+Investigate pending rows in a restricted administrator session. Check the Auth ban, replacement email and revoked sessions first. If incomplete, disable sign-in and escalate to the Auth administrator. Recheck eligible objects using list_account_media_cleanup_targets and confirm ownership and absence of order evidence before retrying individual failed objects. Check pending enquiryPaths separately against the private message-attachments bucket and verify that no retained message references each object before retrying. Record the verified result using record_account_media_cleanup. Do not ask a locked-out user to resubmit. No scheduled purge or background retry is enabled.

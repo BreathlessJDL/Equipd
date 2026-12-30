@@ -1,4 +1,6 @@
 export const OPEN_STRIPE_DISPUTE_STATUSES = [
+  'appeal_needs_response',
+  'appeal_under_review',
   'needs_response',
   'under_review',
   'warning_needs_response',
@@ -13,7 +15,10 @@ export const STRIPE_DISPUTE_UNAVAILABLE_MESSAGE =
 
 export function isOpenStripeDispute(dispute) {
   const status = String(dispute?.status ?? '').trim().toLowerCase()
-  return OPEN_STRIPE_DISPUTE_STATUSES.includes(status)
+  if (OPEN_STRIPE_DISPUTE_STATUSES.includes(status)) return true
+  if (['warning_closed', 'won', 'lost', 'prevented'].includes(status)) return false
+  // An unrecognised response must reach the checker's unavailable path.
+  throw new Error('Unrecognised Stripe dispute status')
 }
 
 export function stripeDisputeBlocker(kind, openCount = 0) {
@@ -38,7 +43,10 @@ export function mergeDeletionEvaluation(sqlEvaluation, stripeCheck) {
     openStripeDisputes: stripeCheck?.ok ? stripeCheck.openCount : null,
   }
 
-  if (!stripeCheck?.ok) {
+  if (sqlEvaluation?.allowed !== true && !blockers.length) {
+    blockers.push({ code: 'unverified', message: 'Account status could not be verified.' })
+  }
+  if (!stripeCheck?.ok || !Number.isSafeInteger(stripeCheck.openCount) || stripeCheck.openCount < 0) {
     blockers.push(stripeDisputeBlocker('unavailable'))
   } else if ((stripeCheck.openCount ?? 0) > 0) {
     blockers.push(stripeDisputeBlocker('open', stripeCheck.openCount))

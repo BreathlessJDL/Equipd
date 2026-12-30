@@ -6,12 +6,8 @@ export const ACCOUNT_DELETION_CONFIRMATION_TEXT = 'DELETE'
 
 const ACCOUNT_DELETION_UNAVAILABLE = 'Account deletion is not available.'
 
-/**
- * Shelved indefinitely. Implementation below is retained for a possible
- * future relaunch and must not be called from the live product.
- */
 export function isAccountDeletionUiEnabled() {
-  return false
+  return import.meta.env.VITE_ACCOUNT_DELETION_ENABLED === 'true'
 }
 
 export function getAccountDeletionErrorMessage(error) {
@@ -59,13 +55,9 @@ export async function evaluateAccountDeletion() {
     return { data: data.evaluation ?? null, error: new Error(String(data.error)) }
   }
 
-  const { data: sqlEvaluation, error: sqlError } = await supabase.rpc('evaluate_account_deletion')
-  if (sqlError) {
-    const { message } = error ? await readFunctionError(error, sqlError.message) : { message: sqlError.message }
-    return { data: null, error: new Error(message) }
-  }
-
-  return { data: sqlEvaluation, error: null }
+  // SQL alone does not check Stripe.
+  const { message } = await readFunctionError(error, 'Unable to verify account status.')
+  return { data: null, error: new Error(message) }
 }
 
 export async function requestAccountDeletion({ password, confirmationText, passwordRequired = true } = {}) {
@@ -100,13 +92,14 @@ export async function requestAccountDeletion({ password, confirmationText, passw
   })
 
   if (error) {
-    const { message } = await readFunctionError(error, 'Could not delete your account.')
-    return { data: null, error: new Error(message) }
+    const { message, payload } = await readFunctionError(error, 'Could not delete your account.')
+    return { data: payload, error: new Error(message) }
   }
 
   if (data?.error) {
     return { data: data.evaluation ?? null, error: new Error(String(data.error)) }
   }
 
+  if (data?.ok !== true) return { data: null, error: new Error('Could not confirm account closure.') }
   return { data, error: null }
 }

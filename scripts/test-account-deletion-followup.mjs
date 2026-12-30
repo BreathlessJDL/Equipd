@@ -26,6 +26,16 @@ assert.equal(isOpenStripeDispute({ status: 'under_review' }), true)
 assert.equal(isOpenStripeDispute({ status: 'won' }), false)
 assert.equal(isOpenStripeDispute({ status: 'lost' }), false)
 
+for (const status of ['appeal_needs_response', 'appeal_under_review', 'warning_needs_response', 'warning_under_review']) {
+  assert.equal(isOpenStripeDispute({ status }), true)
+}
+for (const status of ['warning_closed', 'prevented']) {
+  assert.equal(isOpenStripeDispute({ status }), false)
+}
+for (const status of [undefined, '', 'future_status']) {
+  assert.throws(() => isOpenStripeDispute({ status }), /Unrecognised/)
+}
+
 const blocked = mergeDeletionEvaluation(
   { allowed: true, blockers: [], counts: { activeOrders: 0 } },
   { ok: true, openCount: 1 },
@@ -67,24 +77,32 @@ const [deletionFn, stripeHelper, settingsPage, clientLib, deletionUi] = await Pr
 assert.match(deletionFn, /evaluateOnly/)
 assert.match(deletionFn, /evaluateDeletionWithStripe/)
 assert.match(deletionFn, /checkAccountStripeDisputes/)
-assert.match(deletionFn, /ACCOUNT_DELETION_SHELVED = true/)
+assert.match(deletionFn, /Deno.env.get\('ACCOUNT_DELETION_ENABLED'\) === 'true'/)
+assert.match(deletionFn, /signOut\(jwt, 'global'\)/)
+assert.match(deletionFn, /data.user\?\.id !== user.id/)
+assert.match(deletionFn, /claims.app_metadata\?\.impersonated_by/)
+assert.match(deletionFn, /close_marketplace_account/)
+assert.match(deletionFn, /path.startsWith\(userId/)
+assert.equal(mergeDeletionEvaluation(null, { ok: true, openCount: 0 }).allowed, false)
+assert.equal(mergeDeletionEvaluation({ allowed: false }, { ok: true, openCount: 0 }).allowed, false)
+assert.equal(mergeDeletionEvaluation({ allowed: true }, { ok: true }).allowed, false)
 assert.match(deletionFn, /Account deletion is not available/)
 assert.match(stripeHelper, /stripe\.disputes\.list/)
 assert.doesNotMatch(deletionFn, /auth\.admin\.deleteUser/)
-assert.doesNotMatch(settingsPage, /DeleteAccountSection/)
-assert.doesNotMatch(settingsPage, /isAccountDeletionUiEnabled/)
-assert.doesNotMatch(settingsPage, /Delete account/)
-assert.match(clientLib, /export function isAccountDeletionUiEnabled\(\) \{\r?\n  return false/)
+assert.match(settingsPage, /isAccountDeletionUiEnabled\(\) && \(\s*<DeleteAccountSection/)
+assert.match(clientLib, /VITE_ACCOUNT_DELETION_ENABLED === 'true'/)
+assert.doesNotMatch(clientLib, /supabase\.rpc/)
+assert.match(deletionUi, /evaluation\?\.allowed === true/)
 assert.match(clientLib, /if \(!isAccountDeletionUiEnabled\(\)\) \{\r?\n    return \{ data: null, error: new Error\(ACCOUNT_DELETION_UNAVAILABLE\) \}/)
 assert.match(deletionUi, /Delete account/)
 assert.match(
   deletionFn,
-  /ACCOUNT_DELETION_SHELVED[\s\S]*errorResponse\('Account deletion is not available\.', 410\)[\s\S]*getAuthenticatedUser/,
+  /if \(!enabled\)[\s\S]*errorResponse\('Account deletion is not available\.', 410\)[\s\S]*getAuthenticatedUser/,
 )
 
 console.log('PASS: Stripe dispute blockers fail closed')
 console.log('PASS: Google/Apple-only users are not treated as password accounts')
 console.log('PASS: historic identity fallback is Deleted account')
-console.log('PASS: Delete Account UI is unmounted and client helpers refuse')
-console.log('PASS: Edge Function is shelved with 410 before authentication')
+console.log('PASS: Delete Account UI requires an explicit client flag and eligibility check')
+console.log('PASS: Edge Function defaults to 410 before authentication')
 console.log('\nAll account-deletion follow-up checks passed.')

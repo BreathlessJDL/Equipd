@@ -7,8 +7,7 @@ import { createClient, type User } from 'npm:@supabase/supabase-js@2'
 const AUTH_BAN_DURATION = '876000h'
 const CONFIRMATION_TEXT = 'DELETE'
 const LISTING_IMAGES_BUCKET = 'listing-images'
-/** Shelved indefinitely. Keep the implementation below; do not serve it to users. */
-const ACCOUNT_DELETION_SHELVED = true
+const enabled = Deno.env.get('ACCOUNT_DELETION_ENABLED') === 'true'
 
 type Body = {
   password?: string
@@ -32,33 +31,31 @@ async function deleteStoragePaths(bucket: string, paths: string[]) {
   }
 
   const admin = getSupabaseAdmin()
-  const { error } = await admin.storage.from(bucket).remove(paths)
-  return {
-    attempted: paths.length,
-    error: error?.message ?? null,
+  for (let i = 0; i < paths.length; i += 100) {
+    const { error } = await admin.storage.from(bucket).remove(paths.slice(i, i + 100))
+    if (error) return { attempted: i, error: error.message }
   }
+  return { attempted: paths.length, error: null }
 }
 
 async function deleteProfileImages(userId: string) {
   const admin = getSupabaseAdmin()
-  const { data: files, error } = await admin.storage.from('profile-images').list(userId, {
-    limit: 100,
-  })
-
-  if (error) {
-    console.error('profile-images list failed', error.message)
-    return { attempted: 0, error: error.message }
+  const paths: string[] = []
+  for (let offset = 0; ; offset += 100) {
+    const { data: files, error } = await admin.storage.from('profile-images').list(userId, {
+      offset, limit: 100, sortBy: { column: 'name', order: 'asc' },
+    })
+    if (error || !files) return { attempted: 0, error: 'Avatar list unavailable' }
+    for (const file of files) {
+      if (!file.id || !file.name || file.name.includes('/')) return { attempted: 0, error: 'Unexpected avatar path' }
+      paths.push(`${userId}/${file.name}`)
+    }
+    if (files.length < 100) break
   }
-
-  const paths = (files ?? [])
-    .map((file) => file?.name)
-    .filter((name): name is string => Boolean(name))
-    .map((name) => `${userId}/${name}`)
-
   return deleteStoragePaths('profile-images', paths)
 }
 
-async function cleanupAccountMedia(userId: string) {
+async function cleanupAccountMedia(userId: string, enquiryPaths: string[]) {
   const admin = getSupabaseAdmin()
   const { data, error } = await admin.rpc('list_account_media_cleanup_targets', {
     p_user_id: userId,
@@ -67,24 +64,36 @@ async function cleanupAccountMedia(userId: string) {
   if (error) {
     console.error('list_account_media_cleanup_targets failed', error.message)
     return {
+      enquiryImages: { attempted: 0, error: error.message },
       listingImagePaths: [],
       listingImages: { attempted: 0, error: error.message },
       profileImages: await deleteProfileImages(userId),
     }
   }
 
-  const listingImagePaths = Array.isArray(data?.listingImagePaths)
-    ? data.listingImagePaths.filter((path: unknown): path is string => typeof path === 'string' && path.length > 0)
-    : []
-
+  if (!Array.isArray(data?.listingImagePaths)) throw new Error('Media targets unavailable')
+  const listingImagePaths = data.listingImagePaths.filter((path: unknown) =>
+    typeof path === 'string' && path.startsWith(userId + '/') &&
+    path.split('/').length === 3 && !path.split('/').some(part => !part || part === '.' || part === '..') &&
+    !/[\\%?#]/.test(path))
   const listingImages = await deleteStoragePaths(LISTING_IMAGES_BUCKET, listingImagePaths)
+  if (listingImagePaths.length !== data.listingImagePaths.length) listingImages.error = 'Review unmatched storage paths'
   const profileImages = await deleteProfileImages(userId)
 
+  if (!Array.isArray(enquiryPaths) || enquiryPaths.some(path =>
+    typeof path !== 'string' || path.split('/')[1] !== userId ||
+    !/^[\da-f-]{36}\/[\da-f-]{36}\/[\w-]+\.(jpg|jpeg|png|webp)$/.test(path))) {
+    throw new Error('Check enquiry storage targets')
+  }
+  const enquiryImages = await deleteStoragePaths('message-attachments', enquiryPaths)
   const cleanup = {
+    enquiryImages,
+    enquiryPaths: enquiryImages.error ? enquiryPaths : [],
+    pending: Boolean(enquiryImages.error || listingImages.error || profileImages.error),
     listingImagePaths,
     listingImages,
     profileImages,
-    retainMessageAttachments: true,
+    retainOrderAndReportedAttachments: true,
     retainOrderEvidence: true,
     retainSoldListingImages: true,
   }
@@ -94,84 +103,16 @@ async function cleanupAccountMedia(userId: string) {
     p_cleanup: cleanup,
   })
   if (recordError) {
-    console.error('record_account_media_cleanup failed', recordError.message)
+    throw recordError
   }
 
   return cleanup
 }
 
-async function unlinkOAuthIdentities(userId: string) {
-  const admin = getSupabaseAdmin()
-  const { data, error } = await admin.auth.admin.getUserById(userId)
-  if (error) {
-    return { unlinked: [] as string[], error: error.message }
-  }
-
-  const identities = data.user?.identities ?? []
-  const unlinked: string[] = []
-  const failures: string[] = []
-
-  for (const identity of identities) {
-    if (!identity?.id || identity.provider === 'email') continue
-
-    const { error: unlinkError } = await admin.auth.admin.deleteIdentity({
-      id: identity.id,
-      user_id: userId,
-      identity_id: identity.identity_id ?? identity.id,
-      provider: identity.provider,
-      identity_data: identity.identity_data ?? {},
-    } as never)
-
-    if (unlinkError) {
-      const fallback = await unlinkIdentityViaGoTrue(userId, identity.identity_id ?? identity.id)
-      if (fallback) {
-        failures.push(`${identity.provider}: ${fallback}`)
-      } else {
-        unlinked.push(identity.provider)
-      }
-    } else {
-      unlinked.push(identity.provider)
-    }
-  }
-
-  return {
-    unlinked,
-    error: failures.length ? failures.join('; ') : null,
-  }
-}
-
-async function unlinkIdentityViaGoTrue(userId: string, identityId: string) {
-  const url = Deno.env.get('SUPABASE_URL')
-  const serviceRoleKey = Deno.env.get('SUPABASE_SERVICE_ROLE_KEY')
-  if (!url || !serviceRoleKey || !identityId) {
-    return 'OAuth unlink is not configured'
-  }
-
-  try {
-    const response = await fetch(
-      `${url}/auth/v1/admin/users/${userId}/identities/${identityId}`,
-      {
-        method: 'DELETE',
-        headers: {
-          Authorization: `Bearer ${serviceRoleKey}`,
-          apikey: serviceRoleKey,
-        },
-      },
-    )
-    if (!response.ok) {
-      const text = await response.text()
-      return text || `HTTP ${response.status}`
-    }
-    return null
-  } catch (error) {
-    return error instanceof Error ? error.message : String(error)
-  }
-}
-
 async function evaluateDeletionWithStripe(userId: string) {
   const admin = getSupabaseAdmin()
   const { data: sqlEvaluation, error: evaluationError } = await admin.rpc(
-    'evaluate_account_deletion',
+    'evaluate_account_closure',
     { p_user_id: userId },
   )
 
@@ -207,43 +148,50 @@ function blockedDeletionResponse(evaluation: Record<string, unknown> | null) {
   )
 }
 
-async function lockAuthAccount(user: User) {
+// Only retry idempotent operations after the closure transaction committed.
+// Never repeat credential verification or the closure transaction itself.
+async function finishStep<T>(run: () => Promise<T>): Promise<T> {
+  try {
+    return await run()
+  } catch {
+    await new Promise(resolve => setTimeout(resolve, 250))
+    return await run()
+  }
+}
+
+async function lockAuthAccount(user: User, jwt: string) {
   const admin = getSupabaseAdmin()
   const deletedEmail = `deleted+${user.id.replace(/-/g, '')}@users.invalid`
 
-  const { error: authUpdateError } = await admin.auth.admin.updateUserById(user.id, {
-    email: deletedEmail,
-    email_confirm: true,
-    ban_duration: AUTH_BAN_DURATION,
-    user_metadata: {
-      ...(user.user_metadata ?? {}),
-      display_name: 'Deleted account',
-      username: null,
-      account_deleted: true,
-    },
+  const revokeError = await finishStep(async () => {
+    const { error } = await admin.auth.admin.signOut(jwt, 'global')
+    if (error) throw error
+  }).catch(() => new Error('Session revocation needs review'))
+
+  // Always attempt the ban, even when logout was unavailable.
+  await finishStep(async () => {
+    const { error } = await admin.auth.admin.updateUserById(user.id, {
+      email: deletedEmail,
+      password: crypto.randomUUID() + 'aA1!',
+      email_confirm: true,
+      ban_duration: AUTH_BAN_DURATION,
+      user_metadata: {
+        ...Object.fromEntries(Object.keys(user.user_metadata ?? {}).map(key => [key, null])),
+        display_name: 'Deleted account',
+        username: null,
+        account_deleted: true,
+      },
+    })
+    if (error) throw error
   })
-
-  if (authUpdateError) {
-    return authUpdateError
-  }
-
-  try {
-    await admin.auth.admin.signOut(user.id, 'global')
-  } catch (signOutError) {
-    console.error(
-      'account deletion sign-out failed',
-      signOutError instanceof Error ? signOutError.message : String(signOutError),
-    )
-  }
-
-  return null
+  if (revokeError) throw revokeError
 }
 
 Deno.serve(async (req) => {
   const cors = handleCors(req)
   if (cors) return cors
 
-  if (ACCOUNT_DELETION_SHELVED) {
+  if (!enabled) {
     return errorResponse('Account deletion is not available.', 410)
   }
 
@@ -260,9 +208,23 @@ Deno.serve(async (req) => {
     return errorResponse('Unavailable while logged in as another user.', 403)
   }
 
+  // getAuthenticatedUser validated this same bearer token. The impersonation
+  // hook sets a session claim, not necessarily a persisted user attribute.
+  const jwt = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? ''
+  try {
+    const payload = jwt.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')
+    const claims = JSON.parse(atob(payload))
+    if (claims.sub !== user.id || claims.app_metadata?.impersonated_by) {
+      return errorResponse('Account closure is unavailable for this session.', 403)
+    }
+  } catch {
+    return errorResponse('Authentication required', 401)
+  }
+
   let body: Body
   try {
     body = await req.json()
+    if (!body || typeof body !== 'object') return errorResponse('Invalid request', 400)
   } catch {
     return errorResponse('Invalid JSON body', 400)
   }
@@ -272,22 +234,10 @@ Deno.serve(async (req) => {
     typeof body.confirmationText === 'string' ? body.confirmationText.trim() : ''
   const evaluateOnly = body.evaluateOnly === true
 
-  if (evaluateOnly) {
-    const { evaluation, error: evaluationError } = await evaluateDeletionWithStripe(user.id)
-    if (evaluationError) {
-      return errorResponse(evaluationError, 500)
-    }
-    return jsonResponse({ ok: true, evaluation })
-  }
-
-  if (confirmationText !== CONFIRMATION_TEXT) {
-    return errorResponse(`Type ${CONFIRMATION_TEXT} to confirm account deletion.`, 400)
-  }
-
   const admin = getSupabaseAdmin()
   const { data: profile, error: profileError } = await admin
     .from('profiles')
-    .select('id, deleted_at, deletion_requested_at')
+    .select('id, deleted_at, deletion_requested_at, is_admin, is_official_equipd, is_suspended')
     .eq('id', user.id)
     .maybeSingle()
 
@@ -296,133 +246,55 @@ Deno.serve(async (req) => {
     return errorResponse('Could not load your account for deletion.', 500)
   }
 
-  const alreadyAnonymised = Boolean(profile?.deleted_at)
-
-  if (!alreadyAnonymised) {
-    if (!hasPasswordIdentity(user)) {
-      return errorResponse(
-        'This account uses social sign-in and cannot be deleted from Settings yet. Contact Equipd support to close it.',
-        400,
-      )
-    }
-
-    if (!password) {
-      return errorResponse('Enter your current password to delete your account.', 400)
-    }
-
-    const url = Deno.env.get('SUPABASE_URL')
-    const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
-    if (!url || !anonKey) {
-      return errorResponse('Supabase auth credentials are not configured', 500)
-    }
-
-    const passwordClient = createClient(url, anonKey)
-    const { error: passwordError } = await passwordClient.auth.signInWithPassword({
-      email: user.email,
-      password,
-    })
-
-    if (passwordError) {
-      return errorResponse('Current password is incorrect.', 401)
-    }
-
-    try {
-      await passwordClient.auth.signOut({ scope: 'local' })
-    } catch {
-      // The extra password-check session is best-effort cleanup.
-    }
+  if (!profile || profile.deleted_at || profile.deletion_requested_at || profile.is_admin ||
+      profile.is_official_equipd || profile.is_suspended || !hasPasswordIdentity(user) ||
+      user.identities?.some(identity => identity.provider !== 'email') || user.phone) {
+    return errorResponse('Contact Equipd support to close this account after identity checks.', 403)
   }
 
+  if (!evaluateOnly && (confirmationText !== CONFIRMATION_TEXT || !password)) {
+    return errorResponse('Enter your password and type DELETE to confirm.', 400)
+  }
+
+  const { evaluation, error } = await evaluateDeletionWithStripe(user.id)
+  if (error || !evaluation) return errorResponse('Unable to check account status.', 503)
+  if (evaluateOnly) return jsonResponse({ ok: true, evaluation })
+  if (!evaluation.allowed) return blockedDeletionResponse(evaluation)
+
+  const url = Deno.env.get('SUPABASE_URL')
+  const anonKey = Deno.env.get('SUPABASE_ANON_KEY')
+  if (!url || !anonKey) return errorResponse('Authentication unavailable.', 503)
+  const client = createClient(url, anonKey, {
+    auth: { persistSession: false, autoRefreshToken: false, detectSessionInUrl: false },
+  })
+  const { data, error: passwordError } = await client.auth.signInWithPassword({
+    email: user.email, password,
+  })
+  if (passwordError || !data.session || data.user?.id !== user.id) {
+    if (data.session) await client.auth.signOut({ scope: 'local' })
+    return errorResponse('Current password is incorrect or sign-in is unavailable.', 400)
+  }
+
+  const { data: result, error: closeError } = await admin.rpc('close_marketplace_account', {
+    p_user_id: user.id,
+  })
+  if (closeError || result?.ok !== true) {
+    await client.auth.signOut({ scope: 'local' })
+    if (result?.evaluation) return blockedDeletionResponse(result.evaluation)
+    return errorResponse('Unable to close this account. Contact Equipd support.', 409)
+  }
+
+  // A pending audit entry already exists. Never report success if either
+  // the identity lock or media cleanup still requires operator intervention.
   try {
-    if (!alreadyAnonymised) {
-      const { evaluation, error: evaluationError } = await evaluateDeletionWithStripe(user.id)
-      if (evaluationError) {
-        return errorResponse(evaluationError, 500)
-      }
-      if (!evaluation?.allowed) {
-        return blockedDeletionResponse(evaluation)
-      }
-
-      const { data: beginResult, error: beginError } = await admin.rpc('begin_account_deletion', {
-        p_user_id: user.id,
-      })
-
-      if (beginError) {
-        console.error('begin_account_deletion failed', beginError.message)
-        return errorResponse(beginError.message || 'Could not start account deletion.', 400)
-      }
-
-      if (beginResult?.ok === false) {
-        const blockers = Array.isArray(beginResult?.evaluation?.blockers)
-          ? beginResult.evaluation.blockers
-          : []
-        const firstMessage = blockers[0]?.message
-        return jsonResponse(
-          {
-            error:
-              firstMessage ||
-              'This account cannot be deleted yet. Finish open orders, disputes, refunds or payouts first, or contact Equipd support.',
-            evaluation: beginResult?.evaluation,
-          },
-          409,
-        )
-      }
-
-      const { data: anonymizeResult, error: anonymizeError } = await admin.rpc(
-        'anonymize_deleted_account',
-        { p_user_id: user.id },
-      )
-
-      if (anonymizeError) {
-        console.error('anonymize_deleted_account failed', anonymizeError.message)
-        await admin.rpc('abort_account_deletion_pending', { p_user_id: user.id })
-        return errorResponse(anonymizeError.message || 'Could not delete your account.', 400)
-      }
-
-      if (!anonymizeResult?.ok) {
-        await admin.rpc('abort_account_deletion_pending', { p_user_id: user.id })
-        const blockers = Array.isArray(anonymizeResult?.evaluation?.blockers)
-          ? anonymizeResult.evaluation.blockers
-          : []
-        const firstMessage = blockers[0]?.message
-        return jsonResponse(
-          {
-            error:
-              firstMessage ||
-              'This account cannot be deleted yet. Finish open orders, disputes, refunds or payouts first, or contact Equipd support.',
-            evaluation: anonymizeResult?.evaluation,
-          },
-          409,
-        )
-      }
-    }
-
-    await cleanupAccountMedia(user.id)
-
-    const authUpdateError = await lockAuthAccount(user)
-    if (authUpdateError) {
-      console.error('account deletion auth update failed', authUpdateError.message)
-      return errorResponse(
-        'Your marketplace profile was closed. Sign-in could not be fully disabled. Please try again, or contact Equipd support.',
-        500,
-      )
-    }
-
-    const oauth = await unlinkOAuthIdentities(user.id)
-    if (oauth.error) {
-      console.error('account deletion oauth unlink failed', oauth.error)
-    }
-
-    return jsonResponse({
-      ok: true,
-      message: 'Your account has been deleted.',
-      oauthUnlinked: oauth.unlinked,
+    await lockAuthAccount(user, data.session.access_token)
+    await finishStep(async () => {
+      const cleanup = await cleanupAccountMedia(user.id, result.enquiryPaths)
+      if (cleanup.enquiryImages.error || cleanup.listingImages.error || cleanup.profileImages.error) throw new Error('Media cleanup pending')
     })
-  } catch (error) {
-    console.error(
-      'account deletion failed',
-      error instanceof Error ? error.message : String(error),
-    )
-    return errorResponse('Could not delete your account. Please try again.', 500)
+    return jsonResponse({ ok: true, message: 'Your account has been deleted.' })
+  } catch {
+    console.error('Account closure requires follow-up', user.id)
+    return jsonResponse({ closed: true, error: 'Profile closed. Contact support to confirm final cleanup.' }, 503)
   }
 })
