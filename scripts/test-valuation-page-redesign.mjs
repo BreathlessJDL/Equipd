@@ -188,8 +188,13 @@ for (const viewport of [
   await page.getByRole('button', { name: /Calculate valuation|Continue/i }).click()
   await page.waitForSelector('.valuation-page__panel--results', { timeout: 15000 })
 
-  const scrolledNearTop = await page.evaluate(() => window.scrollY < 220)
-  assert.equal(scrolledNearTop, true, `${viewport.name}: scrolled toward top after estimate`)
+  // Results mount before the smooth scroll to the stepper finishes.
+  const progressPosition = await page.waitForFunction(() => {
+    const top = document.querySelector('#valuation-progress-anchor')?.getBoundingClientRect().top
+    const header = document.querySelector('.global-site-header')?.getBoundingClientRect().bottom ?? 0
+    return top >= header - 1 && top < window.innerHeight && top <= header + 32 && { top, header }
+  }, null, { timeout: 5000 })
+  const scrolledNearTop = await progressPosition.jsonValue()
 
   if (calc.ok) {
     assert.ok(

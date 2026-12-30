@@ -1,4 +1,4 @@
-import { useCallback, useEffect, useMemo, useRef, useState } from 'react'
+import { useCallback, useEffect, useEffectEvent, useMemo, useRef, useState } from 'react'
 import { Link, useLocation, useSearchParams } from 'react-router-dom'
 import { useValuationPlaceholder } from '../hooks/useValuationPlaceholder'
 import EquipmentDepreciationGraph from '../components/equipment/EquipmentDepreciationGraph'
@@ -359,7 +359,8 @@ function ValuationPage() {
 
   const [searchQuery, setSearchQuery] = useState(initialQueryParam)
   const [selectedProduct, setSelectedProduct] = useState(routedProduct)
-  const [prefillLoading, setPrefillLoading] = useState(Boolean(productKeyParam) && !routedProduct)
+  const [prefillPending, setPrefillLoading] = useState(Boolean(productKeyParam) && !routedProduct)
+  const prefillLoading = Boolean(productKeyParam) && prefillPending
   const [prefillError, setPrefillError] = useState(null)
 
   const [condition, setCondition] = useState('Good')
@@ -492,13 +493,11 @@ function ValuationPage() {
         ignorePrefillRef.current = false
       }
       prefilledProductKeyRef.current = null
-      setPrefillLoading(false)
       return undefined
     }
 
     if (!productKeyParam) {
       prefilledProductKeyRef.current = null
-      setPrefillLoading(false)
       return undefined
     }
 
@@ -583,30 +582,29 @@ function ValuationPage() {
     startValuationForProduct,
   ])
 
+  // The compact product can be hydrated while the console request is in flight.
+  // Read the latest details without restarting the request for the same ID.
+  const applyConsoleOptions = useEffectEvent((options) => {
+    const nextYear = resolveManufactureYearSelectValue(selectedProduct, actualManufactureYear, {
+      console_compatibility: options,
+    })
+    setProductConsoleOptions(options)
+    setActualManufactureYear(nextYear)
+    setConsoleName(getDefaultCompatibleConsoleName({
+      productConsoleOptions: options,
+      manufactureYear: parseSelectedManufactureYear(nextYear),
+    }))
+  })
+
   useEffect(() => {
-    if (!selectedProduct?.id) {
-      setProductConsoleOptions([])
-      return undefined
-    }
+    if (!selectedProduct?.id) return undefined
 
     let cancelled = false
 
     async function loadConsoleOptions() {
       const result = await getProductConsoleOptionsCached(selectedProduct.id)
       if (cancelled) return
-      const options = result.options ?? []
-      setProductConsoleOptions(options)
-      setActualManufactureYear((previous) => {
-        const nextYear = resolveManufactureYearSelectValue(selectedProduct, previous, {
-          console_compatibility: options,
-        })
-        const defaultConsole = getDefaultCompatibleConsoleName({
-          productConsoleOptions: options,
-          manufactureYear: parseSelectedManufactureYear(nextYear),
-        })
-        setConsoleName(defaultConsole)
-        return nextYear
-      })
+      applyConsoleOptions(result.options ?? [])
     }
 
     loadConsoleOptions()
@@ -647,32 +645,28 @@ function ValuationPage() {
     }
   }, [searchQuery, searchState.diagnostics, searchState.hasQuery])
 
-  useEffect(() => {
-    // Only clear stale selections while actively searching on the product step.
-    // Never clear URL-driven details entry against an unloaded catalogue.
-    if (step !== 'product') return
-    if (productKeyParam) return
-    if (catalogLoading || !products.length) return
-    if (!selectedProduct) return
-    if (shouldClearSelectedValuationProduct(selectedProduct, products, searchQuery)) {
+  function handleSearchChange(query) {
+    setSearchQuery(query)
+    if (!productKeyParam && shouldClearSelectedValuationProduct(selectedProduct, products, query)) {
       setSelectedProduct(null)
+      setProductConsoleOptions([])
     }
-  }, [products, searchQuery, selectedProduct, step, catalogLoading, productKeyParam])
+  }
 
-  useEffect(() => {
-    if (!selectedProduct) return
+  function handleYearChange(year) {
+    setActualManufactureYear(year)
     if (shouldResetConsoleForYearChange({
-      manufactureYear: actualManufactureYear,
+      manufactureYear: year,
       consoleName,
       productConsoleOptions,
     })) {
       const next = getDefaultCompatibleConsoleName({
         productConsoleOptions,
-        manufactureYear: parseSelectedManufactureYear(actualManufactureYear),
+        manufactureYear: parseSelectedManufactureYear(year),
       })
       setConsoleName(next)
     }
-  }, [actualManufactureYear, consoleName, productConsoleOptions, selectedProduct])
+  }
 
   const selectedCompletion = selectedProduct
     ? getEquipmentProductCompletionStatus(selectedProduct)
@@ -735,12 +729,16 @@ function ValuationPage() {
 
     if (!isCompactViewport) return
 
-    scrollToSelectedProduct({ behavior: 'smooth', extraOffset: 16 })
+    // On phones the results collapse during selection. A second scroll while
+    // the first is animating can leave the preview under the sticky header.
+    const phone = window.matchMedia('(max-width: 767px)').matches
+    scrollToSelectedProduct({ behavior: phone ? 'instant' : 'smooth', extraOffset: 16 })
     scheduleValuationPreviewHighlight(setPreviewHighlight)
   }
 
   function handleClearSelectedProduct() {
     setSelectedProduct(null)
+    setProductConsoleOptions([])
     setValuation(null)
     setFormError(null)
     setPreviewHighlight(false)
@@ -769,6 +767,7 @@ function ValuationPage() {
     const query = brand.query || brand.name
     setSearchQuery(query)
     setSelectedProduct(null)
+    setProductConsoleOptions([])
     setValuation(null)
     const input = document.getElementById('valuation-product-search')
     input?.focus?.()
@@ -969,7 +968,7 @@ function ValuationPage() {
                     className="valuation-page__input"
                     placeholder={searchPlaceholder}
                     value={searchQuery}
-                    onChange={(event) => setSearchQuery(event.target.value)}
+                    onChange={(event) => handleSearchChange(event.target.value)}
                     autoComplete="off"
                   />
                   <p className="valuation-page__hint">
@@ -1100,7 +1099,7 @@ function ValuationPage() {
                   product={selectedProduct}
                   productConsoleOptions={productConsoleOptions}
                   manufactureYear={actualManufactureYear}
-                  onManufactureYearChange={setActualManufactureYear}
+                  onManufactureYearChange={handleYearChange}
                   consoleName={consoleName}
                   onConsoleNameChange={setConsoleName}
                   currentYear={currentYear}

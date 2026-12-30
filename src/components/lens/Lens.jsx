@@ -1,4 +1,4 @@
-import {useEffect, useRef, useState} from 'react'
+import {useEffect, useLayoutEffect, useRef, useState} from 'react'
 import EquipdLogo from '../EquipdLogo'
 import DraftPhotos from './DraftPhotos'
 import './lens.css'
@@ -55,7 +55,14 @@ export default function Lens({pause,api,d,patch,savePhotos,upload,busy,lock,erro
  const cards=result.groups?.[key]||[]
  const options=Array.from(new Set([...brands,...Object.values(config.brands||{})])).filter(v=>v&&v!=='Other').sort()
  const other=!!d.customBrand||!!brand&&!options.includes(brand)
- useEffect(()=>{scroll.current.scrollIntoView({block:'start'})},[step])
+ useLayoutEffect(() => {
+   // The two-row mobile header covers the desktop scroll target.
+   if (window.matchMedia('(max-width: 767px)').matches) {
+     window.scrollTo({top: 0, behavior: 'instant'})
+   } else {
+     scroll.current.scrollIntoView({block: 'start'})
+   }
+ }, [step])
  async function analyse(images,next){
   if(!images.length)return warn('Add a photo or choose manual entry.')
   const request=new AbortController()

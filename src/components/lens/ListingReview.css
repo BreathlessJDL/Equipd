@@ -14,6 +14,12 @@
 .lens-more{margin-top:18px;font-size:14px}
 .lens-pay h2{margin-bottom:8px}
 .lens-review form .lens-foot{margin-top:16px}
+@media (max-width: 767px) {
+  .lens-review form .lens-foot {
+    position: static;
+    z-index: auto;
+  }
+}
 @media(max-width:360px){main .market-scroll.lens{padding-inline:12px}.lens-review .lens-pair{gap:7px}.lens-review .lens-pair select{padding-inline:3px}.lens .draft-grid button.add-shot{font-size:11px}}
 
 .lens-review .lens-pair select{height:48px;padding:0 5px}

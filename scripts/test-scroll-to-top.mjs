@@ -15,6 +15,8 @@ async function runViewport(browser, { name, width, height }) {
   const results = []
 
   await page.goto(`${baseUrl}/`, { waitUntil: 'networkidle', timeout: 45000 })
+  const reject = page.getByRole('button', { name: 'Reject non-essential' })
+  if (await reject.isVisible()) await reject.click()
   await page.evaluate(() => window.scrollTo(0, 1200))
   await page.waitForTimeout(200)
 

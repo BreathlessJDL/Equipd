@@ -27,7 +27,7 @@ assert.doesNotMatch(
   /\.valuation-page__preview-meta\s*\{[^}]*border-top:/s,
   'preview meta divider removed',
 )
-assert.match(pageSource, /scrollIntoView/, 'mobile selection scrolls preview into view')
+assert.match(pageSource, /scrollToSelectedProduct\(/, 'mobile selection uses the header-aware scroll helper')
 assert.match(pageSource, /previewHighlight|preview-sticky--highlight/, 'preview highlight after selection')
 assert.match(pageSource, /calculateEquipmentProductValuation/, 'valuation calc preserved')
 assert.match(pageSource, /resolveValuationSearchMatches/, 'search ranking preserved')
@@ -107,7 +107,7 @@ async function waitReady(page) {
   await page.waitForTimeout(900)
 
   const after = await page.evaluate(() => {
-    const preview = document.querySelector('#valuation-selected-preview')
+    const preview = document.querySelector('#selected-product-anchor')
     const rect = preview?.getBoundingClientRect()
     const continueBtn = document.querySelector('.valuation-page__continue')
     const continueRect = continueBtn?.getBoundingClientRect()

@@ -135,10 +135,10 @@ for (const viewport of [
   await page.screenshot({ path: join(outDir, `reset-${viewport.width}.png`) })
 
   // Brand logo size on fresh step 1
-  const brandLogoH = await page.evaluate(() => {
-    const logo = document.querySelector('.valuation-page__brand-logo')
-    return logo ? Math.round(logo.getBoundingClientRect().height) : 0
-  })
+  const logoHeightPx = logo => logo.getBoundingClientRect().height
+  const brandLogoH = await page.locator('.valuation-page__brand-logo:not([src$="/technogym.png"])').first().evaluate(logoHeightPx)
+  const technogymH = await page.locator('.valuation-page__brand-logo[src$="/technogym.png"]').evaluate(logoHeightPx)
+  assert.ok(technogymH > 0 && technogymH <= 19 && technogymH < brandLogoH, `${viewport.name}: Technogym height ${technogymH}px`)
   assert.ok(brandLogoH >= 26, `${viewport.name}: brand logo height ${brandLogoH}px`)
 
   summary.checks[viewport.name] = { stepperMetrics, resetState, brandLogoH, hasConsole }
