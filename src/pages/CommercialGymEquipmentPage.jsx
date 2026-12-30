@@ -80,7 +80,7 @@ function CommercialSearch() {
     <>
       <form className="marketing-landing-hero__search commercial-search" role="search" onSubmit={submit}>
         <input type="search" name="search" aria-label="Search commercial listings"
-          className="marketing-landing-hero__search-input" placeholder="Brand or model…" />
+          className="marketing-landing-hero__search-input" placeholder="Search" />
         <button type="submit" className="buy-page__btn buy-page__btn--primary">Search</button>
       </form>
       <nav aria-label="Browse equipment" className="commercial-search-links">
@@ -186,7 +186,7 @@ export default function CommercialGymEquipmentPage() {
       <JsonLd data={collectionSchema} />
       <FaqPageSchema schema={faqSchema} />
 
-      <header className="buy-page__hero commercial-page__hero" aria-labelledby="commercial-page-title">
+      <header className="buy-page__hero commercial-page__hero shop-banner shop-banner--commercial" aria-labelledby="commercial-page-title">
         <div className="buy-page__visual-rail">
           <MarketingLandingHero
             titleId="commercial-page-title"

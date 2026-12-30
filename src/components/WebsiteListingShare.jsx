@@ -110,7 +110,7 @@ function WebsiteDialog({ listing, initial, published, close }) {
     page==='phone' ? (story?'Instagram Stories':'Instagram post') :
     page==='art' ? (story?'Share story':'Share image') : 'More ways to share'
   const save=art && <a href={art.url} onClick={()=>measure('download')} download={art.file.name}>Save image</a>
-  const copyLink=<button type="button" className="web-primary" onClick={()=>copy(sharedLink,'link')}>Copy link</button>
+  const copyLink=<button type="button" className="web-primary web-copy-link" onClick={()=>copy(sharedLink,'link')}>Copy link</button>
   return createPortal(<dialog className="listing-share web-share"
     ref={dialog} aria-labelledby="web-share-title" onClose={e=>{if(!e.currentTarget.open)close()}}
     onClick={e=>{if(e.target===dialog.current)close()}}>

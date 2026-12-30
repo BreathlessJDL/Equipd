@@ -36,3 +36,5 @@ dialog.listing-share.web-share {width:min(464px,94vw);max-height:92dvh}
 .web-instagram button:is(:hover,:focus-visible) {border-color:#ff902e;background:#fff8f0}
 .web-instagram button:disabled {opacity:.55;cursor:wait}
 .web-instagram img {height:clamp(110px,22dvh,164px);width:100%;object-fit:contain}
+.web-body > button.web-copy-link.web-primary {background:#c44909;color:white;border:1px solid #c44909;border-radius:12px;}
+.web-body > button.web-copy-link.web-primary:hover {background:#a43c05;}

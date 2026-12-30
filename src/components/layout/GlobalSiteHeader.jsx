@@ -1,3 +1,4 @@
+import { useEffect, useState } from 'react'
 import { useLocation } from 'react-router-dom'
 import HomeHeader from '../home/HomeHeader'
 import CategoryTextNav from '../browse/CategoryTextNav'
@@ -21,6 +22,14 @@ function GlobalSiteHeader({
 }) {
   const { pathname } = useLocation()
   const showMobileCategoryNav = isMobileHomepageRoute(pathname)
+  const [compact, setCompact] = useState(false)
+  useEffect(() => {
+    if (!showMobileCategoryNav) return
+    const update = () => setCompact(window.scrollY > 110)
+    update()
+    window.addEventListener('scroll', update, {passive:true})
+    return () => window.removeEventListener('scroll', update)
+  }, [showMobileCategoryNav])
   const categoryNavClasses = [
     categoryNavClassName,
     showMobileCategoryNav ? '' : 'category-text-nav--hide-mobile',
@@ -29,7 +38,7 @@ function GlobalSiteHeader({
     .join(' ')
 
   return (
-    <div className="global-site-header home-header-stack">
+    <div className={"global-site-header home-header-stack" + (compact && showMobileCategoryNav ? " compact-nav" : "")}>
       <HomeHeader
         search={search}
         onSearchChange={onSearchChange}

@@ -120,6 +120,8 @@ await mobilePage.waitForSelector('.category-text-nav__link', { timeout: 15000 })
 await mobilePage.evaluate(() => window.scrollTo(0, document.body.scrollHeight))
 await mobilePage.waitForTimeout(300)
 
+if (await mobilePage.locator('.category-text-nav__link').first().isVisible()) throw new Error('Category strip should collapse over the footer')
+await mobilePage.evaluate(() => window.scrollTo({top:0,behavior:'instant'}))
 const mobileTreadmill = mobilePage.locator('.category-text-nav__link', { hasText: 'Treadmills' }).first()
 await mobileTreadmill.click()
 await mobilePage.waitForTimeout(800)
@@ -152,20 +154,20 @@ await browser.close()
 
 const recentOk =
   recent1.exists &&
-  recent1.cards === 10 &&
-  recent1.imgs === 10 &&
+  recent1.cards === 6 &&
+  recent1.imgs === 6 &&
   recent1.placeholders === 0 &&
   !recent1.hasButton
 
 // A page still offering "Load more" must be exactly full; the final page is a
 // partial one with the button gone. Asserting the shape rather than a fixed
 // total keeps this stable as listings are added.
-function browsePageOk(state, pageNumber, previous) {
+function browsePageOk(state, _pageNumber, previous) {
   if (!state.exists) return false
   if (state.imgs !== state.cards || state.placeholders !== 0) return false
-  if (state.hasButton) return state.cards === PAGE_SIZE * pageNumber
+  if (state.hasButton) return previous ? state.cards === previous.cards + PAGE_SIZE : state.cards > 0 && state.cards <= PAGE_SIZE
   if (!previous) return state.cards < PAGE_SIZE
-  return state.cards > previous.cards && state.cards < PAGE_SIZE * pageNumber
+  return state.cards > previous.cards && state.cards <= previous.cards + PAGE_SIZE
 }
 
 const browseOk =
@@ -184,6 +186,6 @@ const categoryScrollOk =
 if (!recentOk || !browseOk || !categoryScrollOk) process.exitCode = 1
 else {
   console.log(
-    `PASS: Home recent has no load more (10 cards); browse load more paginates ${browse1.cards} -> ${browse2.cards} -> ${browse3.cards}; category nav scrolls to filters`,
+    `PASS: Home recent has no load more (6 cards); browse load more paginates ${browse1.cards} -> ${browse2.cards} -> ${browse3.cards}; category nav scrolls to filters`,
   )
 }

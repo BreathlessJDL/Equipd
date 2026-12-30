@@ -19,7 +19,7 @@ const pageCss = read('src/components/home/HomePage.css')
 const hero = read('src/components/home/HomeHero.jsx')
 
 assert.match(lib, /HOME_HERO_ROTATE_MS = 7000/, 'autoplay interval is 7 seconds')
-assert.match(lib, /id: 'coat-rack'[\s\S]*id: 'home-gym'[\s\S]*id: 'valuation'/, 'logged-out slide order')
+assert.match(lib, /id: 'home-gym'[\s\S]*id: 'coat-rack'[\s\S]*id: 'valuation'/, 'logged-out slide order')
 assert.match(lib, /LOGGED_IN_HOME_HERO_SLIDES[\s\S]*id: 'cardio'[\s\S]*id: 'valuation'/, 'logged-in slide order')
 assert.match(lib, /build your home gym banner 8\.png/, 'uses supplied home-gym banner')
 assert.equal(existsSync(join(process.cwd(), 'public/design-reference/build your home gym banner 8.png')), true)

@@ -952,3 +952,9 @@
     scroll-margin-top: 4.5rem;
   }
 }
+@media(max-width: 640px) {
+  .home-page .home-recent {padding-block: 14px;}
+  .home-page .home-recent .home-section__title, .home-page .home-browse__title {font-size: 19px;}
+  .home-recent .home-listing-grid {gap:12px;scrollbar-width:none;}
+  .home-recent .home-listing-grid > * {flex-basis:calc(50% - 6px);max-width:calc(50% - 6px);}
+}

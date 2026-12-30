@@ -168,7 +168,7 @@ function BrowseDistanceFilter({
                   onSearchChange={handleLocationInputChange}
                   onPlaceSelected={handlePlaceSelected}
                   geolocationMessage=""
-                  placeholder="Enter a town or postcode"
+                  placeholder="Enter a city or postcode"
                   autoFocus
                 />
               </div>
@@ -181,7 +181,7 @@ function BrowseDistanceFilter({
                 <span className="browse-distance-filter__choice-icon">
                   <SearchIcon />
                 </span>
-                Enter a town or postcode
+                Enter a city or postcode
               </button>
             )}
             {geolocationMessage ? (

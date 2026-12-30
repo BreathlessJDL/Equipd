@@ -144,11 +144,14 @@ export default function BrandsPage() {
                 </p>
               </div>
 
+              <nav className="brand-index" aria-label="Jump to a letter">
+                {directoryLetters.map(letter => <a key={letter} href={'#brands-' + letter}>{letter}</a>)}
+              </nav>
               {directoryLetters.length === 0 ? (
                 <p className="brands-page__status">No brands are available yet.</p>
               ) : (
                 directoryLetters.map((letter) => (
-                  <div key={letter} className="brands-page__letter-group">
+                  <div key={letter} id={"brands-" + letter} className="brands-page__letter-group">
                     <h3 className="brands-page__letter">{letter}</h3>
                     <div className="brands-page__az-grid">
                       {brandsByLetter[letter].map((brand) => (

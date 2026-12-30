@@ -59,56 +59,12 @@
   height: 0.95rem;
 }
 
-.home-wanted-float__label {
-  font-size: 0.8125rem;
-  font-weight: 650;
-  line-height: 1.25;
-  letter-spacing: -0.01em;
-  white-space: nowrap;
-}
-
-@supports not (font-weight: 650) {
-  .home-wanted-float__label {
-    font-weight: 600;
-  }
-}
-
-.home-wanted-float__label--mobile {
-  display: none;
-}
-
 @media (max-width: 719px) {
   .home-wanted-float {
     bottom: max(1rem, calc(env(safe-area-inset-bottom, 0px) + 0.75rem));
     right: max(0.75rem, env(safe-area-inset-right, 0px));
   }
 
-  .home-wanted-float__label--desktop {
-    display: none;
-  }
-
-  .home-wanted-float__label--mobile {
-    display: inline;
-  }
-
-  .home-wanted-float--collapsed .home-wanted-float__button {
-    padding: 0.45rem;
-    min-height: 2.65rem;
-    min-width: 2.65rem;
-    justify-content: center;
-  }
-
-  .home-wanted-float--collapsed .home-wanted-float__label {
-    position: absolute;
-    width: 1px;
-    height: 1px;
-    padding: 0;
-    margin: -1px;
-    overflow: hidden;
-    clip: rect(0, 0, 0, 0);
-    white-space: nowrap;
-    border: 0;
-  }
 }
 
 @media (prefers-reduced-motion: reduce) {
@@ -125,3 +81,6 @@
 body:has(.cookie-banner) .home-wanted-float {
   display: none;
 }
+
+body:has(.home-mobile-menu, dialog[open], [aria-modal="true"]) .home-wanted-float {display:none}
+.home-wanted-float__button {width:44px;height:44px;padding:0;justify-content:center;}

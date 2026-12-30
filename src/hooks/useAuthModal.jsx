@@ -10,8 +10,8 @@ export function AuthModalProvider({ children }) {
     pendingConfirmationEmail: '',
   })
 
-  const openLoginModal = useCallback(({ redirectTo = '/' } = {}) => {
-    setState({ open: true, mode: 'login', redirectTo })
+  const openLoginModal = useCallback(({ offerItem, redirectTo = '/' } = {}) => {
+    setState({ open: true, mode: 'login', redirectTo, offerItem })
   }, [])
 
   const openSignupModal = useCallback(({ redirectTo = '/' } = {}) => {

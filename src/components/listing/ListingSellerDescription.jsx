@@ -32,7 +32,9 @@ function linkifyDescription(text) {
 function ListingSellerDescription({ listing, expandedByDefault = false }) {
   return (
     <details className="item-fold listing-detail__seller-description" open={expandedByDefault}>
-      <summary>Seller’s description</summary>
+      <summary><span style={{minWidth:0}}>Seller’s description
+        <small className="seller-preview">{parseListingDescriptionExtras(listing?.description).description}</small>
+      </span></summary>
       <DescriptionBody listing={listing} />
     </details>
   )

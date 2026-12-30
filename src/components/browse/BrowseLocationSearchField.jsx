@@ -17,7 +17,7 @@ function BrowseLocationSearchField({
   onSearchChange,
   onPlaceSelected,
   geolocationMessage = '',
-  placeholder = 'Search town, city or postcode',
+  placeholder = 'Search city or postcode',
   autoFocus = false,
 }) {
   const inputRef = useRef(null)

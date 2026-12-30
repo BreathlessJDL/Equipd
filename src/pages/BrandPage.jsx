@@ -60,12 +60,15 @@ function BrandMarketplaceSection({
     enabled: true,
     capacityOptions: { mobileCapacity: 4 },
   })
-  const visibleListings = hasListings ? listings.slice(0, capacity) : []
+  const [sort, setSort] = useState('newest')
+  const ordered = [...listings]
+  if (sort !== 'newest') ordered.sort((a,b) => (sort === 'low' ? 1 : -1) * ((a.price_pence ?? a.price) - (b.price_pence ?? b.price)))
+  const visibleListings = ordered.slice(0, capacity)
   const heading = hasListings
     ? (buyerConfig?.marketplaceHeading || `Used ${brand.displayName} equipment for sale`)
     : (buyerConfig?.marketplaceHeadingEmpty || `Looking for used ${brand.displayName} equipment?`)
   const lede = hasListings
-    ? (buyerConfig?.marketplaceLede || `Live ${brand.displayName} listings from Equipd marketplace sellers.`)
+    ? (brand.listingCount ?? listings.length) + (Number(brand.listingCount ?? listings.length) === 1 ? ' active listing' : ' active listings')
     : (buyerConfig?.marketplaceLedeEmpty || (
       `There are no matching ${brand.displayName} listings right now. Browse related equipment `
       + 'or request what you need — new stock appears on Equipd as sellers list it.'
@@ -87,6 +90,11 @@ function BrandMarketplaceSection({
           </h2>
           <p className="brand-page__section-lede">{lede}</p>
         </div>
+        {listings.length > 1 && <select aria-label="Sort featured listings" style={{border:'1px solid #dae3ec',borderRadius:12,padding:10,background:'white',color:'inherit'}} value={sort} onChange={event => setSort(event.target.value)}>
+          <option value="newest">Newest first</option>
+          <option value="low">Lowest price first</option>
+          <option value="high">Highest price first</option>
+        </select>}
       </div>
 
       {categoryLinks.length > 0 && (
@@ -271,7 +279,7 @@ export default function BrandPage() {
   }
 
   const pageTitle = buildBrandPageTitle(brand.displayName, { slug: brand.slug })
-  const heroLede = buyerConfig?.lede || brand.intro
+  const heroLede = 'Browse available equipment or check what your model is worth.'
   const aboutTitle = buyerConfig?.about?.title || `About ${brand.displayName}`
   const aboutParagraphs = buyerConfig?.about?.paragraphs || [
     brand.intro,

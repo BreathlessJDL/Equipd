@@ -117,3 +117,14 @@
 .brands-page .brand-logo--technogym .brand-logo__image {
   transform: scale(0.41);
 }
+.brand-index {display:flex;flex-wrap:wrap;gap:5px;margin-block:16px;}
+.brand-index a {padding:10px 12px;border:1px solid #dde5ee;background:white;border-radius:10px;color:#14243a;text-decoration:none;}
+.brands-page__letter-group {scroll-margin-top:160px;}
+@media(max-width:767px){
+  .brands-page__section .brands-page__grid {grid-template-columns:repeat(2,minmax(0,1fr));gap:10px;}
+  .brands-page__grid .brand-card {min-height:0;padding:12px 6px;gap:4px;}
+  .brands-page__grid .brand-card__logo-wrap {height:50px;min-height:0;}
+  .brands-page__grid .brand-card__logo-wrap img {max-height:46px;}
+  .brands-page__grid .brand-card__cta {display:none;}
+  .brands-page__grid .brand-card__name {font-size:14px;}
+}

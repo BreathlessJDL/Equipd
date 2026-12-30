@@ -1318,3 +1318,9 @@
     height: 8rem !important;
   }
 }
+.valuation-page__results-secondary .equipment-depreciation-graph__current-badge {display:none;}
+@media(max-width:767px){
+ .valuation-page__brands .valuation-page__brand-row {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:8px;}
+ .valuation-page__brand-row .valuation-page__brand-chip {width:100%;min-width:0;}
+ .valuation-page__brand-row .valuation-page__brand-chip:last-child:nth-child(odd) {grid-column:1/-1;}
+}

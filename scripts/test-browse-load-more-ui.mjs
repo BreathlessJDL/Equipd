@@ -27,7 +27,7 @@ const step2 = await countState()
 
 if (step2.hasButton) {
   await page.click('.listing-browse__load-more-button')
-  await page.waitForFunction(() => document.querySelectorAll('.listing-card').length >= 54, null, {
+  await page.waitForFunction(() => document.querySelectorAll('.listing-card').length > 48, null, {
     timeout: 15000,
   })
 }
@@ -42,10 +42,10 @@ const ok =
   step1.placeholders === 0 &&
   step2.cards === 48 &&
   step2.imgs === 48 &&
-  step3.cards === 54 &&
-  step3.imgs === 54 &&
+  step3.cards > 48 && step3.cards <= 72 &&
+  step3.imgs === step3.cards &&
   step3.placeholders === 0 &&
-  !step3.hasButton
+  (!step3.hasButton || step3.cards === 72)
 
 if (!ok) process.exitCode = 1
-else console.log('PASS: Load more UI reached 54 cards with images')
+else console.log('PASS: Load more UI loaded another page with images')

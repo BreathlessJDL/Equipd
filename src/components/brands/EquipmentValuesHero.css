@@ -202,3 +202,15 @@
     display: none;
   }
 }
+@media(min-width:768px) and (max-width:1199px){
+ .equipment-values-hero .equipment-values-hero__search.home-valuator--contained {position:relative;inset:auto;width:100%;padding:14px 20px;}
+}
+.equipment-values-hero .home-valuator__search {position:relative;}
+.equipment-values-hero .home-valuator__search-field,.equipment-values-hero .canonical-autocomplete {position:static;}
+.equipment-values-hero .canonical-autocomplete__dropdown {left:0;right:0;width:100%;top:calc(100% + 6px);max-height:min(45svh,390px);}
+.equipment-values-hero .canonical-autocomplete__option-copy > * {white-space:normal;overflow-wrap:anywhere;}
+.equipment-values-hero .canonical-autocomplete__empty {padding:12px;display:grid;gap:6px;font-size:14px;}
+.equipment-values-hero .canonical-autocomplete__empty > * {margin:0;text-align:left;padding:4px;}
+.equipment-values-hero .canonical-autocomplete__dropdown:has(.canonical-autocomplete__empty) {width:min(100%,340px);padding:0;}
+.equipment-values-hero .canonical-autocomplete__dropdown .canonical-autocomplete__empty {padding:8px 12px;gap:2px;}
+.equipment-values-hero .canonical-autocomplete__empty a {color:#a43c05;}

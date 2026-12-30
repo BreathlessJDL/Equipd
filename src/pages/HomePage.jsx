@@ -24,7 +24,8 @@ import {
   getBrowseFilterEmptyMessage,
 } from '../lib/browseFilters'
 import { trackEquipmentSearch } from '../lib/buyerConversionAnalytics'
-import { buildBrowseSearchPath } from '../lib/browseSearchNavigation'
+import { CARDIO_CATEGORY_SLUGS } from '../lib/landingCategorySlugs'
+import { buildBrowseNavPath, buildBrowseSearchPath } from '../lib/browseSearchNavigation'
 import { fetchCategories } from '../lib/listings'
 import { buildHomePageOpenGraph } from '../lib/homePageSeo'
 import { DEFAULT_PAGE_DESCRIPTION } from '../lib/pageTitles'
@@ -209,17 +210,33 @@ function HomePage() {
 
   useRegisterSiteHeader(siteHeaderConfig)
 
+  const showRows = !browse.hasFilters && browse.sort === 'newest'
+  const recent = (isLoggedIn ? listings : recentListings).slice(0, 6)
+  const shown = new Set(recent.map(item => item.id))
+  const rows = [
+    ['Cardio', CARDIO_CATEGORY_SLUGS],
+  ].map(([title, categorySlugs]) => {
+    const items = listings.slice(0, 24).filter(item =>
+      !shown.has(item.id) && categorySlugs.includes(item.category?.slug)
+    ).slice(0, 6)
+    items.forEach(item => shown.add(item.id))
+    return { title, items, href: buildBrowseNavPath({ categorySlugs }) }
+  })
+  const remaining = listings.filter(item => !shown.has(item.id))
+
   return (
     <div className={`home-page${isLoggedIn ? ' home-page--feed' : ''}`}>
       <HomeHeroCarousel isLoggedIn={isLoggedIn} />
 
-      {!isLoggedIn ? (
-        <HomeRecentListings
-          listings={recentListings}
-          loading={recentLoading}
-          error={recentError}
-        />
-      ) : null}
+      {showRows && (
+        <>
+          <HomeRecentListings listings={recent} loading={isLoggedIn ? loading : recentLoading}
+            error={isLoggedIn ? error : recentError} />
+          {rows.map(({title, items, href}) => items.length > 0 && (
+            <HomeRecentListings key={title} id={'home_' + title} title={title} listings={items} href={href} />
+          ))}
+        </>
+      )}
 
       <section
         id="browse"
@@ -227,17 +244,11 @@ function HomePage() {
         className={`home-browse${isLoggedIn ? ' home-browse--feed' : ''}`}
       >
         <div className="home-section__inner">
-          {!isLoggedIn ? (
-            <header className="home-browse__header">
-              <h2 className="home-browse__title">Browse marketplace listings</h2>
-              <p className="home-browse__lead">
-                Buy used commercial and home gym equipment from sellers across the UK, then
-                value eligible kit when you are ready to sell.
-              </p>
-            </header>
-          ) : null}
+          <header className="home-browse__header"><h2 className="home-browse__title">{showRows ? "Explore equipment" : "Marketplace listings"}</h2></header>
 
           <ListingBrowseFilters
+            activeChips={browse.activeChips}
+            resultCount={loading || error ? null : listings.length + (hasMore ? "+" : "")}
             categories={categories}
             categoryId={browse.categoryId}
             categoryIds={browse.categoryIds}
@@ -282,7 +293,7 @@ function HomePage() {
               hasMore={hasMore}
               onLoadMore={loadMore}
               error={error}
-              listings={listings}
+              listings={showRows && remaining.length ? remaining : listings}
               hasFilters={browse.hasFilters}
               emptyMessage="No active listings yet. Check back soon or list your own equipment."
               emptyFilteredMessage={getBrowseFilterEmptyMessage(browse.committedFilters)}

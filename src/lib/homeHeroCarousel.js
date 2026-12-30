@@ -68,8 +68,8 @@ export const CARDIO_HERO_BANNER = Object.freeze({
 })
 
 export const LOGGED_OUT_HOME_HERO_SLIDES = Object.freeze([
-  Object.freeze({ id: 'coat-rack', type: 'coat-rack' }),
   Object.freeze({ id: 'home-gym', type: 'image-cta', banner: HOME_GYM_HERO_BANNER }),
+  Object.freeze({ id: 'coat-rack', type: 'coat-rack' }),
   Object.freeze({ id: 'valuation', type: 'image-cta', banner: VALUATION_HERO_BANNER }),
 ])
 

@@ -51,7 +51,7 @@ export function shouldAutoPromptBrowseGeolocation(_searchParams) {
 }
 
 export const BROWSE_LOCATION_PROMPT_COPY =
-  'To search within a distance, use your current location or enter a town or postcode.'
+  'To search within a distance, use your current location or enter a city or postcode.'
 
 export const BROWSE_GEOLOCATION_OPTIONS = {
   enableHighAccuracy: true,
@@ -61,13 +61,13 @@ export const BROWSE_GEOLOCATION_OPTIONS = {
 
 export const BROWSE_GEOLOCATION_ERROR = {
   UNSUPPORTED:
-    'Location is not supported in this browser. Enter a town or postcode instead.',
+    'Location is not supported in this browser. Enter a city or postcode instead.',
   PERMISSION_DENIED:
-    'Location access was denied. Please allow location access in your browser settings or enter a town or postcode.',
+    'Location access was denied. Please allow location access in your browser settings or enter a city or postcode.',
   POSITION_UNAVAILABLE:
-    "We couldn't determine your current location. Please try again or enter a town or postcode.",
+    "We couldn't determine your current location. Please try again or enter a city or postcode.",
   TIMEOUT:
-    'Finding your location took too long. Please try again or enter a town or postcode.',
+    'Finding your location took too long. Please try again or enter a city or postcode.',
 }
 
 const GEO_PERMISSION_DENIED = 1

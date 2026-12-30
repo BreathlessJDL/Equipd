@@ -192,7 +192,9 @@ export default function HubDesktop(props) {
         <Attention {...props} />
         <div className="overview-history">
             <Panel title="Recent activity" action={entries.length > 5 && <Expand open={open} toggle={setOpen} />}>
-              {!entries.length && <p>Offers, orders and listings will appear here.</p>}
+              {!entries.length && <div><p>Offers, orders and listings will appear here.</p>
+                <Link to="/browse">Browse equipment</Link> · <Link to="/listings/new">List an item</Link>
+              </div>}
               {entries.slice(0, open ? entries.length : 5).map(item => <ActivityRow key={item.id} item={item} onNavigate={onNavigate} />)}
             </Panel>
         </div>

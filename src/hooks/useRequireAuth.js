@@ -9,13 +9,13 @@ export function useRequireAuth() {
   const location = useLocation()
 
   const requireAuth = useCallback(
-    (redirectTo) => {
+    (redirectTo, offerItem) => {
       if (user) return true
 
       const path =
         redirectTo ?? `${location.pathname}${location.search}${location.hash}`
 
-      openLoginModal({ redirectTo: path })
+      openLoginModal({ redirectTo: path, offerItem })
       return false
     },
     [user, location.pathname, location.search, location.hash, openLoginModal],

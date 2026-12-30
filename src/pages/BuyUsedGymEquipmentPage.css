@@ -2241,3 +2241,126 @@ button.buy-page__btn {
 @media (max-width: 359px) {
   .buy-shortcuts__grid img { width: 1.5rem; height: 1.5rem; }
 }
+.buy-page.commercial-page .buy-page__hero.shop-banner {position:relative;isolation:isolate;overflow:hidden;background:#fff8ef;}
+.buy-page .shop-banner .marketing-landing-hero {padding:0;background:none;}
+.buy-page .shop-banner .marketing-landing-hero__inner {width:56%;margin:0;text-align:left;align-items:flex-start;padding:36px 0 36px 8%;}
+.shop-banner--commercial::after {content:'';position:absolute;z-index:-1;inset:0 0 0 auto;width:min(44%,610px);background:url('/design-reference/desktop-cardio.webp') right center/auto 100% no-repeat;mask-image:linear-gradient(to right,transparent,black 24%);}
+.shop-banner .marketing-landing-hero__inner .marketing-landing-hero__title,
+.buy-page .shop-banner .buy-page__h1 {font:700 clamp(30px,3.3vw,56px)/1.2 "Libre Baskerville",Georgia,serif;letter-spacing:-.045em;text-wrap:balance;text-align:left;}
+.shop-banner :is(.marketing-landing-hero__eyebrow,.buy-page__hero-eyebrow) {font:700 27px/1.25 Caveat,cursive;color:#bc450b;text-transform:none;letter-spacing:0;}
+.shop-banner .marketing-landing-hero__inner .marketing-landing-hero__lead {text-align:left;font-size:16px;margin:12px 0;max-width:32em;}
+.shop-banner .marketing-landing-hero__trust,.shop-banner .marketing-landing-hero__eyebrow::after {display:none;}
+.shop-banner .commercial-search-links {justify-content:flex-start;}
+.shop-banner .commercial-search {margin-inline:0;max-width:440px;width:100%;}
+.buy-page .shop-banner ~ .commercial-page__listings-section {padding-block-start:22px;margin-top:0;}
+.buy-page .shop-banner ~ .commercial-page__listings-section .commercial-page__listings-header {margin-bottom:16px;}
+.buy-page .shop-banner ~ .commercial-page__listings-section .buy-page__intro {margin:0;}
+.buy-page .buy-shortcuts {padding-block:16px 0;}
+@media(max-width:767px) {
+ .buy-page.commercial-page .shop-banner {padding:0;}
+ .buy-page.commercial-page .shop-banner .marketing-landing-hero {background:transparent;}
+ .buy-page .shop-banner .buy-page__hero-copy {min-height:0;}
+ .buy-page .shop-banner .buy-page__hero-grid {display:block;padding:0;}
+ .buy-page .shop-banner .buy-page__visual-rail {width:100%;margin:0;padding:0;}
+ .buy-page .shop-banner :is(.buy-page__lead,.buy-page__trust,.marketing-landing-hero__lead,.commercial-search-links),
+ .shop-banner--commercial::after {display:none;}
+
+ .buy-page .shop-banner .buy-page__hero-copy,
+ .buy-page .shop-banner .marketing-landing-hero__inner {
+   display:grid;
+   grid-template-columns:minmax(0,1fr) 41%;
+   grid-template-rows:auto auto auto;
+   width:100%;
+   max-width:560px;
+   margin:auto;
+   padding:18px 4.5%;
+   gap:6px 10px;
+   align-items:center;
+   text-align:left;
+ }
+ /* Frame just the photo from the corresponding mobile homepage slide. */
+ .buy-page .shop-banner .buy-page__hero-copy::after,
+ .buy-page .shop-banner .marketing-landing-hero__inner::after {
+   content:'';
+   grid-area:1 / 2 / 4 / 3;
+   width:100%;
+   aspect-ratio: .65;
+   border-radius:13px;
+   background:url('/design-reference/mobile-buy-02.png') 93.5% center / 269% auto no-repeat;
+ }
+ .buy-page .shop-banner .marketing-landing-hero__inner::after {
+   grid-row:1 / 3;
+   aspect-ratio:.88;
+   background-image:url('/design-reference/mobile-cardio-02.png');
+   background-position:93.5% 73%;
+ }
+ .buy-page .shop-banner .marketing-landing-hero__inner {grid-template-rows:auto auto auto;}
+ .buy-page .shop-banner .buy-page__hero-eyebrow,
+ .shop-banner .marketing-landing-hero__inner .marketing-landing-hero__eyebrow {
+   display:block;font:700 clamp(18px,5.3vw,26px)/1.15 Caveat,cursive;
+   color:#bf440b;text-align:left;margin:0;align-self:end;
+ }
+ .shop-banner .marketing-landing-hero__inner .marketing-landing-hero__title,
+ .buy-page .shop-banner .buy-page__h1 {font-size:clamp(19px,6.08vw,32px);margin:0;line-height:1.08;letter-spacing:-.062em;}
+ .shop-banner .marketing-landing-hero__inner .marketing-landing-hero__title {align-self:start;font-size:clamp(18px,5.8vw,32px);}
+ .buy-page .shop-banner .buy-page__actions {display:grid;gap:7px;margin:6px 0 0;align-self:start;width:min(100%,190px);}
+ .buy-page .shop-banner .buy-page__actions .buy-page__btn {
+   min-height:42px;font-size:clamp(12px,3.35vw,15px);padding:0 4px;width:100%;min-width:0;
+   border-radius:25px;box-shadow:none;justify-content:center;
+ }
+ .buy-page .shop-banner .buy-page__btn--secondary {color:#a33c0b;background:transparent;border:1px solid #e7ad87;}
+ .buy-page .shop-banner .commercial-search {
+   grid-column:1/-1;display:flex;flex-direction:row;gap:6px;padding:5px 5px 5px 14px;
+   margin:10px 0 0;max-width:none;border-radius:30px;
+ }
+ .buy-page .shop-banner .commercial-search input {min-width:0;font-size:16px;padding:0;}
+ .buy-page .shop-banner .commercial-search .buy-page__btn {width:auto;min-width:0;padding:0 20px;font-size:14px;min-height:42px;border-radius:24px;}
+ .buy-page .buy-shortcuts .buy-shortcuts__grid {display:flex;gap:8px;overflow-x:auto;scrollbar-width:none;scroll-snap-type:x proximity;}
+ .buy-shortcuts .buy-shortcuts__grid a {flex:none;scroll-snap-align:start;min-height:46px;padding:6px 12px;border-radius:24px;}
+ .buy-page .buy-shortcuts .buy-shortcuts__local {display:none;}
+ .buy-page .shop-banner ~ .commercial-page__listings-section .buy-page__intro-lead {display:none;}
+ .buy-page .shop-banner ~ .commercial-page__listings-section .buy-page__h2 {font-size:21px;}
+}
+.buy-page--marketplace-hub .shop-banner ~ .commercial-page__listings-section .commercial-page__listings-header {display:flex;align-items:center;justify-content:space-between;gap:12px;}
+.buy-page--marketplace-hub .commercial-page__listings-header > a.buy-page__btn {width:auto;flex:none;border:0;box-shadow:none;background:transparent;color:#aa3b05;padding:4px;min-width:0;}
+@media(min-width:768px) {
+ .buy-page--marketplace-hub .shop-banner .buy-page__hero-grid {display:grid;grid-template-columns:1fr 1fr;align-items:center;gap:12px;min-height:0;padding:0;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__hero-artwork-image {max-height:clamp(245px,22vw,310px);object-fit:contain;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__hero-copy {padding-block:20px;max-width:none;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__h1 {margin-block:6px 14px;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__lead {margin-bottom:14px;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__trust {margin:0;}
+ .buy-page .buy-shortcuts__local {margin-top:6px;}
+ .buy-page .shop-banner ~ .commercial-page__listings-section .buy-page__intro-lead {display:none;}
+}
+@media(max-width:767px) {
+ .buy-page .shop-banner ~ .commercial-page__listings-section .buy-page__h2 {font-size:clamp(17px,4.9vw,21px);}
+}
+.buy-page--marketplace-hub .commercial-page__listings-section .buy-page__listing-grid {margin-top:0;}
+@media(max-width:767px){
+ .buy-page--marketplace-hub .buy-page__listing-grid {display:grid;grid-template-columns:repeat(2,minmax(0,1fr));gap:14px 10px;}
+ .buy-page--marketplace-hub .buy-page__listing-grid .listing-card {min-width:0;width:100%;}
+
+}
+@media(min-width:768px){
+ .buy-page.buy-page--marketplace-hub .shop-banner {padding-block:0;}
+ .buy-page.buy-page--marketplace-hub .shop-banner .buy-page__lead {font-size:clamp(16px,1.25vw,20px);line-height:1.45;}
+ .buy-page.buy-page--marketplace-hub .shop-banner .buy-page__hero-artwork-image {max-height:clamp(320px,27vw,430px);}
+ .buy-page.buy-page--marketplace-hub .shop-banner .buy-page__hero-grid {padding:0;}
+ .buy-page.buy-page--marketplace-hub .shop-banner .buy-page__hero-copy {padding-block:30px;padding-inline-start:2%;}
+ .buy-page .shop-banner .buy-page__visual-rail {width:90%;max-width:1440px;}
+ .buy-page .shop-banner .buy-page__hero-eyebrow {margin:0;}
+ .buy-page .buy-shortcuts .buy-shortcuts__grid a {min-height:52px;padding-block:6px;}
+ .buy-page .shop-banner .marketing-landing-hero__inner {padding-block:24px;}
+ .buy-page .shop-banner .marketing-landing-hero__inner .marketing-landing-hero__title {margin-block:6px;}
+ .shop-banner--commercial::after {background-position:91% center;}
+ .buy-page .shop-banner .marketing-landing-hero__inner {min-height:0;}
+}
+@media(min-width:768px) and (max-width:1023px) {
+ .buy-page .buy-shortcuts .buy-shortcuts__grid {display:flex;overflow:auto;scrollbar-width:none;}
+ .buy-page .buy-shortcuts .buy-shortcuts__grid a {flex:none;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__lead {font-size:15px;line-height:1.45;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__trust {display:none;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__actions {display:flex;flex-direction:row;gap:8px;}
+ .buy-page--marketplace-hub .shop-banner .buy-page__actions .buy-page__btn {font-size:13px;padding-inline:10px;min-width:0;width:auto;}
+}

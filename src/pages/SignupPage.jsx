@@ -19,7 +19,7 @@ function SignupPage() {
 
   if (confirmationEmail) {
     return (
-      <section className="page-stub">
+      <section className="page-stub signup-page">
         <SignupEmailConfirmation
           idPrefix="signup-page-confirmation"
           email={confirmationEmail}
@@ -31,7 +31,7 @@ function SignupPage() {
   }
 
   return (
-    <section className="page-stub">
+    <section className="page-stub signup-page">
       <SignupForm
         redirectTo={redirectTo}
         onSuccess={handleSuccess}

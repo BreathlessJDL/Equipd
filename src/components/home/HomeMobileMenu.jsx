@@ -2,7 +2,6 @@ import { useEffect } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import EquipdLogo from '../EquipdLogo'
 import MobileMenuIconImage from '../icons/MobileMenuIconImage'
-import HubOverviewIcon from '../hub/HubOverviewIcon'
 import {
   getMobileMenuAccountIconSrc,
   getMobileMenuCategoryIconSrc,
@@ -102,141 +101,71 @@ function MobileMenuCategorySection({ onClose, headingId = 'home-mobile-menu-cate
   )
 }
 
-function LoggedOutMobileMenu({ onClose, onHomeBrandClick }) {
+const popularCategories = [
+  ['Treadmills', '/browse?category=treadmill', 'treadmill-menu-icon.png'],
+  ['Bikes', '/browse?category=upright-bikes&category=spin-bikes&category=recumbent-bikes', 'spin-bike-menu-icon.png'],
+  ['Dumbbells', '/browse?category=dumbbells', 'dumbbells-menu-icon.png'],
+  ['Benches', '/browse?category=bench', 'bench-menu-icon.svg'],
+]
+
+function ShoppingMenu({ onClose, signedIn = false }) {
   const { openLoginModal, openSignupModal } = useAuthModal()
+  const login = (redirectTo) => {
+    openLoginModal({ redirectTo })
+    onClose()
+  }
+  const row = (to, label) => <Link to={to} onClick={onClose}>{label}</Link>
 
   return (
-    <>
-      <HomeMobileMenuHeader onClose={onClose} onHomeBrandClick={onHomeBrandClick} />
-
-      <div className="home-mobile-menu__actions">
-        <button
-          type="button"
-          className="home-mobile-menu__cta home-mobile-menu__cta--primary"
-          onClick={() => {
-            openLoginModal({ redirectTo: '/listings/new' })
-            onClose()
-          }}
-        >
-          Sell now
-        </button>
-        <button
-          type="button"
-          className="home-mobile-menu__cta home-mobile-menu__cta--secondary"
-          onClick={() => {
+    <nav className="shopping-menu" aria-label="Shopping">
+      <div className="shopping-menu__actions">
+        {row('/browse', 'Buy equipment')}
+        {signedIn ? row('/listings/new', 'Sell now') : (
+          <button type="button" onClick={() => login('/listings/new')}>Sell now</button>
+        )}
+      </div>
+      <h2>Popular categories</h2>
+      <div className="shopping-menu__tiles">
+        {popularCategories.map(([label, to, icon]) => (
+          <Link key={label} to={to} onClick={onClose}>
+            <img src={`/mobile-menu-icons/${icon}`} alt="" />
+            {label}
+          </Link>
+        ))}
+      </div>
+      <h2>Browse equipment</h2>
+      <div className="shopping-menu__group">
+        <details>
+          <summary>All categories</summary>
+          <MobileMenuCategorySection onClose={onClose} />
+          {row('/home-cardio-equipment', 'Home Cardio')}
+          {row('/home-strength-equipment', 'Home Strength')}
+          {row('/commercial-cardio-equipment', 'Commercial Cardio')}
+          {row('/commercial-strength-equipment', 'Commercial Strength')}
+        </details>
+        {row('/home-gym-equipment', 'Home gym equipment')}
+        {row('/commercial-gym-equipment', 'Commercial equipment')}
+      </div>
+      <h2>Check the value</h2>
+      <div className="shopping-menu__group">
+        {row('/brands', 'Browse models by brand')}
+        {row('/valuation', 'Get a valuation')}
+      </div>
+      <h2>Get started</h2>
+      <div className="shopping-menu__group">
+        {row('/buy-used-gym-equipment', 'Buying guide')}
+        {row('/sell-gym-equipment', 'Selling guide')}
+      </div>
+      {!signedIn && (
+        <div className="shopping-menu__auth">
+          <button type="button" onClick={() => {
             openSignupModal({ redirectTo: '/settings' })
             onClose()
-          }}
-        >
-          Sign up
-        </button>
-        <button
-          type="button"
-          className="home-mobile-menu__cta home-mobile-menu__cta--secondary"
-          onClick={() => {
-            openLoginModal({ redirectTo: '/' })
-            onClose()
-          }}
-        >
-          Log in
-        </button>
-      </div>
-
-      <ul className="home-mobile-menu__menu-list home-mobile-menu__menu-list--account">
-        <li>
-          <Link
-            to="/buy-used-gym-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Buy Equipment</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/home-gym-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Home Gym Equipment</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/home-cardio-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Home Cardio</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/home-strength-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Home Strength</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/commercial-gym-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Commercial Equipment</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/commercial-cardio-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Commercial Cardio</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/commercial-strength-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Commercial Strength</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/sell-gym-equipment"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Sell Equipment</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/brands"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Equipment Values</span>
-          </Link>
-        </li>
-        <li>
-          <Link
-            to="/valuation"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <span className="home-mobile-menu__row-label">Equipment Valuator</span>
-          </Link>
-        </li>
-      </ul>
-
-      <MobileMenuCategorySection onClose={onClose} />
-    </>
+          }}>Sign up</button>
+          <button type="button" onClick={() => login('/')}>Log in</button>
+        </div>
+      )}
+    </nav>
   )
 }
 
@@ -252,29 +181,9 @@ function LoggedInMobileMenu({ user, onClose, onSignOut, onHomeBrandClick }) {
     <>
       <HomeMobileMenuHeader onClose={onClose} onHomeBrandClick={onHomeBrandClick} />
 
-      <div className="home-mobile-menu__actions home-mobile-menu__actions--logged-in">
-        <Link
-          to="/listings/new"
-          className="home-mobile-menu__cta home-mobile-menu__cta--primary"
-          onClick={onClose}
-        >
-          Sell now
-        </Link>
-      </div>
-
+      <ShoppingMenu onClose={onClose} signedIn />
       <ul className="home-mobile-menu__menu-list home-mobile-menu__menu-list--account">
-        <li>
-          <Link
-            to="/brands"
-            className="home-mobile-menu__row home-mobile-menu__row--account"
-            onClick={onClose}
-          >
-            <MenuIconSlot variant="account">
-              <span className="home-mobile-menu__icon"><HubOverviewIcon icon="trend" /></span>
-            </MenuIconSlot>
-            <span className="home-mobile-menu__row-label">Equipment Values</span>
-          </Link>
-        </li>
+        <li className="menu-group-label">My account</li>
         {accountLinks.map((item) => (
           <li key={item.to}>
             <Link
@@ -296,10 +205,6 @@ function LoggedInMobileMenu({ user, onClose, onSignOut, onHomeBrandClick }) {
         ))}
       </ul>
 
-      <MobileMenuCategorySection
-        onClose={onClose}
-        headingId="home-mobile-menu-categories-logged-in"
-      />
 
       <div className="home-mobile-menu__footer">
         <button
@@ -359,7 +264,10 @@ function HomeMobileMenu({ open, onClose, onHomeBrandClick }) {
             <p className="home-mobile-menu__loading">Loading…</p>
           </>
         ) : !user ? (
-          <LoggedOutMobileMenu onClose={onClose} onHomeBrandClick={onHomeBrandClick} />
+          <>
+            <HomeMobileMenuHeader onClose={onClose} onHomeBrandClick={onHomeBrandClick} />
+            <ShoppingMenu onClose={onClose} />
+          </>
         ) : (
           <LoggedInMobileMenu
             user={user}

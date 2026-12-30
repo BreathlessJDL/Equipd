@@ -1,3 +1,4 @@
+import { useState } from 'react'
 import { Link } from 'react-router-dom'
 import EquipdLogo from '../EquipdLogo'
 import ProtectedLink from '../auth/ProtectedLink'
@@ -71,6 +72,7 @@ const FOOTER_COLUMNS = [
 ]
 
 function SiteFooter() {
+  const [expanded, setExpanded] = useState({})
   const { openCookieSettings } = useCookieConsent()
 
   return (
@@ -89,6 +91,10 @@ function SiteFooter() {
           <nav className="site-footer__columns" aria-label="Footer">
             {FOOTER_COLUMNS.map((column) => (
               <div key={column.title} className="site-footer__column">
+                {column.title !== 'Company' && <button type="button" className="footer-toggle" aria-expanded={!!expanded[column.title]}
+                  onClick={() => setExpanded(prev => ({...prev,[column.title]:!prev[column.title]}))}>
+                  {column.title}<span aria-hidden="true">{expanded[column.title] ? '−' : '+'}</span>
+                </button>}
                 <h3 className="site-footer__heading">{column.title}</h3>
                 <ul className="site-footer__links">
                   {column.links.map((link) => (

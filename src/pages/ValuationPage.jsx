@@ -866,6 +866,21 @@ function ValuationPage() {
     ? `/browse?brand=${encodeURIComponent(selectedSuggestion.brand)}`
     : '/browse'
 
+  const nextActions = <div className="valuation-page__actions valuation-page__actions--results">
+<Link
+                to={createListingPath}
+                className="valuation-page__link-button valuation-page__link-button--primary"
+              >
+                List on Equipd
+              </Link>
+<Link
+                to={similarBrowsePath}
+                className="valuation-page__link-button valuation-page__link-button--secondary"
+              >
+                Browse similar equipment
+              </Link>
+  </div>
+
   return (
     <div
       className={[
@@ -972,7 +987,7 @@ function ValuationPage() {
                     autoComplete="off"
                   />
                   <p className="valuation-page__hint">
-                    Start typing to see matching products.
+                    Enter a brand or model, or <Link to="/brands">browse models by brand</Link>.
                   </p>
                 </div>
 
@@ -1173,7 +1188,7 @@ function ValuationPage() {
                       <strong>{formatValuationMoney(valuation.estimated_low, currency)}</strong>
                     </div>
                     <div className="valuation-page__range-card valuation-page__range-card--mid">
-                      <span>Mid estimate</span>
+                      <span>Mid</span>
                       <strong>{formatValuationMoney(valuation.estimated_mid, currency)}</strong>
                     </div>
                     <div className="valuation-page__range-card">
@@ -1196,16 +1211,7 @@ function ValuationPage() {
                     ))}
                   </dl>
 
-                  <dl className="valuation-page__glance" aria-label="Valuation summary">
-                    <div className="valuation-page__glance-row">
-                      <dt>Original RRP</dt>
-                      <dd>{formatValuationMoney(valuation.original_base_price, currency)}</dd>
-                    </div>
-                    <div className="valuation-page__glance-row valuation-page__glance-row--emphasis">
-                      <dt>Current estimate</dt>
-                      <dd>{formatValuationMoney(valuation.estimated_mid, currency)}</dd>
-                    </div>
-                  </dl>
+                  {nextActions}
                 </div>
 
                 <div className="valuation-page__results-secondary">
@@ -1232,6 +1238,7 @@ function ValuationPage() {
               </div>
             ) : (
               <div className="valuation-page__insufficient">
+                {nextActions}
                 <p className="valuation-page__panel-lead">
                   {INSUFFICIENT_VALUATION_MESSAGE}
                 </p>
@@ -1240,12 +1247,7 @@ function ValuationPage() {
             )}
 
             <div className="valuation-page__actions valuation-page__actions--results">
-              <Link
-                to={createListingPath}
-                className="valuation-page__link-button valuation-page__link-button--primary"
-              >
-                List on Equipd
-              </Link>
+
               {selectedSlug && valuation.ok ? (
                 <Link
                   to={buildEquipmentProductPagePath(selectedSlug)}
@@ -1254,12 +1256,7 @@ function ValuationPage() {
                   View product information
                 </Link>
               ) : null}
-              <Link
-                to={similarBrowsePath}
-                className="valuation-page__link-button valuation-page__link-button--secondary"
-              >
-                Browse similar equipment
-              </Link>
+
               <button
                 type="button"
                 className="valuation-page__button valuation-page__button--secondary"

@@ -144,7 +144,7 @@ assert(
   'hero stats never use covered',
 )
 assert(
-  buildBrandHeroVisibleTitle('Technogym') === 'Find used Technogym equipment for sale.',
+  buildBrandHeroVisibleTitle('Technogym') === 'Used Technogym equipment',
   'hero title is brand-dynamic',
 )
 assert(!buildBrandHeroVisibleTitle('Horizon Fitness').includes('Life Fitness'), 'does not hardcode Life Fitness')

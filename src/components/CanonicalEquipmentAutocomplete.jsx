@@ -1,3 +1,4 @@
+import { BRAND_REGISTRY, getBrandPagePath } from '../lib/brandCatalogueCore'
 import { useCallback, useEffect, useId, useMemo, useRef, useState } from 'react'
 import {
   getEquipmentProductDisplayName,
@@ -146,6 +147,13 @@ export default function CanonicalEquipmentAutocomplete({
         ready: false,
       }
     }
+    if (id === 'brands-valuator-search' && /^\d{3,}$/.test(trimmed)) {
+      const matches = scopedCatalog.filter(product =>
+        [product.model, product.canonical_product_name].some(field =>
+          String(field || '').split(/[^a-z0-9]+/i).includes(trimmed))
+      ).slice(0, resultLimit)
+      return { matches, hasQuery:true, showNoMatch:!matches.length, ready:true }
+    }
     const resolved = resolveValuationSearchMatches(scopedCatalog, trimmed)
     const matches = (resolved.scoredMatches.length
       ? resolved.scoredMatches.map((entry) => entry.product)
@@ -156,9 +164,13 @@ export default function CanonicalEquipmentAutocomplete({
       showNoMatch: resolved.showNoMatch,
       ready: true,
     }
-  }, [scopedCatalog, catalogFetched, catalogLoading, debouncedQuery, resultLimit])
+  }, [id, scopedCatalog, catalogFetched, catalogLoading, debouncedQuery, resultLimit])
 
   const trimmedValue = String(value || '').trim()
+  const brand = id === 'brands-valuator-search' && searchState.showNoMatch
+    ? BRAND_REGISTRY.find(b => [b.displayName, ...(b.aliases || [])].some(alias =>
+      (trimmedValue.toLowerCase() + ' ').startsWith(alias.toLowerCase() + ' ')))
+    : null
   const showDropdown = open
     && trimmedValue.length >= MIN_CHARS
     && !selectedProduct
@@ -314,6 +326,8 @@ export default function CanonicalEquipmentAutocomplete({
               >
                 Search in the full equipment valuator →
               </button>
+              {id === 'brands-valuator-search' && <a href={brand ? getBrandPagePath(brand.slug) : '/brands#all-brands-title'}
+                onMouseDown={event => event.preventDefault()}>Browse {brand ? brand.displayName + ' models' : 'all brands'}</a>}
             </div>
           ) : null}
 

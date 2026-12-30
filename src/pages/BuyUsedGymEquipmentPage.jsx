@@ -1,3 +1,5 @@
+import { useProfileBrowseLocation } from '../hooks/useProfileBrowseLocation'
+import { nearestCityLinks } from '../lib/nearbyCityLinks'
 import { useEffect, useMemo, useState } from 'react'
 import { Link } from 'react-router-dom'
 import BrandLogo from '../components/BrandLogo'
@@ -320,6 +322,10 @@ function BuySeoSection() {
 }
 
 export default function BuyUsedGymEquipmentPage() {
+  const { latitude, longitude, hasCoordinates } = useProfileBrowseLocation()
+  const nearbyCities = hasCoordinates
+    ? nearestCityLinks(latitude, longitude)
+    : BUY_LOCAL_SHORTCUTS
   const openGraph = useMemo(() => buildBuyUsedGymEquipmentOpenGraph(), [])
   const showHeroArtwork = useMinWidth(768)
   const { openWantedRequest } = useWantedRequest()
@@ -387,7 +393,7 @@ export default function BuyUsedGymEquipmentPage() {
       <JsonLd data={collectionSchema} />
       <FaqPageSchema schema={faqSchema} />
 
-      <header className="buy-page__hero" aria-labelledby="buy-page-title">
+      <header className="buy-page__hero shop-banner" aria-labelledby="buy-page-title">
         <div className="buy-page__visual-rail">
           <div className="buy-page__hero-grid">
             <div className="buy-page__hero-copy">
@@ -438,8 +444,8 @@ export default function BuyUsedGymEquipmentPage() {
           ))}
         </div>
         <div className="buy-shortcuts__local">
-          <a href="#buy-locations-heading">Shop near you</a>
-          {BUY_LOCAL_SHORTCUTS.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
+          <a href="#buy-locations-heading">{hasCoordinates ? 'Shop near you' : 'Shop by city'}</a>
+          {nearbyCities.map(({ to, label }) => <Link key={to} to={to}>{label}</Link>)}
         </div>
       </nav>
 
@@ -457,7 +463,7 @@ export default function BuyUsedGymEquipmentPage() {
               <p className="buy-page__intro-lead">{BUY_LISTINGS_LEAD}</p>
             </header>
             <Link to={BROWSE_PATH} className="buy-page__btn buy-page__btn--secondary">
-              {BUY_LISTINGS_CTA} →
+              See all →
             </Link>
           </div>
 

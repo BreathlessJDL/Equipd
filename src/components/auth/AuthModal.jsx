@@ -12,7 +12,7 @@ function AuthModal() {
   const {
     open,
     mode,
-    redirectTo,
+    offerItem, redirectTo,
     pendingConfirmationEmail,
     closeAuthModal,
     switchAuthModal,
@@ -70,7 +70,7 @@ function AuthModal() {
       : 'auth-modal-signup-heading'
 
   return (
-    <div className="auth-modal" role="presentation">
+    <div className={offerItem && isLogin ? "auth-modal offer-login" : "auth-modal"} role="presentation">
       <button
         type="button"
         className="auth-modal__backdrop"
@@ -96,6 +96,7 @@ function AuthModal() {
         <div className="auth-modal__content">
           {isLogin ? (
             <LoginForm
+              offerItem={offerItem}
               idPrefix="auth-modal-login"
               redirectTo={redirectTo}
               onSuccess={handleAuthSuccess}

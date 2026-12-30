@@ -33,6 +33,7 @@ function CheckIndicator({ selected }) {
 }
 
 function BrowseMobileFilterDrawer({
+  startScreen, activeChips, resultCount,
   open,
   onClose,
   onApply,
@@ -70,7 +71,7 @@ function BrowseMobileFilterDrawer({
   idleSummary = '',
   originFallbackLabel = '',
 }) {
-  const [screen, setScreen] = useState(null)
+  const [screen, setScreen] = useState(startScreen ?? null)
   const [brandSearch, setBrandSearch] = useState('')
   const titleId = useId()
 
@@ -128,12 +129,6 @@ function BrowseMobileFilterDrawer({
     [sortOptions],
   )
 
-  useEffect(() => {
-    if (!open) {
-      setScreen(null)
-      setBrandSearch('')
-    }
-  }, [open])
 
   useEffect(() => {
     if (!open) return undefined
@@ -449,7 +444,7 @@ function BrowseMobileFilterDrawer({
         )}
       </header>
 
-      <div className="browse-mobile-filter__body">{renderScreenContent()}</div>
+      <div className="browse-mobile-filter__body">{isOverview && activeChips?.length > 0 && <div className="filter-selection">{activeChips.map((chip,i) => <span key={i}>{chip.label}</span>)}</div>}{renderScreenContent()}</div>
 
       <footer className="browse-mobile-filter__footer">
         <button
@@ -457,7 +452,7 @@ function BrowseMobileFilterDrawer({
           className="listing-browse__button listing-browse__button--primary browse-mobile-filter__submit"
           onClick={handleShowResults}
         >
-          Show results
+          {resultCount == null ? 'Show results' : 'Show ' + resultCount + (resultCount === '1' ? ' result' : ' results')}
         </button>
       </footer>
     </div>

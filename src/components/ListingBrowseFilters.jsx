@@ -166,20 +166,18 @@ function FilterPill({
 }
 
 function ListingBrowseFilters({
+  activeChips, resultCount,
   categories,
   categoryId,
   categoryIds = [],
-  onCategoryChange,
   onToggleCategoryId,
   onClearCategories,
   condition,
   conditions = [],
-  onConditionChange,
   onToggleCondition,
   onClearConditions,
   brand,
   brands = [],
-  onBrandChange,
   onToggleBrand,
   onClearBrands,
   sort,
@@ -210,6 +208,7 @@ function ListingBrowseFilters({
   const rootId = useId()
   const rootRef = useRef(null)
   const [openMenu, setOpenMenu] = useState(null)
+  const [startScreen, setStartScreen] = useState(null)
   const [mobileOpen, setMobileOpen] = useState(false)
 
   const categoryOptions = buildCategoryFilterOptions(categories)
@@ -510,18 +509,24 @@ function ListingBrowseFilters({
   function renderMobileBar() {
     return (
       <div className="listing-browse__filter-bar listing-browse__filter-bar--mobile">
-        <button
-          type="button"
-          className="listing-browse__mobile-filter-button"
-          aria-expanded={mobileOpen}
-          aria-controls={`${idPrefix}-mobile-panel`}
-          onClick={() => {
-            setMobileOpen((open) => !open)
-            setOpenMenu(null)
-          }}
-        >
-          Filters{panelFilterCount > 0 ? ` (${panelFilterCount})` : ''}
-        </button>
+        {['Category', 'Distance', 'Filters'].map(label => (
+          <button key={label} type="button" className="listing-browse__mobile-filter-button"
+            aria-haspopup="dialog" aria-controls={idPrefix + '-mobile-panel'}
+            onClick={() => {
+              setStartScreen(label === 'Filters' ? null : label.toLowerCase())
+              setMobileOpen(true)
+              setOpenMenu(null)
+            }}>
+            {label === 'Filters' && <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+              <path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2"/><circle cx="12" cy="15" r="2"/>
+            </svg>}
+            {label}{label === 'Filters' && panelFilterCount > 0 ? ' (' + panelFilterCount + ')' : ''}
+          </button>
+        ))}
+        {idPrefix === 'browse' && <div className="browse-mobile-heading">
+          <h2>Available equipment</h2>
+          <button type="button" onClick={() => { setStartScreen('sort'); setMobileOpen(true) }}>{selectedSort.label}</button>
+        </div>}
       </div>
     )
   }
@@ -529,6 +534,8 @@ function ListingBrowseFilters({
   function renderMobileDrawer() {
     return (
       <BrowseMobileFilterDrawer
+        key={mobileOpen ? startScreen || "overview" : "closed"}
+        startScreen={startScreen} activeChips={activeChips} resultCount={resultCount}
         open={mobileOpen}
         onClose={closeMobileDrawer}
         onApply={handleApplyFilters}

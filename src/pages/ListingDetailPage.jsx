@@ -1,3 +1,6 @@
+import { getListingPrimaryImageUrl } from '../lib/listingImages'
+import { formatListingLocationCard } from '../lib/listingLocation'
+import { formatPricePence, getConditionLabel } from '../lib/listings'
 import { isHistoricalQaListingId } from '../../supabase/functions/_shared/historicalQaListings.js'
 import { useEffect, useMemo, useRef, useState, useSyncExternalStore } from 'react'
 import { BuyNow } from '../components/BuyNow'
@@ -325,9 +328,9 @@ function ListingDetailPage() {
     }
   }, [listing?.id, listing?.seller_id, listing?.status, user?.id])
 
-  async function handleMessageSeller() {
+  async function handleMessageSeller(question) {
     if (!listing) return
-    if (!requireAuth(`/listings/${listing.slug}`)) return
+    if (!requireAuth(typeof question === 'string' ? '/messages/draft/' + listing.id + '#collection' : '/listings/' + listing.slug)) return
     if (!user?.id) return
 
     setStartingConversation(true)
@@ -346,7 +349,7 @@ function ListingDetailPage() {
       return
     }
 
-    navigate(path)
+    navigate(path, {state: typeof question === 'string' ? {collectionQuestion:question} : null})
   }
 
   async function reloadOffers() {
@@ -411,6 +414,13 @@ function ListingDetailPage() {
     equipmentProduct,
   )
 
+  const resumeOffer = Boolean(user && listing && location.hash === '#make-offer'
+    && listing.seller_id !== user.id && listing.status === 'active')
+  function closeOffer() {
+    setOfferModalOpen(false)
+    if (resumeOffer) navigate(location.pathname + location.search, {replace:true})
+  }
+
   if (loading) {
     return (
       <section className="page-stub">
@@ -447,7 +457,7 @@ function ListingDetailPage() {
   }
 
   function handleOfferSubmitted(result) {
-    setOfferModalOpen(false)
+    closeOffer()
     setOffers((current) => [result.offer, ...current])
     setSubmittedConversationId(result.conversation?.id ?? null)
     setSubmittedOfferQuantity(result.offer?.quantity ?? 1)
@@ -458,7 +468,7 @@ function ListingDetailPage() {
   // Mount each panel once, under the gallery on desktop or after the specs on mobile.
   const listingNotes = (
     <>
-      <ListingSellerDescription listing={listing} expandedByDefault={desktop} />
+      <ListingSellerDescription listing={listing} expandedByDefault={false} />
       <ListingEquipmentIntelligence listing={listing} equipmentProduct={equipmentProduct} expandedByDefault={desktop} />
     </>
   )
@@ -510,7 +520,11 @@ function ListingDetailPage() {
           type="button"
           className="listing-detail__button listing-detail__button--primary"
           onClick={() => {
-            if (!requireAuth(`/listings/${listing.slug}`)) return
+            if (!requireAuth(location.pathname + location.search + '#make-offer', {
+              title: listing.title, photo: getListingPrimaryImageUrl(listing),
+              meta: [formatListingLocationCard(listing), getConditionLabel(listing.condition)].filter(Boolean).join(' · '),
+              price: formatPricePence(listing.price_pence ?? listing.price),
+            })) return
             setOfferModalOpen(true)
           }}
         >
@@ -617,6 +631,7 @@ function ListingDetailPage() {
           onQuantityValidationError={setQuantityValidationError}
           actions={mobileActions ? null : summaryActions}
           separateFooter={mobileActions}
+          askCollection={canContactSeller && !startingConversation ? () => handleMessageSeller('Can this be dismantled for collection?') : null}
           reportListing={
             canReportListing(listing, user?.id) ? (
               <ReportTrigger
@@ -683,7 +698,7 @@ function ListingDetailPage() {
       />
 
       <MakeOfferModal
-        open={offerModalOpen}
+        open={offerModalOpen || resumeOffer}
         listing={listing}
         user={user}
         buyerHasPendingOffer={buyerHasPendingOffer}
@@ -702,7 +717,7 @@ function ListingDetailPage() {
             clampOfferQuantity(current, availableQuantity),
           )
         }}
-        onClose={() => setOfferModalOpen(false)}
+        onClose={closeOffer}
         onSubmitted={handleOfferSubmitted}
       />
 

@@ -222,7 +222,7 @@ assert(pageJsx.includes('<picture>'), 'journey images use picture element')
 assert(pageJsx.includes(`to={VALUATION_PATH}`), 'valuation CTAs present lower on page')
 assert(pageJsx.includes('buy-page__seo'), 'combined SEO section present')
 assert(pageJsx.includes('buy-page--marketplace-hub'), 'marketplace hub modifier')
-assert(pageJsx.includes('<header className="buy-page__hero"'), 'semantic hero header')
+assert(pageJsx.includes('<header className="buy-page__hero shop-banner"'), 'semantic hero header')
 assert(!/Product schema|@type:\s*['"]Product['"]/.test(pageJsx), 'no Product schema on page')
 assert(!pageJsx.includes('Seller Service Fee'), 'no seller fee in page source')
 

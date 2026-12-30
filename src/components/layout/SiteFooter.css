@@ -184,3 +184,10 @@
     gap: 0.5rem;
   }
 }
+.footer-toggle {display:none;}
+@media (max-width:767px){
+ .site-footer .site-footer__columns {display:block;}
+ .site-footer .footer-toggle {display:flex;width:100%;justify-content:space-between;padding:15px 0;font:inherit;font-weight:600;color:inherit;border:none;border-bottom:1px solid #dce3eb;background:none;}
+ .footer-toggle + h3, .footer-toggle[aria-expanded=false] ~ ul.site-footer__links {display:none;}
+ .site-footer__column:last-child {padding-top:18px;}
+}

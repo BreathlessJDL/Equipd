@@ -1,5 +1,5 @@
 import { useCallback, useEffect, useLayoutEffect, useMemo, useRef, useState } from 'react'
-import { Link, useNavigate, useParams } from 'react-router-dom'
+import { Link, useLocation, useNavigate, useParams } from 'react-router-dom'
 import '../components/Messages.css'
 import '../components/messages/MessageOfferCard.css'
 import ConversationListItem from '../components/messages/ConversationListItem'
@@ -98,7 +98,15 @@ function MessagesPage() {
   const [conversations, setConversations] = useState([])
   const [selectedConversation, setSelectedConversation] = useState(null)
   const [messages, setMessages] = useState([])
-  const [messageBody, setMessageBody] = useState('')
+  const { state, hash } = useLocation()
+  const [draft, setDraft] = useState(() => ({
+    thread: threadRouteKey,
+    text: draftListingId && hash === '#collection' ? 'Can this be dismantled for collection?' : state?.collectionQuestion || '',
+  }))
+  const messageBody = draft.thread === threadRouteKey ? draft.text : ''
+  function setMessageBody(text) {
+    setDraft({ thread: threadRouteKey, text })
+  }
   const [pendingImages, setPendingImages] = useState([])
   const [selectionError, setSelectionError] = useState('')
   const [attachmentLightbox, setAttachmentLightbox] = useState(null)
@@ -840,6 +848,7 @@ function MessagesPage() {
         <p className="messages-page__lead">Your conversations about listings.</p>
       </header>
 
+      {!isThreadOpen && !loadingConversations && !listError && !conversations.length ? renderConversationList() : (
       <div
         className={`messages-page__layout${
           isThreadOpen ? ' messages-page__layout--thread-open' : ''
@@ -956,7 +965,7 @@ function MessagesPage() {
             </>
           ) : null}
         </section>
-      </div>
+      </div>)}
     </section>
   )
 }

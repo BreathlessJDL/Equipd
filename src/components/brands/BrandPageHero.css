@@ -530,3 +530,19 @@
     }
   }
 }
+header.brand-page-hero {background:white;border:1px solid #f0d9c8;box-shadow:inset 0 -7px #ffebda;border-radius:22px;padding:36px 5%;min-height:330px;}
+.brand-page-hero .brand-page-hero__aside {background:#fff2e6;border:0;padding:20px;border-radius:18px;}
+.brand-page-hero .brand-page-hero__eyebrow {font:700 29px/1.25 Caveat,cursive;letter-spacing:0;color:#cd490a;text-transform:none;}
+.brand-page-hero .brand-page-hero__title {font:700 clamp(30px,3.3vw,50px)/1.2 "Libre Baskerville",Georgia,serif;letter-spacing:-.045em;text-wrap:balance;}
+.brand-page-hero .brand-page-hero__lede {font-size:16px;}
+.brand-page-hero .brand-page-hero__logo-wrap {margin:0 0 22px;}
+.brand-page-hero .brand-page-hero__cta {min-height:42px;border-radius:12px;}
+.brand-page-hero .brand-page-hero__cta--primary {background:#cb4806;color:white;}
+@media(min-width:768px){.brand-page-hero .brand-page-hero__stat-icon {display:none;}}
+@media(max-width:767px){
+  header.brand-page-hero {padding:24px 16px;}
+  .brand-page-hero .brand-page-hero__lede {display:none;}
+  .brand-page-hero .brand-page-hero__eyebrow {font-size:23px;}
+  .brand-page-hero .brand-page-hero__title {font-size:clamp(25px,7.4vw,30px);}
+  .brand-page-hero .brand-page-hero__aside {padding:14px;}
+}

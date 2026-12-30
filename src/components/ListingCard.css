@@ -605,3 +605,15 @@
     gap: 14px 10px;
   }
 }
+@media(max-width: 760px) {
+  .listing-card--grid .listing-card__title {min-height:2.6em;line-height:1.3;}
+  .listing-card--grid :is(.listing-card__condition,.listing-card__location,.listing-card__location-text),
+  .listing-card--grid .listing-card__price-stack.buyer-protection-price--compact :is(.buyer-protection-price__total,.buyer-protection-price__total-incl) {font-size:12px;}
+}
+@media(max-width:767px){
+ .listing-card--grid .listing-save-button::before {position:absolute;content:"";inset:-7px;}
+}
+@media(max-width:767px) {
+ .listing-browse .listing-card--grid .listing-card__media {aspect-ratio:1.04;}
+ .listing-browse .listing-browse__grid {gap:16px 12px;}
+}

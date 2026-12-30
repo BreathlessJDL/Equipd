@@ -218,3 +218,8 @@
   height: 1px;
   background: var(--color-border);
 }
+.page-stub.login-page {width:min(100%, 460px);margin:clamp(16px,6vh,72px) auto;padding:24px;background:white;border-radius:18px;}
+.login-page .auth-form__footer {margin-top:24px;border-top:1px solid #dde4ed;padding-top:20px;text-align:center;}
+@media(min-width:768px) {
+ .page-stub.signup-page {width:min(100%,460px);margin:clamp(16px,6vh,72px) auto;padding:24px;background:white;border-radius:18px;}
+}

@@ -1,3 +1,4 @@
+import ListingPhoto from '../ListingPhoto'
 import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import '../AuthForm.css'
@@ -7,6 +8,7 @@ import { isSupabaseConfigured, supabase } from '../../lib/supabase'
 import GoogleAuthButton from './GoogleAuthButton'
 
 function LoginForm({
+  offerItem,
   idPrefix = 'login',
   redirectTo = '/',
   onSuccess,
@@ -60,9 +62,19 @@ function LoginForm({
       {!compact ? (
         <>
           <h2 className="auth-form__heading" id={`${idPrefix}-heading`}>
-            Log in
+            {offerItem ? 'Log in to make an offer' : 'Log in'}
           </h2>
-          <p className="auth-form__lead">Sign in with your Equipd account.</p>
+          {offerItem ? <>
+            <div className="offer-login__item">
+              {offerItem.photo && <ListingPhoto url={offerItem.photo} alt={offerItem.title} widths={[160,240]} sizes="80px" loading="eager" />}
+              <div>
+                <strong>{offerItem.title}</strong>
+                {offerItem.meta && <small>{offerItem.meta}</small>}
+                <span>{offerItem.price}</span>
+              </div>
+            </div>
+            <p className="auth-form__lead">You’ll return to this item after signing in.</p>
+          </> : <p className="auth-form__lead">Sign in with your Equipd account.</p>}
         </>
       ) : null}
 
@@ -74,7 +86,7 @@ function LoginForm({
 
       <GoogleAuthButton postAuthRedirect={redirectTo} disabled={submitting} />
       <div className="auth-form__divider" aria-hidden="true">
-        or
+        {offerItem ? 'or use your email' : 'or'}
       </div>
 
       <form className="auth-form auth-form--modal" onSubmit={handleSubmit} aria-labelledby={`${idPrefix}-heading`}>
@@ -136,13 +148,13 @@ function LoginForm({
         ) : null}
 
         <button className="auth-form__button" type="submit" disabled={submitting}>
-          {submitting ? 'Signing in…' : 'Log in'}
+          {submitting ? 'Signing in…' : offerItem ? 'Log in and continue' : 'Log in'}
         </button>
       </form>
 
       {showSwitchLink ? (
         <p className="auth-form__footer">
-          Don&apos;t have an account?{' '}
+          {offerItem ? 'New to Equipd? ' : "Don't have an account? "}
           {onSwitchToSignup ? (
             <button type="button" className="auth-form__switch-link" onClick={onSwitchToSignup}>
               Sign up

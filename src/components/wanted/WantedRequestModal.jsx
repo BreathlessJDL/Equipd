@@ -672,7 +672,7 @@ function WantedRequestModal({ open, draft, onClose }) {
 
               <div className="wanted-request-modal__field">
                 <label className="wanted-request-modal__label" htmlFor={fieldIds.location}>
-                  Location
+                  City or postcode
                 </label>
                 <WantedLocationInput
                   id={fieldIds.location}
@@ -703,6 +703,8 @@ function WantedRequestModal({ open, draft, onClose }) {
                 </div>
               </fieldset>
 
+              <details open={errors.maximumBudget ? true : undefined}>
+                <summary style={{cursor:'pointer',fontWeight:600}}>Budget, condition and notes (optional)</summary>
               <div className="wanted-request-modal__field">
                 <label className="wanted-request-modal__label" htmlFor={fieldIds.budget}>
                   Maximum budget <span className="wanted-request-modal__optional">(optional)</span>
@@ -761,6 +763,7 @@ function WantedRequestModal({ open, draft, onClose }) {
                 />
               </div>
 
+              </details>
               <div className="wanted-request-modal__field">
                 <label className="wanted-request-modal__label" htmlFor={fieldIds.email}>
                   Email address
@@ -782,10 +785,6 @@ function WantedRequestModal({ open, draft, onClose }) {
                 ) : null}
               </div>
 
-              <div className="wanted-request-modal__info" role="note">
-                We&apos;ll notify you when matching equipment becomes available.
-              </div>
-
               <label className="wanted-request-modal__checkbox" htmlFor={fieldIds.alert}>
                 <input
                   id={fieldIds.alert}
@@ -793,7 +792,7 @@ function WantedRequestModal({ open, draft, onClose }) {
                   checked={saveAsAlert}
                   onChange={(event) => setSaveAsAlert(event.target.checked)}
                 />
-                <span>Also save this as an alert for new listings</span>
+                <span>Save this search and alert me when matching listings appear</span>
               </label>
 
               {submitError ? (

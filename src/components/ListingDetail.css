@@ -1119,3 +1119,20 @@
     flex: 1 1 auto;
   }
 }
+.seller-preview {display:block;overflow:hidden;text-overflow:ellipsis;white-space:nowrap;color:#52677e;font-size:14px;font-weight:400;margin-top:6px;}
+details[open] .seller-preview {display:none;}
+.listing-summary > details.listing-summary__section--fulfilment {
+ background:#fff;border:1px solid #dbe2ea;border-radius:16px;padding:0 18px;margin:16px 0;
+}
+.listing-summary > details.listing-summary__section--fulfilment[open] {padding-bottom:18px;}
+.listing-summary__section--fulfilment .listing-summary__fulfilment-list {gap:16px;margin:0;padding:0;}
+.listing-summary__section--fulfilment .listing-summary__fulfilment-option {background:transparent;border:0;padding:0;}
+.listing-summary__section--fulfilment .listing-summary__fulfilment-title {font-size:15px;}
+.listing-summary__section--fulfilment .listing-summary__fulfilment-description {font-size:13px;line-height:1.5;margin-top:10px;}
+.ask-collection {display:block;width:100%;min-height:46px;margin-top:14px;background:#fff0e4;color:#943908;border:1px solid #f6d3b9;border-radius:12px;padding:10px;cursor:pointer;text-align:center;font:inherit;font-weight:650;font-size:14px;}
+.ask-collection:hover {background:#ffe1c8;}
+.listing-detail__hero details:not([open]) .seller-preview {margin-top:12px;}
+@media(max-width:767px){
+  .listing-detail .listing-gallery__main-image {max-height:clamp(205px,calc(100svh - 450px),490px);object-fit:contain;}
+  .listing-detail:has(.listing-detail__mobile-actions > :nth-child(3)) .listing-gallery__main-image {max-height:clamp(195px,calc(100svh - 505px),435px);}
+}

@@ -908,3 +908,5 @@
   border-color: var(--color-orange);
   background: color-mix(in srgb, var(--color-orange) 6%, white);
 }
+.brand-page__section-head.brand-page__section-head--marketplace {display:flex;flex-flow:row wrap;align-items:center;justify-content:space-between;gap:10px;}
+.brand-page__section-head--marketplace select {font:inherit;font-size:14px;}

@@ -202,7 +202,7 @@ export function buildBrandPageStats({
 
 export function buildBrandHeroVisibleTitle(brandDisplayName) {
   const name = String(brandDisplayName || '').trim() || 'brand'
-  return `Find used ${name} equipment for sale.`
+  return `Used ${name} equipment`
 }
 
 export function buildBrandHeroStats({

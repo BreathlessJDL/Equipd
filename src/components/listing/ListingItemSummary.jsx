@@ -65,6 +65,7 @@ function ListingItemSummary({
   seller,
   equipmentProduct = null,
   actions = null,
+  askCollection,
   separateFooter = false,
   reportListing = null,
   buyerProfile = null,
@@ -257,7 +258,8 @@ function ListingItemSummary({
                   <FulfilmentOptionIcon optionId={option.id} />
                 </span>
                 <div className="listing-summary__fulfilment-copy">
-                  <p className="listing-summary__fulfilment-title">{option.title}</p>
+                  <p className="listing-summary__fulfilment-title">{option.id === 'collection' && locationLabel && !option.disabled
+                    ? locationLabel : option.title}</p>
                   {option.disabled && option.disabledReason ? (
                     <p className="listing-summary__fulfilment-description listing-summary__fulfilment-description--muted">
                       {option.disabledReason}
@@ -269,6 +271,8 @@ function ListingItemSummary({
               </li>
             ))}
           </ul>
+          {askCollection && deliveryOptions.some(o => o.id === 'collection' && !o.disabled) &&
+            <button type="button" onClick={askCollection} className="ask-collection">Ask if it can be dismantled</button>}
         </details>
       ) : null}
 

@@ -155,6 +155,8 @@ function BrowsePage() {
           )}
 
           <ListingBrowseFilters
+            activeChips={browse.activeChips}
+            resultCount={loading || error ? null : listings.length + (hasMore ? "+" : "")}
             idPrefix="browse"
             categories={categories}
             categoryId={browse.categoryId}

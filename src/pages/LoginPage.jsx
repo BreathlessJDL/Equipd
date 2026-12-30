@@ -16,7 +16,7 @@ function LoginPage() {
   }
 
   return (
-    <section className="page-stub">
+    <section className="page-stub login-page">
       <LoginForm redirectTo={redirectTo} onSuccess={handleSuccess} />
     </section>
   )

@@ -1,7 +1,9 @@
 import { useCallback, useEffect, useId, useRef, useState } from 'react'
+import { Link } from 'react-router-dom'
 import HomeHero from './HomeHero'
 import HomeHeroImageSlide from './HomeHeroImageSlide'
 import {
+  COAT_RACK_HERO_BANNER,
   HOME_HERO_MOBILE_MEDIA,
   HOME_HERO_ROTATE_MS,
   HOME_HERO_TRANSITION_MS,
@@ -139,6 +141,31 @@ function isEditableTarget(target) {
   return tag === 'INPUT' || tag === 'TEXTAREA' || tag === 'SELECT' || target.isContentEditable
 }
 
+const campaigns = {
+  'home-gym': ['Shop on Equipd', 'More gym for less.', 'Browse pre-owned equipment.'],
+  'coat-rack': ['Sell on Equipd', 'Still a coat rack?', 'Turn it into cash.'],
+  valuation: ['Equipment values', 'What’s it worth?', 'Get a resale estimate.'],
+  cardio: ['Explore cardio', 'Bring it indoors.', 'Train whatever the weather.'],
+}
+
+function DesktopCampaign({slide, priority}) {
+  const [tag, title, copy] = campaigns[slide.id]
+  const banner = slide.banner || COAT_RACK_HERO_BANNER
+  return (
+    <div className={"desktop-campaign desktop-campaign--" + slide.id}>
+      <div>
+        <span>{tag}</span>
+        <h2>{title}</h2>
+        <p>{copy}</p>
+        <Link to={banner.href}>{banner.mobileLabel || banner.label}</Link>
+      </div>
+      <div className="desktop-campaign__art">
+        <img className="home-hero__image" src={'/design-reference/desktop-' + slide.id + '.webp'} width={banner.width} height={banner.height} alt="" fetchPriority={priority ? 'high' : 'low'} />
+      </div>
+    </div>
+  )
+}
+
 function HomeHeroCarousel({ isLoggedIn = false }) {
   return <HeroSlides key={isLoggedIn ? 'member' : 'guest'} isLoggedIn={isLoggedIn} />
 }
@@ -151,7 +178,7 @@ function HeroSlides({ isLoggedIn }) {
   const [index, setIndex] = useState(0)
   const [paused, setPaused] = useState(false)
   const [reduceMotion, setReduceMotion] = useState(false)
-  const [isMobileHero, setIsMobileHero] = useState(false)
+  const [isMobileHero, setIsMobileHero] = useState(() => typeof window !== 'undefined' && window.matchMedia(HOME_HERO_MOBILE_MEDIA).matches)
 
   useEffect(() => {
     if (typeof window === 'undefined' || typeof window.matchMedia !== 'function') return undefined
@@ -283,10 +310,11 @@ function HeroSlides({ isLoggedIn }) {
                 aria-hidden={active ? undefined : true}
                 inert={active ? undefined : true}
               >
-                {slide.type === 'coat-rack' ? (
+                {!isMobileHero && <DesktopCampaign slide={slide} priority={priority} />}
+                {isMobileHero && slide.type === 'coat-rack' ? (
                   <HomeHero mobile={isMobileHero} priority={priority && active} />
                 ) : null}
-                {slide.type === 'image-cta' ? (
+                {isMobileHero && slide.type === 'image-cta' ? (
                   <HomeHeroImageSlide
                     banner={slide.banner}
                     mobile={isMobileHero}

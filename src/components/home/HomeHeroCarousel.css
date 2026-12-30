@@ -226,3 +226,37 @@
     display: none;
   }
 }
+
+.home-hero-carousel .home-hero-carousel__dots {gap:0;bottom:0}
+.home-hero-carousel .home-hero-carousel__dot[role=tab] {
+  width:32px;height:32px;background:transparent;display:grid;place-items:center;transform:none
+}
+.home-hero-carousel__dot::before {content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px #66768a}
+.home-hero-carousel__dot[aria-selected=true]::before {background:#ea5915;box-shadow:none}
+@media(min-width:768px){
+  .home-hero-carousel__stage {height:clamp(300px,24vw,390px);aspect-ratio:auto}
+}
+.desktop-campaign{display:flex;align-items:center;justify-content:space-between;padding:0 14%;height:100%;background:#fff8ef;color:#10243b}
+.desktop-campaign span{font:700 clamp(24px,2vw,32px) Caveat,cursive;color:#bf440b}
+.desktop-campaign h2{font:700 clamp(30px,3.3vw,56px)/1.2 "Libre Baskerville",Georgia,serif;letter-spacing:-.045em;margin:6px 0}
+.desktop-campaign p{font-size:clamp(16px,1.35vw,21px);margin:0 0 20px}
+.desktop-campaign a{display:inline-flex;border-radius:30px;padding:13px 25px;color:white;background:#c8480b;text-decoration:none;font-weight:650}
+.desktop-campaign a:hover{background:#a43a0a}
+.desktop-campaign {position:relative;overflow:hidden;padding-inline:12%;isolation:isolate;}
+.desktop-campaign>div:first-child {max-width:51%;}
+.desktop-campaign__art {position:absolute;inset:0 0 0 auto;width:54%;overflow:hidden;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 36%);}
+.desktop-campaign__art img {position:absolute;right:0;top:0;height:100%;width:100%;object-fit:cover;object-position:right;max-width:none;}
+.desktop-campaign--valuation .desktop-campaign__art,.desktop-campaign--coat-rack .desktop-campaign__art {width:48%;}
+.desktop-campaign--valuation .desktop-campaign__art img {object-position:88% center;}
+.desktop-campaign--coat-rack .desktop-campaign__art img {object-position:91% center;}
+.desktop-campaign--cardio .desktop-campaign__art {width:42%;}
+@media(min-width:1550px) {
+ .desktop-campaign__art {max-width:960px}
+ .desktop-campaign--cardio .desktop-campaign__art {max-width:720px;}
+}
+@media(min-width:768px) and (max-width:1200px) {
+ .desktop-campaign--valuation .desktop-campaign__art img {object-fit:fill;width:287%;height:auto;right:-51%;top:50%;transform:translateY(-50%);}
+ .desktop-campaign--valuation .desktop-campaign__art {mask-image:linear-gradient(to right,transparent,#000 16%);}
+}
+.desktop-campaign--cardio .desktop-campaign__art {width:min(38%,640px);}
+.desktop-campaign--valuation .desktop-campaign__art {max-width:860px;}

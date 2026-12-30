@@ -736,3 +736,13 @@
     font-size: max(16px, 1rem);
   }
 }
+@media(min-width:961px) and (max-width:1279px) {
+ .home-header .home-header__bar {grid-template-columns:auto minmax(0,1fr);grid-template-areas:'brand search' 'nav nav';gap:8px;padding:8px 0;}
+ .home-header .home-header__nav {justify-content:center;}
+ .home-header .home-header__search {max-width:none;}
+}
+.home-mobile-menu .home-mobile-menu__actions {grid-template-columns:repeat(2,minmax(0,1fr));}
+.home-mobile-menu .home-mobile-menu__actions a {text-decoration:none;display:flex;align-items:center;justify-content:center;}
+@media(max-width:960px){
+ .global-site-header.compact-nav .category-text-nav:not(:focus-within) {display:none;}
+}

@@ -7,17 +7,17 @@ import { EmptyState, ErrorState } from '../ui/UiState'
 /** Widest grid shows four across; the rest can lazy-load. */
 const ABOVE_FOLD_CARD_COUNT = 4
 
-function HomeRecentListings({ listings, loading, error }) {
+function HomeRecentListings({ listings, loading, error, title = 'Recently added', href = '/browse', id = 'home_recent' }) {
   return (
-    <section className="home-recent" aria-labelledby="home-recent-title">
+    <section className="home-recent" aria-labelledby={id}>
       <div className="home-section__inner">
         <div className="home-section__header home-section__header--row">
           <div>
-            <h2 id="home-recent-title" className="home-section__title">
-              Recently Added
+            <h2 id={id} className="home-section__title">
+              {title}
             </h2>
           </div>
-          <Link to="/browse" className="home-section__link">
+          <Link to={href} className="home-section__link">
             View all &gt;
           </Link>
         </div>
@@ -36,8 +36,8 @@ function HomeRecentListings({ listings, loading, error }) {
 
         {listings.length > 0 ? (
           <ListingAnalyticsList
-            itemListId="home_recent"
-            itemListName="Recently Added"
+            itemListId={id}
+            itemListName={title}
             listings={listings}
           >
             <div className="home-listing-grid">
@@ -46,7 +46,6 @@ function HomeRecentListings({ listings, loading, error }) {
                   key={listing.id}
                   listing={listing}
                   variant="home"
-                  showNewBadge
                   imagePriority={index < ABOVE_FOLD_CARD_COUNT}
                 />
               ))}
