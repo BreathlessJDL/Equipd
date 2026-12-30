@@ -1,34 +1,139 @@
-import { useEffect, useRef, useState } from 'react'
+import { useEffect, useState } from 'react'
 import { Link } from 'react-router-dom'
 import { supabase } from '../lib/supabase'
 import { STRIPE_SETUP_SETTINGS_PATH } from '../lib/stripeConnectOnboarding'
 import { calculateBuyerCheckoutTotals, formatBuyerProtectionPricePence as money } from '../lib/buyerProtection'
 import { getAvailableFulfilmentMethods, FULFILMENT_METHOD_LABELS } from '../lib/fulfilmentMethods'
-import './BuyNow.css'
+import { BuyNowPanel, PanelTitle } from './BuyNowPanel'
 
 async function purchase(action, id, options = {}) {
   const { data, error } = await supabase.functions.invoke('buy-now', { body: { action, id, ...options } })
-  if (error || !data) throw new Error('Check My Hub for your order before trying again.')
+  if (error || !data) throw new Error('We couldn’t confirm that change. Check My Hub before trying again.')
   return data
 }
 
-export function BuyNow({ listing, owner, buyerProfile, requireAuth }) {
-  const [status, setStatus] = useState(null)
-  const [busy, setBusy] = useState(false)
-  const [error, setError] = useState('')
-  const dialog = useRef(null)
-  const id = listing.id
-  const price = listing.price_pence
-  const { buyerTotalPence, buyerProtectionFeePence, sellerNetPence } = calculateBuyerCheckoutTotals(price)
+export function HubPayoutPrompt({ listings }) {
+  return listings.some(isSingleItem) ? <PayoutPrompt /> : null
+}
+
+function isSingleItem(listing) {
+  return listing.status === 'active' && listing.source !== 'import' && listing.quantity_total === 1
+}
+
+export function PayoutPrompt({ published = false }) {
+  return <section className={'bn-prompt' + (published ? ' bn-compact' : '')}>
+    <div>
+      <span className="bn-label">Seller payouts</span>
+      <h3>Give buyers the option to buy now</h3>
+      <p>Set up payouts with Stripe, then switch on Buy Now for eligible items in My Listings. Offers stay open.</p>
+    </div>
+    <Link className="bn-primary" to={STRIPE_SETUP_SETTINGS_PATH}>Set up payouts <span aria-hidden="true">→</span></Link>
+  </section>
+}
+
+async function readStatus(id) {
+  const {data,error} = await supabase.rpc('buy_now_status', { p_listing:id })
+  if (error || !data) throw new Error('Selling options are temporarily unavailable. Please try again.')
+  return data
+}
+
+export function PublishedPayoutPrompt({ listing }) {
+  const [show, setShow] = useState(false)
   useEffect(() => {
     let active = true
-    supabase.rpc('buy_now_status', { p_listing: id }).then(({ data }) => {
-      if (active) setStatus(data)
-    })
+    if (isSingleItem(listing)) readStatus(listing.id).then(status => {
+      if (active) setShow(status.onboarded === false && status.strikes < 3)
+    }).catch(() => {})
     return () => { active = false }
-  }, [id, owner, price])
-  if (!status || (!owner && !status.available)) return null
-  const methods = getAvailableFulfilmentMethods(listing, { buyerProfile, forBuyerSelection: true })
+  }, [listing])
+  return show ? <PayoutPrompt published /> : null
+}
+
+function SellingChoices({ listing, status, net }) {
+  const [both, setBoth] = useState(status.available)
+  const restricted = status.strikes >= 3
+  const multi = listing.quantity_total > 1
+  return <>
+    <fieldset className="bn-options">
+      <legend>How can buyers purchase?</legend>
+      <label><input name="sale" type="radio" value="offers" checked={!both} onChange={() => setBoth(false)} />Offers only</label>
+      <label><input name="sale" type="radio" value="both" checked={both} disabled={!status.eligible} onChange={() => setBoth(true)} />Buy Now + offers</label>
+    </fieldset>
+    {restricted ? <p className="bn-note">Buy Now is disabled after three seller cancellations. You can still accept offers.</p>
+      : multi ? <p className="bn-note">Buy Now is available for single items only. You can still take offers for this listing.</p>
+      : !status.onboarded ? <div className="bn-note">Connect your payout account before enabling Buy Now.
+        <Link className="bn-primary" to={STRIPE_SETUP_SETTINGS_PATH}>Set up payouts with Stripe →</Link></div>
+      : !status.eligible ? <p className="bn-note">Check that this is an active, single-item listing with a photo and completed payout setup.</p>
+      : <>
+        <div className="bn-row bn-total"><span>You receive <small>After the 2% fee at full price</small></span><strong>{money(net)}</strong></div>
+        {status.enabled && !status.available && <p className="bn-note">Choose Buy Now + offers and reconfirm availability to resume Buy Now.</p>}
+        <div className="bn-note">
+          <strong>Confirm within 24 hours</strong>
+          Buyers can order at your asking price. A missed deadline releases the hold and pauses Buy Now on this item.
+          <p>Seller cancellations · {status.strikes} of 3</p>
+          Three cancellations disable Buy Now across your account. No cancellation fee.
+        </div>
+        {both && <label className="bn-consent"><input type="checkbox" name="consent" />I confirm this item is available at the listed price, including any seller delivery I offer.</label>}
+      </>}
+  </>
+}
+
+function PurchaseChoices({ listing, buyerProfile, totals, busy }) {
+  const methods = getAvailableFulfilmentMethods(listing, { buyerProfile, forBuyerSelection:true })
+  const [choice, setChoice] = useState('')
+  const selected = methods.length === 1 ? methods[0] : choice
+  return <>
+    <div className="bn-prices">
+      <div className="bn-row">Asking price <span>{money(listing.price_pence)}</span></div>
+      <div className="bn-row">Buyer Protection <span>{money(totals.buyerProtectionFeePence)}</span></div>
+      <div className="bn-row bn-total">Card hold <strong>{money(totals.buyerTotalPence)}</strong></div>
+    </div>
+    {methods.length ? <fieldset className="bn-options"><legend>How will you get it?</legend>
+      {methods.map(method => <label key={method}><input name="method" type="radio" required
+        checked={selected === method} onChange={() => setChoice(method)} value={method} />
+        {method === 'buyer_courier' ? 'Arrange my own courier' : FULFILMENT_METHOD_LABELS[method]}</label>)}
+    </fieldset> : <p>No eligible collection or delivery option. Check your location or message the seller.</p>}
+    {selected === 'buyer_courier' && <small>You book and pay for your own courier separately.</small>}
+    {selected === 'seller_delivery' && <small>Seller delivery is included in the asking price.</small>}
+    <div className="bn-note"><strong>When will I be charged?</strong>
+      Your bank reserves the total. We charge you only if the seller confirms within 24 hours. Otherwise we release the hold. Your bank may take a few days to update your balance.</div>
+    <button className="bn-primary" disabled={busy || !methods.length}>{busy ? 'Opening checkout…' : 'Continue to Stripe'}</button>
+  </>
+}
+
+export function BuyNow({ listing, owner, buyerProfile, requireAuth, manage = false }) {
+  const [status, setStatus] = useState(null)
+  const [open, setOpen] = useState(false)
+  const [busy, setBusy] = useState(false)
+  const [error, setError] = useState('')
+  const id = listing.id
+  const price = listing.price_pence
+  const totals = calculateBuyerCheckoutTotals(price)
+  useEffect(() => {
+    if (manage) return
+    let active = true
+    readStatus(id).then(data => { if (active) setStatus(data) }).catch(() => {})
+    return () => { active = false }
+  }, [id, owner, price, manage])
+
+  if (!manage && (!status || (!owner && !status.available))) return null
+
+  async function show() {
+    if (!owner && !requireAuth('/listings/' + listing.slug)) return
+    setError('')
+    if (manage) {
+      setBusy(true)
+      try {
+        const data = await readStatus(id)
+        if (typeof data.eligible !== 'boolean') throw new Error('Only the listing owner can change selling options.')
+        setStatus(data)
+      } catch (e) {
+        setError(e.message)
+        return
+      } finally { setBusy(false) }
+    }
+    setOpen(true)
+  }
 
   async function submit(event) {
     event.preventDefault()
@@ -43,7 +148,7 @@ export function BuyNow({ listing, owner, buyerProfile, requireAuth }) {
         const result = await supabase.rpc('set_buy_now', { p_listing: id, p_enable: enable, p_price: price })
         if (result.error) throw new Error('Check your price, availability and Stripe payout setup.')
         setStatus({ ...status, enabled: enable, available: enable })
-        dialog.current.close()
+        setOpen(false)
       } else {
         const { url } = await purchase('start', id, { method: form.get('method'), price })
         if (new URL(url).origin !== 'https://checkout.stripe.com') throw new Error('Check your checkout in My Hub.')
@@ -57,47 +162,33 @@ export function BuyNow({ listing, owner, buyerProfile, requireAuth }) {
   }
 
   return <>
-    <button type="button" className={'buy-now-trigger listing-detail__button listing-detail__button--' + (owner ? 'secondary' : 'primary')}
-      onClick={() => {
-        if (!owner && !requireAuth('/listings/' + listing.slug)) return
-        setError('')
-        dialog.current.querySelector('form').reset()
-        dialog.current.showModal()
-      }}>
-      {owner ? 'Selling options · ' + (status.available ? 'Buy Now + offers' : 'Offers only') : 'Buy Now · ' + money(buyerTotalPence)}
+    <button type="button" disabled={busy} aria-haspopup="dialog"
+      className={manage ? 'bn-manage' : 'buy-now-trigger listing-detail__button listing-detail__button--' + (owner ? 'secondary' : 'primary')}
+      onClick={show}>
+      {manage ? (busy ? 'Checking…' : 'Buy Now options' + (status ? (status.available ? ' · On' : ' · Off') : ''))
+        : owner ? 'Selling options · ' + (status.available ? 'Buy Now + offers' : 'Offers only') : 'Buy Now · ' + money(totals.buyerTotalPence)}
     </button>
-    <dialog ref={dialog} className="buy-now-dialog" aria-labelledby="purchase-heading">
-      <form className="buy-now" onSubmit={submit}>
-        <h2 id="purchase-heading">{owner ? 'Selling options' : 'Buy Now'}</h2>
-        <strong>{listing.title}</strong>
-        {owner ? <>
-          <label><input name="sale" type="radio" value="offers" defaultChecked={!status.available} /> Offers only</label>
-          <label><input name="sale" type="radio" value="both" defaultChecked={status.available} disabled={!status.eligible} /> Buy Now + offers</label>
-          {!status.onboarded && <Link to={STRIPE_SETUP_SETTINGS_PATH}>Complete Stripe payout setup to enable Buy Now</Link>}
-          {status.strikes >= 3 ? <p>Buy Now disabled after three cancellations. You can still accept offers.</p>
-            : !status.eligible ? <p>Buy Now requires an active, single-item listing with a photo and completed payout setup.</p>
-            : <>
-              <p>You receive {money(sellerNetPence)} after the 2% seller fee on a full-price sale.</p>
-              <p>Buyers can order immediately. Confirm within 24 hours and remove the listing if sold elsewhere. A missed deadline pauses Buy Now. Three seller cancellations disable it. No cancellation fees.</p>
-              <p>Seller cancellations: {status.strikes} of 3</p>
-              <label><input type="checkbox" name="consent" /> I confirm this equipment is available and will fulfil Buy Now orders at the listed price, including any seller delivery I offer.</label>
-            </>}
-        </> : <>
-          <p>{money(price)} + {money(buyerProtectionFeePence)} Buyer Protection</p>
-          <strong>Total today for authorisation: {money(buyerTotalPence)}</strong>
-          {methods.map(method => <label key={method}><input name="method" type="radio" required
-            defaultChecked={methods.length === 1} value={method} /> {FULFILMENT_METHOD_LABELS[method]}</label>)}
-          {!methods.length && <p>No eligible fulfilment method. Check your location or contact the seller.</p>}
-          <p>Buyer-arranged courier costs are separate. Seller delivery, if available, is included. Your bank will reserve the total. We only charge you if the seller confirms within 24 hours. Otherwise we release the hold. Your bank may take time to update your balance.</p>
-        </>}
-        {error && <p role="alert">{error}</p>}
-        <button className="listing-detail__button listing-detail__button--primary" disabled={busy || (!owner && !methods.length)}>
-          {busy ? 'Please wait…' : owner ? 'Save selling options' : 'Continue to Stripe'}
-        </button>
-        <button type="button" disabled={busy} onClick={() => dialog.current.close()}>Back</button>
+    {!open && error && <span role="alert">{error}</span>}
+    {open && <BuyNowPanel busy={busy} icon={owner ? 'tag' : 'box'} label={owner ? 'Seller settings' : 'Secure checkout'}
+      title={owner ? 'Selling options' : 'Buy Now'} close={() => { setOpen(false); setError('') }}>
+      <form className="bn-form" onSubmit={submit}>
+        <div className="bn-item">{listing.title}</div>
+        {owner ? <SellingChoices listing={listing} status={status} net={totals.sellerNetPence} />
+          : <PurchaseChoices listing={listing} buyerProfile={buyerProfile} totals={totals} busy={busy} />}
+        {error && <p className="bn-error" role="alert">{error}</p>}
+        {owner && (status.eligible || status.enabled) && <button className="bn-primary" disabled={busy}>{busy ? 'Saving…' : 'Save selling options'}</button>}
       </form>
-    </dialog>
+    </BuyNowPanel>}
   </>
+}
+
+
+const stages = {
+  checkout: 'Checking card authorisation',
+  authorised: 'Card authorised',
+  capturing: 'Collecting payment',
+  cancelling: 'Releasing the card hold',
+  cancelled: 'Order cancelled',
 }
 
 export function BuyNowHub() {
@@ -105,20 +196,31 @@ export function BuyNowHub() {
   const [busy, setBusy] = useState(false)
   const [error, setError] = useState('')
   const [refresh, setRefresh] = useState(0)
+  const [declineId, setDeclineId] = useState(null)
+  const cancelling = rows.find(row => row.id === declineId && !row.expired && row.state === 'authorised')
   useEffect(() => {
     let active = true
     let timer
     async function load() {
       const { data, error } = await supabase.rpc('my_buy_now')
-      if (!active || error) return
-      setRows(data)
+      if (!active) return
+      if (error) {
+        setError('Couldn’t refresh Buy Now orders. Check your connection and retry.')
+        return
+      }
+      const now = Date.now()
+      setRows(data.map(row => ({ ...row, expired: row.state === 'authorised' && Date.parse(row.deadline) <= now })))
       if (data.some(r => !['paid','cancelled'].includes(r.state))) timer = setTimeout(load, 15000)
     }
     load()
     return () => { active = false; clearTimeout(timer) }
   }, [refresh])
+  function reload() {
+    setError('')
+    setRefresh(v => v + 1)
+  }
   async function decide(row, action) {
-    if (action === 'decline' && !window.confirm('Cancel this order and archive the listing? This counts as one strike. Three disable Buy Now. No fee applies.')) return
+    if (busy) return
     setBusy(true)
     setError('')
     try {
@@ -127,38 +229,51 @@ export function BuyNowHub() {
       setError(e.message)
     } finally {
       setBusy(false)
-      setRefresh(v => v+1)
+      setDeclineId(null)
+      setRefresh(v => v + 1)
     }
   }
+  const history = rows.filter(row => row.state === 'paid')
   return <>
-    {error && <p role="alert">{error}</p>}
-    {rows.filter(row => row.state === 'paid').length > 0 && <details className="buy-now buy-now-order">
-      <summary>Buy Now order history</summary>
-      {rows.filter(row => row.state === 'paid').map(row =>
-        <p key={row.id}><Link to={'/orders/'+row.order_id}>{row.title} · {row.side === 'seller' ? 'Sold' : 'Purchased'} · View order</Link></p>)}
-    </details>}
-    {rows.filter(row => row.state !== 'paid').map(row => <section key={row.id} className="buy-now buy-now-order">
-      <strong>Buy Now · {row.title}</strong>
-      <span>{FULFILMENT_METHOD_LABELS[row.method]} · {row.side==='seller'
-        ? 'You receive '+money(row.price_pence-row.seller_fee)
-        : 'Total '+money(row.price_pence+row.protection)}</span>
-      {row.state==='checkout' && <>
-        <p>Checking authorisation. Unfinished checkout reservations expire automatically.</p>
-        <button disabled={busy} onClick={() => decide(row,'refresh')}>Check payment status</button>
-      </>}
-      {row.state==='authorised' && <>
-        <p>Card authorised. Seller confirmation due by {new Date(row.deadline).toLocaleString('en-GB')}. Payment has not been collected.</p>
-        {row.side==='seller' && <>
-          <p>Confirm only if available. Wait for payment confirmation before handover.</p>
-          <button className="listing-detail__button listing-detail__button--primary" disabled={busy}
-            onClick={() => decide(row,'confirm')}>Confirm availability and collect payment</button>
-          <button disabled={busy} onClick={() => decide(row,'decline')}>Unavailable · cancel order</button>
+    {error && <div className="bn-error" role="alert">{error} <button onClick={reload}>Refresh orders</button></div>}
+    {rows.filter(row => row.state !== 'paid').map(row => {
+      const seller = row.side === 'seller'
+      const expired = row.expired
+      return <section key={row.id} className="bn-order">
+        <PanelTitle icon={row.state === 'authorised' ? 'clock' : 'box'} label={'Buy Now · ' + (seller ? 'Sale' : 'Purchase')}>
+          {expired ? 'Confirmation period ended' : stages[row.state]}
+        </PanelTitle>
+        <div className="bn-row bn-item"><div>{row.title}<small>{FULFILMENT_METHOD_LABELS[row.method]}</small></div>
+          <div>{money(seller ? row.price_pence-row.seller_fee : row.price_pence+row.protection)}
+            <small>{seller ? 'Net sale' : 'Total'}</small></div></div>
+        {row.state === 'checkout' && <>
+          <p>Waiting for Stripe. Unfinished reservations expire automatically.</p>
+          <button className="bn-secondary" disabled={busy} onClick={() => decide(row,'refresh')}>Check payment status</button>
         </>}
-      </>}
-      {row.state==='capturing' && <p>Collecting payment. Please wait before handover.</p>}
-      {row.state==='cancelling' && <p>Releasing payment hold…</p>}
-
-      {row.state==='cancelled' && <p>Cancelled. No payment collected.</p>}
-    </section>)}
+        {row.state === 'authorised' && !expired && <>
+          <div className="bn-note"><strong>{seller ? 'Confirm' : 'Seller to confirm'} by {new Date(row.deadline).toLocaleString('en-GB',{day:'numeric',month:'short',hour:'2-digit',minute:'2-digit'})}</strong>
+            {seller ? 'Confirm only if the item is available. Wait for payment confirmation before handover.' : 'Your card has not been charged. If the seller doesn’t confirm in time, we’ll release the hold.'}</div>
+          {seller && <div className="bn-decisions">
+            <button className="bn-primary" disabled={busy} onClick={() => decide(row,'confirm')}>Confirm availability and collect payment</button>
+            <button className="bn-secondary" disabled={busy} onClick={() => setDeclineId(row.id)}>Unavailable · cancel order</button>
+          </div>}
+        </>}
+        {expired && <p>Checking the final payment status. Please wait before handover.</p>}
+        {row.state === 'capturing' && <p>Wait for payment confirmation before handover.</p>}
+        {row.state === 'cancelling' && <p>Your bank may take a few days to update the balance.</p>}
+        {row.state === 'cancelled' && <p>No payment was collected.</p>}
+      </section>
+    })}
+    {history.length > 0 && <details className="bn-history">
+      <summary>Buy Now order history</summary>
+      {history.map(row => <Link key={row.id} to={'/orders/'+row.order_id}>{row.title}<span>View order →</span></Link>)}
+    </details>}
+    {cancelling && <BuyNowPanel icon="info" label="Seller decision" title="Cancel this order?" busy={busy} close={() => setDeclineId(null)}>
+      <div className="bn-item">{cancelling.title}</div>
+      <p>We’ll release the buyer’s card hold and archive this listing. There’s no cancellation fee.</p>
+      <div className="bn-note"><strong>This counts as one strike</strong>Three seller cancellations disable Buy Now across your account. Offers remain available.</div>
+      <button className="bn-secondary" disabled={busy} onClick={() => setDeclineId(null)}>Keep order</button>
+      <button className="bn-primary bn-danger" disabled={busy} onClick={() => decide(cancelling,'decline')}>Cancel order and archive listing</button>
+    </BuyNowPanel>}
   </>
 }

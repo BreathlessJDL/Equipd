@@ -1,4 +1,5 @@
 import { useEffect, useRef, useState } from 'react'
+import { PublishedPayoutPrompt } from './BuyNow'
 import { createPortal } from 'react-dom'
 import { trackEvent } from '../lib/analytics.js'
 import { shareableListing, shareDetails } from '../lib/listingShare.js'
@@ -124,6 +125,7 @@ function WebsiteDialog({ listing, initial, published, close }) {
           {cover && <img src={cover} alt=""/>}
           <div><strong>{details.title}</strong><span>{details.ask}</span></div>
         </div>
+        {published && <PublishedPayoutPrompt listing={listing} />}
         <ShareDestinations groupInstagram publicUrl={link('facebook')} caption={caption('whatsapp')} cover={cover}
           onDirect={method=>measure(method,'link')} ready={key=>key==='more' || assets[key] || assets.failed} choose={choose}/>
         {copyLink}

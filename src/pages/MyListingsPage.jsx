@@ -1,6 +1,7 @@
 import { useEffect, useState } from 'react'
 import { Link, useSearchParams } from 'react-router-dom'
 import ListingAvailabilityReview from './ListingAvailabilityReview'
+import { BuyNow } from '../components/BuyNow'
 import ListingCard from '../components/ListingCard'
 import '../components/ListingBrowse.css'
 import { useAuth } from '../hooks/useAuth'
@@ -85,15 +86,17 @@ function MyListingsPage() {
       {!loading && !error && listings.length > 0 ? (
         <div className="listing-browse__grid">
           {listings.filter(isHubManageableListing).map((listing) => (
-            <ListingCard
-              key={listing.id}
-              listing={listing}
-              variant="home"
-              showStatus
-              primaryLinkTo={
-                listing.status === 'draft' ? `/listings/${listing.slug}/edit` : null
-              }
-            />
+            <div className="bn-card" key={listing.id}>
+              <ListingCard
+                listing={listing}
+                variant="home"
+                showStatus
+                primaryLinkTo={
+                  listing.status === 'draft' ? `/listings/${listing.slug}/edit` : null
+                }
+              />
+              {listing.status === 'active' && <BuyNow listing={listing} owner manage />}
+            </div>
           ))}
         </div>
       ) : null}

@@ -26,25 +26,52 @@ const result=await build({
   plugins:[{
     name:'offline',
     resolveId(id){if(id.endsWith('fixture'))return '\0fixture'},
-    transform(_,id){if(id.replaceAll('\\','/').endsWith('/lib/supabase.js')) return 'export const supabase=window.fake; export const isSupabaseConfigured=false'},
+    transform(code,id){
+      if(id.endsWith('/lib/profiles.js'))return code
+        .replace('export async function supportsUsername()', 'export const supportsUsername=async()=>false; async function unusedSupport()')
+        .replace('export async function fetchProfile(', "export const fetchProfile=async()=>({data:{id:'seller',display_name:'Sample seller',stripe_onboarding_complete:false}}); async function unusedProfile(")
+      if(id.endsWith('/lib/stripe-api.js'))return code
+        .replace('export async function syncStripeConnectStatus()', "export const syncStripeConnectStatus=async()=>{window.calls.push(['sync']);return {data:{stripe_onboarding_complete:window.complete}}}; async function unusedSync()")
+        .replace('export async function startStripeConnectOnboarding()', "export const startStripeConnectOnboarding=async()=>{window.calls.push(['onboard']);return {error:new Error('offline')}}; async function unusedStart()")
+      if(id.includes('/hooks/useCookieConsent.'))return 'export const useCookieConsent=()=>({})'
+      if(id.endsWith('/settings/DeleteAccountSection.jsx')||id.endsWith('/listing/ListingLocationAutocomplete.jsx'))return 'export default function Stub(){return null}'
+      if(id.endsWith('useAuth.jsx'))return "export const useAuth=()=>({user:{id:'seller'}})"
+      if(id.endsWith('useAuthModal.jsx'))return "export const useAuthModal=()=>({})"
+      if(id.endsWith('/lib/listings.js'))return code.replace('export async function fetchMyListings(', 'export const fetchMyListings=async()=>({data:window.items}); async function unusedListings(')
+      if(id.replaceAll('\\','/').endsWith('/lib/supabase.js')) return 'export const supabase=window.fake; export const isSupabaseConfigured=false'},
     load(id){if(id==='\0fixture')return `
       import React from 'react'
       import {createRoot} from 'react-dom/client'
       import {MemoryRouter} from 'react-router-dom'
-      import {BuyNow, BuyNowHub} from '/src/components/BuyNow.jsx'
+      import '/src/styles/global.css'
+      import Settings from '/src/pages/SettingsPage.jsx'
+      import {StripeConnectOnboardingProvider} from '/src/hooks/useStripeConnectOnboarding.jsx'
+      import MyListings from '/src/pages/MyListingsPage.jsx'
+      import Share from '/src/components/WebsiteListingShare.jsx'
+      import StripeModal from '/src/components/settings/StripeOnboardingModal.jsx'
+      import {BuyNow, BuyNowHub, HubPayoutPrompt, PublishedPayoutPrompt} from '/src/components/BuyNow.jsx'
       import '/src/components/ListingDetail.css'
       window.React=React
-      const item={id:'listing',title:'Test treadmill',price_pence:50000,collection_available:true,courier_available:false}
+      const item={id:'listing',status:'active',quantity_total:1,title:'Test treadmill',price_pence:50000,collection_available:true,courier_available:false}
+      window.items=[{...item,slug:'sample',seller_id:'seller',condition:'good',quantity_available:1,location:'Leeds',listing_images:window.images||[],primary_image_url:window.images?.[0]?.url},{...item,title:'Draft treadmill',slug:'draft',id:'draft',status:'draft',seller_id:'seller'}]
       const root=createRoot(document.getElementById('app'))
-      window.renderMode=mode=>root.render(React.createElement(MemoryRouter,{},mode==='hub'
+      window.renderSettings=(path,complete)=>{
+        window.complete=complete
+        root.render(React.createElement(MemoryRouter,{key:path+complete, initialEntries:[path]},
+          React.createElement(StripeConnectOnboardingProvider,{},React.createElement(Settings))))
+      }
+      window.renderMode=mode=>root.render(React.createElement(MemoryRouter,{},mode==='list' ? React.createElement(MyListings) : mode==='post' ? React.createElement(Share,{listing:window.items[0],published:true,dismiss:()=>{}}) : mode==='stripe' ? React.createElement(StripeModal,{open:true,onContinue:()=>window.calls.push(['stripe']),onClose:()=>window.renderMode('seller')})
+        : mode==='promo' ? React.createElement(HubPayoutPrompt,{listings:[item]})
+        : mode==='published' ? React.createElement(PublishedPayoutPrompt,{listing:item})
+        : mode==='hub'
         ? React.createElement(BuyNowHub)
-        : React.createElement(BuyNow,{key:mode,listing:item,owner:mode==='seller',requireAuth:()=>true})))
+        : React.createElement(BuyNow,{key:mode,listing:item,owner:mode!=='buyer',manage:mode==='manage',requireAuth:()=>true})))
     `}
   }]
 })
 const browser=await chromium.launch({channel:'chrome'})
 try{
-  for(const width of [320,390,1280]){
+  for(const width of [320,375,390,430,768,1280]){
     const page=await browser.newPage({viewport:{width,height:700}})
     page.setDefaultTimeout(3500)
     page.on('pageerror',e=>console.error(e.message))
@@ -55,7 +82,8 @@ try{
       window.calls=[]
       window.fake={rpc:async(name,args)=>{
         window.calls.push([name,args])
-        if(name==='my_buy_now')return {data:[{id:'test',side:'seller',title:'Test treadmill',price_pence:50000,seller_fee:1000,method:'collection',state:'authorised',deadline:new Date().toISOString()}]}
+        if(name==='my_buy_now')return {data:[{id:'test',side:'seller',title:'Test treadmill',price_pence:50000,seller_fee:1000,method:'collection',state:'authorised',deadline:new Date(Date.now()+86400000).toISOString()}]}
+        if(window.statusOverride)return {data:window.statusOverride}
         return {data:{available:true,eligible:true,onboarded:true,strikes:0}}
       },functions:{invoke:async(name,args)=>{window.calls.push([name,args]);return {error:true}}}}
     })
@@ -63,13 +91,44 @@ try{
       if(file.type==='chunk')await page.addScriptTag({content:file.code})
       else if(file.fileName.endsWith('.css'))await page.addStyleTag({content:file.source})
     }
-    await page.evaluate(()=>window.renderMode('seller'))
+    await page.evaluate(()=>window.renderMode('list'))
+    await page.getByText('Buy Now options').waitFor()
+    assert.equal(await page.locator('.bn-manage').count(),1)
+    assert.equal(await page.evaluate(()=>window.calls.length),0)
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.evaluate(()=>window.renderMode('manage'))
+    await page.getByText('Buy Now options').waitFor()
+    assert.equal(await page.evaluate(()=>window.calls.length),0)
+    await page.evaluate(()=>{window.statusOverride={eligible:false,onboarded:false,strikes:0,available:false}})
+    await page.getByText('Buy Now options').click()
+    assert.equal(await page.getByRole('link').getAttribute('href'),'/settings?stripeSetup=1')
+    assert(await page.getByRole('radio').last().isDisabled())
+    await page.keyboard.press('Escape')
+    for(const mode of ['promo','published']){
+      await page.evaluate(m=>window.renderMode(m),mode)
+      assert.equal(await page.getByRole('link').getAttribute('href'),'/settings?stripeSetup=1')
+    }
+    await page.evaluate(()=>window.renderMode('post'))
+    await page.getByText('Your listing is live!').waitFor()
+    await page.locator('.bn-prompt a').waitFor()
+    assert.equal(await page.locator('dialog[open]').count(),1)
+    await page.evaluate(()=>window.renderMode('stripe'))
+    await page.getByText('Continue to Stripe').click()
+    assert.equal(await page.evaluate(()=>window.calls.at(-1)[0]),'stripe')
+    await page.evaluate(()=>{window.statusOverride=null;window.renderMode('seller')})
     await page.getByText(/Selling options ·/).click()
     await page.getByText('Save selling options').click()
     await page.getByRole('alert').waitFor()
     await page.getByRole('checkbox').check()
     await page.getByText('Save selling options').click()
     await page.getByRole('dialog').waitFor({state:'hidden'})
+    assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)),['set_buy_now',{p_listing:'listing',p_enable:true,p_price:50000}])
+    await page.evaluate(()=>window.renderMode('manage'))
+    await page.getByText('Buy Now options').click()
+    await page.getByText('Offers only').click()
+    await page.getByText('Save selling options').click()
+    await page.getByText('Buy Now options · Off').waitFor()
+    assert.equal(await page.evaluate(()=>window.calls.at(-1)[1].p_enable),false)
     await page.evaluate(()=>window.renderMode('buyer'))
     await page.getByText(/Buy Now · £525/).click()
     await page.getByText('Continue to Stripe').click()
@@ -77,8 +136,25 @@ try{
     assert.equal(await page.evaluate(()=>document.querySelector('dialog').scrollWidth<=document.querySelector('dialog').clientWidth),true)
     assert.deepEqual(await page.evaluate(()=>window.calls.at(-1)[1].body),{id:'listing',action:'start',method:'collection',price:50000})
     await page.evaluate(()=>window.renderMode('hub'))
+    await page.getByText(/Unavailable · cancel/).click()
+    await page.getByText('Keep order').click()
+    assert.equal(await page.evaluate(()=>window.calls.some(([,arg])=>arg?.body?.action==='decline')),false)
     await page.getByText('Confirm availability and collect payment').click()
     assert.equal(await page.evaluate(()=>window.calls.filter(([name])=>name==='buy-now').at(-1)[1].body.action),'confirm')
+    await page.getByText(/Unavailable · cancel/).click()
+    await page.getByText('Cancel order and archive listing').click()
+    assert.equal(await page.evaluate(()=>window.calls.filter(([name])=>name==='buy-now').at(-1)[1].body.action),'decline')
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    await page.evaluate(()=>window.renderSettings('/settings?stripeSetup=1',false))
+    await page.getByRole('dialog').getByText('Continue to Stripe').click()
+    await page.getByRole('dialog').getByRole('alert').waitFor()
+    assert.equal(await page.evaluate(()=>window.calls.at(-1)[0]),'onboard')
+    await page.evaluate(()=>window.renderSettings('/settings?stripe=return',true))
+    await page.getByText(/Choose selling options in My Listings/).waitFor()
+    assert.equal(await page.evaluate(()=>window.calls.filter(([name])=>name==='sync').length),1)
+    await page.evaluate(()=>window.renderSettings('/settings?stripe=return',false))
+    await page.getByText('Review payout setup').waitFor()
+    assert.equal(await page.getByText(/Choose selling options in My Listings/).count(),0)
     await page.close()
     console.log('Offline buyer, seller and Hub controls passed at',width)
   }

@@ -1,3 +1,4 @@
+import { BuyNow } from '../BuyNow'
 import { ReceiptDate } from './HubReceipt'
 import {
   HubEditListingAction,
@@ -67,6 +68,7 @@ function HubListingRow({
         </>
       )}
       finance={<HubItemPrice amount={formatPricePence(listing.price_pence)} label="Asking price" />}
+      primaryActions={listing.status === 'active' && <BuyNow listing={listing} owner manage />}
       iconActions={
         <HubItemNavActions>
           {canEdit ? (

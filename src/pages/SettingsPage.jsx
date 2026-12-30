@@ -175,7 +175,7 @@ function SettingsPage() {
   useEffect(() => {
     const stripeReturn = searchParams.get('stripe')
 
-    if (!stripeReturn || !user?.id) {
+    if (loading || !stripeReturn || !user?.id) {
       return undefined
     }
 
@@ -202,7 +202,7 @@ function SettingsPage() {
         } else {
           setStripeNotice(
             data?.stripe_onboarding_complete
-              ? 'Payout setup complete. Buyers can now pay for accepted offers.'
+              ? 'Payouts enabled. You can now accept payment for offers and choose Buy Now for eligible listings.'
               : 'Stripe setup is not complete yet. Continue setup to receive payments.',
           )
         }
@@ -218,11 +218,11 @@ function SettingsPage() {
     return () => {
       active = false
     }
-  }, [searchParams, setSearchParams, user?.id])
+  }, [loading, searchParams, setSearchParams, user?.id])
 
   useEffect(() => {
     if (loading || !user?.id) return undefined
-    if (searchParams.get('stripe')) return undefined
+    if (searchParams.get('stripe') || stripeNotice) return undefined
     if (!stripeOnboardingComplete) return undefined
 
     let active = true
@@ -256,7 +256,7 @@ function SettingsPage() {
     return () => {
       active = false
     }
-  }, [loading, searchParams, stripeOnboardingComplete, user?.id])
+  }, [loading, searchParams, stripeNotice, stripeOnboardingComplete, user?.id])
 
   useEffect(() => {
     if (loading || stripeOnboardingComplete) return undefined
@@ -524,6 +524,14 @@ function SettingsPage() {
         <p className="settings-page__lead">
           Manage your public profile, default location, and seller payout details.
         </p>
+        {stripeNotice && !stripeError && (
+          <p className={stripeOnboardingComplete ? 'bn-return bn-ready' : 'bn-return'} role="status">
+            {stripeNotice}{' '}
+            {stripeOnboardingComplete
+              ? <Link to="/my-listings">Choose selling options in My Listings →</Link>
+              : <a href="#payout-setup">Review payout setup</a>}
+          </p>
+        )}
         {usernameRequired ? (
           <p className="settings-form__message settings-form__message--info" role="status">
             Choose a username to finish setting up your account. This appears on your shop page and
@@ -786,10 +794,10 @@ function SettingsPage() {
         </div>
 
         <aside className="settings-page__sidebar">
-          <div className="settings-card settings-payout">
+          <div id="payout-setup" className="settings-card settings-payout">
             <h2 className="settings-card__title">Payout setup</h2>
             <p className="settings-card__lead">
-              Connect a UK bank account via Stripe so buyers can pay for accepted offers.
+              Connect your UK bank account through Stripe to receive payouts for accepted offers and enable Buy Now on eligible listings.
             </p>
 
             {stripeOnboardingComplete ? (
@@ -797,7 +805,7 @@ function SettingsPage() {
                 className="settings-payout__status settings-payout__status--enabled"
                 role="status"
               >
-                Payouts enabled
+                Payouts enabled · <Link to="/my-listings">Manage Buy Now in My Listings</Link>
               </p>
             ) : (
               <p className="settings-payout__status settings-payout__status--required">
@@ -807,12 +815,6 @@ function SettingsPage() {
 
             {stripeSyncing ? (
               <p className="settings-form__hint">Checking Stripe setup…</p>
-            ) : null}
-
-            {stripeNotice ? (
-              <p className="settings-form__message settings-form__message--success" role="status">
-                {stripeNotice}
-              </p>
             ) : null}
 
             {stripeError ? (
