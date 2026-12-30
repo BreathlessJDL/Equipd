@@ -10,6 +10,8 @@ const LISTING_IMAGES_BUCKET = 'listing-images'
 const enabled = Deno.env.get('ACCOUNT_DELETION_ENABLED') === 'true'
 
 type Body = {
+  targetUserId?: string
+  adminReason?: string
   password?: string
   confirmationText?: string
   evaluateOnly?: boolean
@@ -159,11 +161,12 @@ async function finishStep<T>(run: () => Promise<T>): Promise<T> {
   }
 }
 
-async function lockAuthAccount(user: User, jwt: string) {
+async function lockAuthAccount(user: User, jwt: string | null) {
   const admin = getSupabaseAdmin()
   const deletedEmail = `deleted+${user.id.replace(/-/g, '')}@users.invalid`
 
-  const revokeError = await finishStep(async () => {
+  // Admin closures have no target bearer. GoTrue revokes the target sessions on ban.
+  const revokeError = !jwt ? null : await finishStep(async () => {
     const { error } = await admin.auth.admin.signOut(jwt, 'global')
     if (error) throw error
   }).catch(() => new Error('Session revocation needs review'))
@@ -211,9 +214,11 @@ Deno.serve(async (req) => {
   // getAuthenticatedUser validated this same bearer token. The impersonation
   // hook sets a session claim, not necessarily a persisted user attribute.
   const jwt = req.headers.get('Authorization')?.replace(/^Bearer\s+/i, '') ?? ''
+  let sessionId: string | undefined
   try {
     const payload = jwt.split('.')[1].replaceAll('-', '+').replaceAll('_', '/')
     const claims = JSON.parse(atob(payload))
+    sessionId = claims.session_id
     if (claims.sub !== user.id || claims.app_metadata?.impersonated_by) {
       return errorResponse('Account closure is unavailable for this session.', 403)
     }
@@ -224,7 +229,7 @@ Deno.serve(async (req) => {
   let body: Body
   try {
     body = await req.json()
-    if (!body || typeof body !== 'object') return errorResponse('Invalid request', 400)
+    if (!body || typeof body !== 'object' || Array.isArray(body)) return errorResponse('Invalid request', 400)
   } catch {
     return errorResponse('Invalid JSON body', 400)
   }
@@ -235,10 +240,33 @@ Deno.serve(async (req) => {
   const evaluateOnly = body.evaluateOnly === true
 
   const admin = getSupabaseAdmin()
+  const actingOnUser = 'targetUserId' in body
+  const targetId = actingOnUser ? body.targetUserId : user.id
+  const adminReason = body.adminReason
+  if (actingOnUser) {
+    if (Deno.env.get('ADMIN_ACCOUNT_DELETION_ENABLED') !== 'true') {
+      return errorResponse('Administrative closure is disabled.', 410)
+    }
+    if (!sessionId || typeof targetId !== 'string' ||
+        !/^[0-9a-f]{8}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{4}-[0-9a-f]{12}$/.test(targetId) ||
+        targetId === user.id) return errorResponse('Choose another user.', 403)
+    const { data: actor, error: actorError } = await admin.from('profiles')
+      .select('is_admin,is_suspended,deleted_at,deletion_requested_at').eq('id', user.id).single()
+    if (actorError || !actor?.is_admin || actor.is_suspended || actor.deleted_at || actor.deletion_requested_at) {
+      return errorResponse('Active administrator access required.', 403)
+    }
+    if (!evaluateOnly && !['user_request','duplicate','test_account','moderation'].includes(adminReason ?? '')) {
+      return errorResponse('Choose a reason for closure.', 400)
+    }
+  }
+
+  const target = actingOnUser ? (await admin.auth.admin.getUserById(targetId!)).data?.user : user
+  if (!target || target.id !== targetId) return errorResponse('Unable to verify this account.', 409)
+
   const { data: profile, error: profileError } = await admin
     .from('profiles')
     .select('id, deleted_at, deletion_requested_at, is_admin, is_official_equipd, is_suspended')
-    .eq('id', user.id)
+    .eq('id', target.id)
     .maybeSingle()
 
   if (profileError) {
@@ -247,8 +275,8 @@ Deno.serve(async (req) => {
   }
 
   if (!profile || profile.deleted_at || profile.deletion_requested_at || profile.is_admin ||
-      profile.is_official_equipd || profile.is_suspended || !hasPasswordIdentity(user) ||
-      user.identities?.some(identity => identity.provider !== 'email') || user.phone) {
+      profile.is_official_equipd || profile.is_suspended || !hasPasswordIdentity(target) ||
+      target.identities?.some(identity => identity.provider !== 'email') || target.phone) {
     return errorResponse('Contact Equipd support to close this account after identity checks.', 403)
   }
 
@@ -256,7 +284,7 @@ Deno.serve(async (req) => {
     return errorResponse('Enter your password and type DELETE to confirm.', 400)
   }
 
-  const { evaluation, error } = await evaluateDeletionWithStripe(user.id)
+  const { evaluation, error } = await evaluateDeletionWithStripe(target.id)
   if (error || !evaluation) return errorResponse('Unable to check account status.', 503)
   if (evaluateOnly) return jsonResponse({ ok: true, evaluation })
   if (!evaluation.allowed) return blockedDeletionResponse(evaluation)
@@ -275,11 +303,18 @@ Deno.serve(async (req) => {
     return errorResponse('Current password is incorrect or sign-in is unavailable.', 400)
   }
 
-  const { data: result, error: closeError } = await admin.rpc('close_marketplace_account', {
-    p_user_id: user.id,
-  })
+  if (actingOnUser) {
+    // Discard only the short-lived password verification session.
+    const { error: logoutError } = await client.auth.signOut({ scope: 'local' })
+    if (logoutError) return errorResponse('Could not finish verification.', 503)
+  }
+  const { data: result, error: closeError } = actingOnUser
+    ? await admin.rpc('admin_close_marketplace_account', {
+        p_user_id: target.id, p_admin_id: user.id, p_session_id: sessionId, p_reason: adminReason,
+      })
+    : await admin.rpc('close_marketplace_account', { p_user_id: user.id })
   if (closeError || result?.ok !== true) {
-    await client.auth.signOut({ scope: 'local' })
+    if (!actingOnUser) await client.auth.signOut({ scope: 'local' })
     if (result?.evaluation) return blockedDeletionResponse(result.evaluation)
     return errorResponse('Unable to close this account. Contact Equipd support.', 409)
   }
@@ -287,14 +322,14 @@ Deno.serve(async (req) => {
   // A pending audit entry already exists. Never report success if either
   // the identity lock or media cleanup still requires operator intervention.
   try {
-    await lockAuthAccount(user, data.session.access_token)
+    await lockAuthAccount(target, actingOnUser ? null : data.session.access_token)
     await finishStep(async () => {
-      const cleanup = await cleanupAccountMedia(user.id, result.enquiryPaths)
+      const cleanup = await cleanupAccountMedia(target.id, result.enquiryPaths)
       if (cleanup.enquiryImages.error || cleanup.listingImages.error || cleanup.profileImages.error) throw new Error('Media cleanup pending')
     })
-    return jsonResponse({ ok: true, message: 'Your account has been deleted.' })
+    return jsonResponse({ ok: true, message: actingOnUser ? 'User account closed.' : 'Your account has been deleted.' })
   } catch {
-    console.error('Account closure requires follow-up', user.id)
+    console.error('Account closure requires follow-up', target.id)
     return jsonResponse({ closed: true, error: 'Profile closed. Contact support to confirm final cleanup.' }, 503)
   }
 })

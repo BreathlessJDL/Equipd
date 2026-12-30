@@ -1,3 +1,4 @@
+import AdminDeleteUserDialog from '../components/admin/AdminDeleteUserDialog'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate } from 'react-router-dom'
 import { EmptyState, ErrorState, LoadingState } from '../components/ui/UiState'
@@ -27,6 +28,9 @@ function AdminUsersPage() {
   const [actionError, setActionError] = useState('')
   const [suspendTarget, setSuspendTarget] = useState(null)
   const [suspendReason, setSuspendReason] = useState('')
+  const [deleteTarget, setDeleteTarget] = useState(null)
+  const [closureNotice, setClosureNotice] = useState('')
+  const [revision, setRevision] = useState(0)
   const [busyId, setBusyId] = useState('')
 
   useEffect(() => {
@@ -57,7 +61,7 @@ function AdminUsersPage() {
     return () => {
       active = false
     }
-  }, [query])
+  }, [query, revision])
 
   async function handleConfirmLogin() {
     if (!confirmUser || startingId) return
@@ -163,6 +167,7 @@ function AdminUsersPage() {
           autoComplete="off"
         />
 
+        {closureNotice && <p role="status">{closureNotice}</p>}
         {actionError ? (
           <p className="admin-users__action-error" role="alert">
             {actionError}
@@ -199,6 +204,8 @@ function AdminUsersPage() {
                     formatAdminSignupName(row)
                   const isAdmin = row.isAdmin === true
                   const isSuspended = row.isSuspended === true
+                  const closed = isSuspended && (row.email === 'deleted+' + row.id.replaceAll('-', '') + '@users.invalid' ||
+                    (row.displayName === 'Deleted account' && row.username === 'gone_' + row.id.slice(0, 8)))
                   const isOfficial = row.isOfficialEquipd === true
                   const activityClass = row.activityClass || 'none'
                   return (
@@ -209,10 +216,10 @@ function AdminUsersPage() {
                             className="admin-users__link admin-users__view-link"
                             to={`/admin/users/${row.id}`}
                           >
-                            {row.username || name}
+                            {closed ? 'Deleted account' : row.username || name}
                           </Link>
                         </div>
-                        <div className="admin-dashboard__email">{row.email || '—'}</div>
+                        <div className="admin-dashboard__email">{closed ? '' : row.email || '—'}</div>
                         <div className="admin-users__meta">
                           {formatAdminJoinedAt(row.createdAt)}
                           {isOfficial ? ' · Official' : isAdmin ? ' · Admin' : ''}
@@ -241,7 +248,7 @@ function AdminUsersPage() {
                       <td data-label="Status">
                         {isSuspended ? (
                           <span className="admin-users__badge admin-users__badge--suspended">
-                            SUSPENDED
+                            {closed ? 'CLOSED' : 'SUSPENDED'}
                           </span>
                         ) : (
                           'Active'
@@ -258,7 +265,7 @@ function AdminUsersPage() {
                           <Link className="admin-users__link" to={`/admin/trust-safety`}>
                             Investigate
                           </Link>
-                          {isAdmin || isOfficial ? (
+                          {closed || isAdmin || isOfficial ? (
                             <span className="admin-users__unavailable">Unavailable</span>
                           ) : (
                             <>
@@ -294,6 +301,13 @@ function AdminUsersPage() {
                                   Suspend
                                 </button>
                               )}
+                              {!isSuspended && import.meta.env.VITE_ADMIN_ACCOUNT_DELETION_ENABLED === 'true' && (
+                                <button type="button" className="admin-users__danger-btn"
+                                  disabled={Boolean(startingId || busyId)}
+                                  onClick={() => { setActionError(''); setClosureNotice(''); setDeleteTarget(row) }}>
+                                  Delete user
+                                </button>
+                              )}
                             </>
                           )}
                         </div>
@@ -306,6 +320,22 @@ function AdminUsersPage() {
           </div>
         ) : null}
       </section>
+
+      {deleteTarget && (
+        <AdminDeleteUserDialog
+          key={deleteTarget.id}
+          target={deleteTarget}
+          onCancel={() => setDeleteTarget(null)}
+          onClosed={pending => {
+            setDeleteTarget(null)
+            setItems([])
+            setRevision(value => value + 1)
+            setClosureNotice(pending
+              ? 'Profile closed. Check the deletion audit for pending cleanup.'
+              : 'User account closed.')
+          }}
+        />
+      )}
 
       {confirmUser ? (
         <div className="admin-users__dialog-backdrop" role="presentation">

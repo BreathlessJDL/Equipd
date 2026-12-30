@@ -103,3 +103,17 @@ export async function requestAccountDeletion({ password, confirmationText, passw
   if (data?.ok !== true) return { data: null, error: new Error('Could not confirm account closure.') }
   return { data, error: null }
 }
+
+export async function adminCloseAccount(targetUserId, { evaluateOnly = false, password, confirmationText, adminReason } = {}) {
+  if (!supabase || !targetUserId) throw new Error('Choose a user first.')
+  const { data, error } = await supabase.functions.invoke('request-account-deletion', {
+    body: { targetUserId, evaluateOnly, password, confirmationText, adminReason },
+  })
+  if (error) {
+    const { message, payload } = await readFunctionError(error, 'Unable to verify this account.')
+    if (payload?.closed || payload?.evaluation) return payload
+    throw new Error(message)
+  }
+  if (data?.ok !== true) throw new Error('Could not confirm account closure.')
+  return data
+}
