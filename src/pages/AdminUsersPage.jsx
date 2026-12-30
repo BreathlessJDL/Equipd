@@ -326,13 +326,13 @@ function AdminUsersPage() {
           key={deleteTarget.id}
           target={deleteTarget}
           onCancel={() => setDeleteTarget(null)}
-          onClosed={pending => {
+          onClosed={(pending, googleLinked) => {
             setDeleteTarget(null)
             setItems([])
             setRevision(value => value + 1)
             setClosureNotice(pending
               ? 'Profile closed. Check the deletion audit for pending cleanup.'
-              : 'User account closed.')
+              : googleLinked ? 'Equipd account closed. Review the remaining Google sign-in link.' : 'User account closed.')
           }}
         />
       )}

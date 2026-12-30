@@ -36,7 +36,7 @@ export default function AdminDeleteUserDialog({ target, onCancel, onClosed }) {
         adminReason: fields.get('reason'),
         confirmationText: confirmation,
       })
-      if (result.closed || result.ok) onClosed(Boolean(result.closed))
+      if (result.closed || result.ok) onClosed(Boolean(result.closed), result.googleLinked)
       else setEvaluation(result.evaluation)
     } catch (err) {
       setError(err.message)
@@ -66,6 +66,12 @@ export default function AdminDeleteUserDialog({ target, onCancel, onClosed }) {
               This permanently disables sign-in, hides listings and removes personal profile details
               and ordinary enquiries. Required transaction records remain. This action is logged.
             </p>
+            {evaluation.googleLinked && (
+              <p className="admin-users__dialog-copy">
+                This closes the Equipd account. The Google sign-in link remains on the disabled
+                record for manual review. The user’s Google account is unaffected.
+              </p>
+            )}
             <label>Reason
               <select name="reason" required defaultValue="">
                 <option value="" disabled>Select a reason</option>

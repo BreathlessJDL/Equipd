@@ -57,7 +57,7 @@ async function deleteProfileImages(userId: string) {
   return deleteStoragePaths('profile-images', paths)
 }
 
-async function cleanupAccountMedia(userId: string, enquiryPaths: string[]) {
+async function cleanupAccountMedia(userId: string, enquiryPaths: string[], googleLinked: boolean) {
   const admin = getSupabaseAdmin()
   const { data, error } = await admin.rpc('list_account_media_cleanup_targets', {
     p_user_id: userId,
@@ -89,6 +89,7 @@ async function cleanupAccountMedia(userId: string, enquiryPaths: string[]) {
   }
   const enquiryImages = await deleteStoragePaths('message-attachments', enquiryPaths)
   const cleanup = {
+    googleLinked,
     enquiryImages,
     enquiryPaths: enquiryImages.error ? enquiryPaths : [],
     pending: Boolean(enquiryImages.error || listingImages.error || profileImages.error),
@@ -275,8 +276,16 @@ Deno.serve(async (req) => {
   }
 
   if (!profile || profile.deleted_at || profile.deletion_requested_at || profile.is_admin ||
-      profile.is_official_equipd || profile.is_suspended || !hasPasswordIdentity(target) ||
-      target.identities?.some(identity => identity.provider !== 'email') || target.phone) {
+      profile.is_official_equipd || profile.is_suspended) {
+    return errorResponse(actingOnUser ? 'This account is protected or already closed.' : 'Contact Equipd support to close this account after identity checks.', 403)
+  }
+
+  // Only the administrator reauthenticates for a reviewed Google account.
+  const googleLinked = actingOnUser && target.identities?.some(i => i.provider === 'google') === true
+  const unsupported = target.identities?.some(identity => identity.provider !== 'email' &&
+    !(actingOnUser && identity.provider === 'google'))
+  if (target.phone || unsupported || (!hasPasswordIdentity(target) && !googleLinked)) {
+    if (actingOnUser) return errorResponse('This sign-in method needs a manual identity review before closure.', 403)
     return errorResponse('Contact Equipd support to close this account after identity checks.', 403)
   }
 
@@ -286,7 +295,7 @@ Deno.serve(async (req) => {
 
   const { evaluation, error } = await evaluateDeletionWithStripe(target.id)
   if (error || !evaluation) return errorResponse('Unable to check account status.', 503)
-  if (evaluateOnly) return jsonResponse({ ok: true, evaluation })
+  if (evaluateOnly) return jsonResponse({ ok: true, evaluation: { ...evaluation, googleLinked } })
   if (!evaluation.allowed) return blockedDeletionResponse(evaluation)
 
   const url = Deno.env.get('SUPABASE_URL')
@@ -324,10 +333,10 @@ Deno.serve(async (req) => {
   try {
     await lockAuthAccount(target, actingOnUser ? null : data.session.access_token)
     await finishStep(async () => {
-      const cleanup = await cleanupAccountMedia(target.id, result.enquiryPaths)
+      const cleanup = await cleanupAccountMedia(target.id, result.enquiryPaths, googleLinked)
       if (cleanup.enquiryImages.error || cleanup.listingImages.error || cleanup.profileImages.error) throw new Error('Media cleanup pending')
     })
-    return jsonResponse({ ok: true, message: actingOnUser ? 'User account closed.' : 'Your account has been deleted.' })
+    return jsonResponse({ ok: true, googleLinked, message: actingOnUser ? 'User account closed.' : 'Your account has been deleted.' })
   } catch {
     console.error('Account closure requires follow-up', target.id)
     return jsonResponse({ closed: true, error: 'Profile closed. Contact support to confirm final cleanup.' }, 503)
