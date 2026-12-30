@@ -320,7 +320,8 @@
 }
 
 .valuation-page__brand-logo[src$="/technogym.png"] {
-  max-width: 3.5rem;
+  max-width: 1.7rem;
+  max-height: 1.15rem;
 }
 
 .valuation-page__brand-name {

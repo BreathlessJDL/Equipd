@@ -50,3 +50,31 @@
   text-decoration: underline;
   cursor: pointer;
 }
+
+.browse-active-filters__list[hidden] {
+  display: none;
+}
+
+.browse-active-filters__toggle {
+  display: inline-flex;
+  align-items: center;
+  gap: 0.5rem;
+  min-height: 2.5rem;
+  padding: 0.4rem 0.875rem;
+  border: 1px solid var(--color-border);
+  border-radius: 999px;
+  color: var(--color-navy);
+  background: var(--color-surface);
+  font-size: 0.875rem;
+  font-weight: 600;
+  cursor: pointer;
+}
+
+.browse-active-filters__toggle[aria-expanded='true'] svg {
+  transform: rotate(180deg);
+}
+
+.browse-active-filters__toggle + .browse-active-filters__list {
+  order: 1;
+  flex-basis: 100%;
+}
