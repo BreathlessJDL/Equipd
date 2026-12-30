@@ -2,7 +2,7 @@ import { BROWSE_PATH, BRANDS_PATH } from './sellGymEquipmentPage.js'
 import { buildBrowseNavPath } from './browseSearchNavigation.js'
 import { CARDIO_CATEGORY_SLUGS } from './landingCategorySlugs.js'
 
-export const HOME_HERO_ROTATE_MS = 5000
+export const HOME_HERO_ROTATE_MS = 7000
 export const HOME_HERO_TRANSITION_MS = 480
 export const HOME_HERO_MOBILE_MEDIA = '(max-width: 767px)'
 
