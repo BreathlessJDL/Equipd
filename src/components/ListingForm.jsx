@@ -137,6 +137,7 @@ function ListingForm({
 <ListingFormRow label="Category" htmlFor={fieldId('category')}>
           <select
             id={fieldId('category')}
+            required={Boolean(renderGuided)}
             className="listing-form__select listing-form__select--underline"
             value={form.categoryId}
             onChange={(event) => onFieldChange('categoryId', event.target.value)}
@@ -153,6 +154,7 @@ function ListingForm({
   const location = (<>
 <ListingLocationAutocomplete
             inputId={fieldId('location')}
+            placeholder={renderGuided ? 'Search city, postcode or area' : undefined}
             value={form.locationSearch}
             selectedPlace={form.locationPlace}
             validationAttempted={locationValidationAttempted}

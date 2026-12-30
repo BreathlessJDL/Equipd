@@ -24,6 +24,27 @@
 
 .lens-review .lens-pair select{height:48px;padding:0 5px}
 .lens-review .lens-pair input{height:48px}
+.lens-review .required-note{display:block;margin-bottom:14px}
+.lens-review .required-note b{color:#bd460a}
+.lens-review :is(.required-label, .lens-methods legend, .sale-mode legend,
+  .listing-form__row-label:not(:has(.listing-form__optional)), .sale-mode__terms label)::after{
+  content:" *";
+  color:#bd460a;
+  font-weight:700;
+}
+.lens-review .listing-form__row-label:not(:has(.listing-form__optional)){display:block}
+.lens-review .listing-form__optional{margin-inline-start:0.4rem}
+.lens-review .review-price{display:block;position:relative;margin-top:7px}
+.lens-review .review-price span{
+  position:absolute;
+  left:12px;
+  top:50%;
+  transform:translateY(-50%);
+  pointer-events:none;
+  font-size:16px;
+  font-weight:500;
+}
+.lens-review .lens-pair .review-price input{padding-left:26px;margin-top:0}
 .lens-review input[hidden]{display:none}
 .lens-review .draft-grid button.add-shot{border:1px solid #cbd6e3}
 .lens-value-row{align-items:end}

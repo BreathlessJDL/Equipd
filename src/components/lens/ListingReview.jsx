@@ -56,7 +56,8 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
     <form noValidate onSubmit={e=>disabled?e.preventDefault():onSubmit(e)}>
       <h1>Your listing</h1>
       <div className="review-fields">
-      <div className="photo-heading"><strong>Listing photos</strong><small>{files.length} of {MAX_LISTING_IMAGES} photos</small></div>
+      <small className="required-note"><b>*</b> Required to publish</small>
+      <div className="photo-heading"><strong className="required-label">Listing photos</strong><small>{files.length} of {MAX_LISTING_IMAGES} photos</small></div>
       <small className="reorder">Drag or tap a photo to move it. The first photo is your cover.</small>
       <DraftPhotos images={images} busy={disabled} change={rearrange}
         add={files.length<MAX_LISTING_IMAGES ? ()=>picker.current.showModal() : null}/>
@@ -70,11 +71,11 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
       <input hidden type="file" ref={library} aria-label="Equipment photo" multiple accept="image/*" onChange={add}/>
       {photoError&&<p role="alert">{photoError}</p>}
       {previous && <button type="button" className="bare edit-details" disabled={disabled} onClick={()=>previous(2)}>Edit equipment details</button>}
-      <label>Title<input {...field('title')} maxLength={120}/></label>
-      {needsBrand && <label>Brand<input {...field('brand')} required/></label>}
-      {!form.categoryId && category}
+      <label><span className="required-label">Title</span><input {...field('title')} required minLength={3} maxLength={120}/></label>
+      {needsBrand && <label><span className="required-label">Brand</span><input {...field('brand')} required/></label>}
+      {category}
       <div className="lens-pair">
-        <label>Condition<select {...field('condition')} required>
+        <label><span className="required-label">Condition</span><select {...field('condition')} required>
           <option value="">Select</option>
           {LISTING_CONDITIONS.map(c=><option key={c.value} value={c.value}>{c.label}</option>)}
         </select></label>
@@ -84,7 +85,12 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
         </select></label>
       </div>
       <div className="lens-pair lens-value-row">
-        <label>Price (£)<input {...field('price')} inputMode="decimal" required placeholder="0.00"/></label>
+        <label><span className="required-label">Price</span>
+          <span className="review-price">
+            <span aria-hidden="true">£</span>
+            <input {...field('price')} aria-label="Price in pounds" inputMode="decimal" required placeholder="0.00"/>
+          </span>
+        </label>
         <ValueButton form={form} apply={update}/>
       </div>
       <div className="review-quantity">{quantity}</div>
@@ -104,11 +110,11 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
       {sellingOptions}
       </div>
       <div className="review-description">
-      <label>Description<textarea {...field('description')} rows={3} placeholder="Mention wear, repairs and accessories"/></label>
-      <label htmlFor="listing-location">Town</label>
+      <label><span className="required-label">Description</span><textarea {...field('description')} required minLength={10} rows={3} placeholder="Mention wear, repairs and accessories"/></label>
+      <label className="required-label" htmlFor="listing-location">City</label>
       {location}
-      <details className="lens-more"><summary><span>Additional details<small>Category, colour and dimensions</small></span></summary>
-        {form.categoryId && category}{extras}
+      <details className="lens-more"><summary><span>Additional details<small>Colour and dimensions</small></span></summary>
+        {extras}
       </details>
       <button className="bare" type="button" onClick={saveDraft} disabled={disabled}>Save draft</button>
       </div>
