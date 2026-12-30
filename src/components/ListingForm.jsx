@@ -63,6 +63,7 @@ function ListingForm({
   idPrefix = 'listing',
   showDraftHints = false,
   renderGuided,
+  sellingOptions,
   existingImages = [],
   pendingFiles = [],
   uploadingImages = false,
@@ -477,6 +478,8 @@ function ListingForm({
           />
         ) : null}
       </ListingFormSection>
+
+      {sellingOptions}
 
       {showDraftHints ? (
         <p className="listing-form__footnote">

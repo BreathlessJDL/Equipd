@@ -537,6 +537,9 @@ function ListingDetailPage() {
       <ProductSchema schema={productSchema} />
       <BreadcrumbSchema schema={breadcrumbSchema} />
       <PageBreadcrumbs items={breadcrumbItems} className="listing-detail__breadcrumbs" />
+      {isOwner && location.state?.checkBuyNow === listing.slug && (
+        <p className="bn-error" role="alert">Your listing is live. We couldn’t confirm Buy Now. Check Selling options below before sharing your listing.</p>
+      )}
       <div className="listing-detail__hero">
         <div className="listing-detail__media">
           <ListingImageGallery

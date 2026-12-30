@@ -1,3 +1,5 @@
+import ListingSaleMode from '../components/listing/ListingSaleMode'
+import { publicationState } from '../lib/publishSellingMode'
 import GuidedListing from "../components/lens/GuidedListing"
 import ListingReview from "../components/lens/ListingReview"
 import SellerPayoutSummary from "../components/SellerPayoutSummary"
@@ -64,6 +66,8 @@ function AddListingPage() {
   const review = useRef(null)
   const [incomplete,setIncomplete] = useState(null)
   const [form, setForm] = useState(emptyListingForm)
+  const [buyNowSeller, setBuyNowSeller] = useState(null)
+  const buyNow = !!user?.id && buyNowSeller === user.id && Number(form.quantity) === 1
   const [categories, setCategories] = useState([])
   const [loadingCategories, setLoadingCategories] = useState(true)
   const [categoriesError, setCategoriesError] = useState('')
@@ -204,6 +208,7 @@ function AddListingPage() {
   }, [equipmentKeyParam, isValuationPrefill, loadingCategories, categories, valuationParams])
 
   function updateField(field, value) {
+    if (field === 'quantity' || (typeof field === 'object' && field?.quantity != null)) setBuyNowSeller(null)
     if (field && typeof field === 'object' && !Array.isArray(field)) {
       setForm((current) => ({ ...current, ...field }))
     } else {
@@ -429,6 +434,9 @@ function AddListingPage() {
     let result
     try {
       result = await persistListing(status)
+      if (result.ok && status === 'active') {
+        result.publication = await publicationState(result.listing, buyNow)
+      }
     } catch {
       setFormError('Connection interrupted. Check My listings before trying again.')
       return
@@ -450,7 +458,7 @@ function AddListingPage() {
     const statusLabel = status === 'active' ? 'published' : 'saved as draft'
     setFormSuccess(`Listing ${statusLabel}. Redirecting…`)
     navigate(`/listings/${result.listing.slug}`, {
-      replace: true, state: status === 'active' ? { publishedListing: result.listing.slug } : null,
+      replace: true, state: result.publication ?? null,
     })
   }
 
@@ -513,6 +521,9 @@ function AddListingPage() {
     <a href={'/listings/'+incomplete.slug+'/edit'} onClick={()=>setBypassGuard(true)}>Review photos and finish your draft</a>
   </div>
 
+  const sellingOptions = <ListingSaleMode sellerId={user?.id} quantity={form.quantity}
+    disabled={submitting || leaveModalSaving} selected={buyNow}
+    onChange={enabled => setBuyNowSeller(enabled ? user.id : null)} />
   const entering = guided && !flow.standalone && flow.lensStep !== 4
   return (
     <div className="listing-form-page">
@@ -529,13 +540,17 @@ function AddListingPage() {
       <ListingForm
         form={form}
         categories={categories}
+        sellingOptions={sellingOptions}
         renderGuided={guided ? sections => (
-          <ListingReview sections={sections} form={form} update={updateField}
+          <ListingReview sections={sections} sellingOptions={sellingOptions} form={form} update={updateField}
             files={pendingFiles} setFiles={setPendingFiles} busy={submitting || leaveModalSaving}
             error={formError} close={()=>navigate('/')} saveDraft={()=>handleSave('draft')}
             needsBrand={flow.needsBrand}
             previous={flow.standalone ? undefined : lensStep=>setFlow(f=>({...f,lensStep,brand:form.brand,lensModel:form.model,customBrand:false}))}
-            onSubmit={event=>{event.preventDefault();review.current.showModal()}} />
+            onSubmit={event=>{
+              event.preventDefault()
+              if (!buyNow || event.currentTarget.elements.saleConsent?.reportValidity()) review.current.showModal()
+            }} />
         ) : undefined}
         showDraftHints
         pendingFiles={pendingFiles}
@@ -550,7 +565,7 @@ function AddListingPage() {
         formSuccess={formSuccess}
         onSubmit={(event) => {
           event.preventDefault()
-          handleSave('active')
+          if (!buyNow || event.currentTarget.elements.saleConsent?.reportValidity()) handleSave('active')
         }}
       >
         <div className="listing-form__actions">
@@ -573,6 +588,7 @@ function AddListingPage() {
       </ListingForm>
       {guided && <dialog className="lens-modal" ref={review} aria-label="Review listing">
         <h2>{form.title}</h2>
+        <p>Selling options · {buyNow ? 'Buy Now + offers' : 'Offers only'}</p>
         {pendingFiles.map(x=><img key={x.id} src={x.previewUrl} alt="Listing"/>)}
         <p>{[form.brand,form.model,form.condition,form.rating].filter(Boolean).join(' · ')}</p>
         <p>{form.description}</p>

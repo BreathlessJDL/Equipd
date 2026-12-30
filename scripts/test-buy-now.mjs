@@ -48,6 +48,10 @@ const result=await build({
       import {StripeConnectOnboardingProvider} from '/src/hooks/useStripeConnectOnboarding.jsx'
       import MyListings from '/src/pages/MyListingsPage.jsx'
       import Share from '/src/components/WebsiteListingShare.jsx'
+      import '/src/components/lens/Lens.css'
+      import '/src/components/lens/ListingReview.css'
+      import ListingSaleMode from '/src/components/listing/ListingSaleMode.jsx'
+      import {publicationState} from '/src/lib/publishSellingMode.js'
       import StripeModal from '/src/components/settings/StripeOnboardingModal.jsx'
       import {BuyNow, BuyNowHub, HubPayoutPrompt, PublishedPayoutPrompt} from '/src/components/BuyNow.jsx'
       import '/src/components/ListingDetail.css'
@@ -55,6 +59,16 @@ const result=await build({
       const item={id:'listing',status:'active',quantity_total:1,title:'Test treadmill',price_pence:50000,collection_available:true,courier_available:false}
       window.items=[{...item,slug:'sample',seller_id:'seller',condition:'good',quantity_available:1,location:'Leeds',listing_images:window.images||[],primary_image_url:window.images?.[0]?.url},{...item,title:'Draft treadmill',slug:'draft',id:'draft',status:'draft',seller_id:'seller'}]
       const root=createRoot(document.getElementById('app'))
+      function SaleFixture({qty}) {
+        const [selected,setSelected]=React.useState(false)
+        return React.createElement('form',{className:'lens lens-review',style:{width:'100%',padding:'12px'}},
+          React.createElement(ListingSaleMode,{sellerId:'seller',quantity:qty,selected,onChange:setSelected}))
+      }
+      window.saleTest=(qty,ready)=>{
+        window.fake.from=()=>({select:()=>({eq:()=>({single:async()=>({data:{stripe_onboarding_complete:ready}})})})})
+        root.render(React.createElement(SaleFixture,{key:qty+':'+ready,qty}))
+      }
+      window.testPublication=enabled=>publicationState(window.items[0],enabled)
       window.renderSettings=(path,complete)=>{
         window.complete=complete
         root.render(React.createElement(MemoryRouter,{key:path+complete, initialEntries:[path]},
@@ -91,7 +105,32 @@ try{
       if(file.type==='chunk')await page.addScriptTag({content:file.code})
       else if(file.fileName.endsWith('.css'))await page.addStyleTag({content:file.source})
     }
-    await page.evaluate(()=>window.renderMode('list'))
+    await page.evaluate(()=>{document.querySelector('#app').className='';window.saleTest(1,false)})
+    await page.getByText(/Set up Stripe payouts/).waitFor()
+    assert(await page.locator('input[name=saleMode]').last().isDisabled())
+    await page.evaluate(()=>window.saleTest(2,true))
+    await page.getByText(/single items only/).waitFor()
+    assert(await page.locator('input[name=saleMode]').last().isDisabled())
+    await page.evaluate(()=>window.saleTest(1,true))
+    await page.getByText(/Buyers can order at/).waitFor()
+    assert(await page.locator('input[name=saleMode]').first().isChecked())
+    await page.locator('input[name=saleMode]').last().check()
+    assert.equal(await page.locator('form').evaluate(f=>f.checkValidity()),false)
+    await page.getByRole('checkbox').check()
+    assert(await page.locator('form').evaluate(f=>f.checkValidity()))
+    assert(await page.evaluate(()=>document.documentElement.scrollWidth<=innerWidth))
+    assert.deepEqual(await page.evaluate(()=>window.testPublication(false)),{publishedListing:'sample'})
+    assert.equal(await page.evaluate(()=>window.calls.length),0)
+    assert.deepEqual(await page.evaluate(()=>window.testPublication(true)),{publishedListing:'sample'})
+    assert.deepEqual(await page.evaluate(()=>window.calls.pop()),['set_buy_now',{p_listing:'listing',p_enable:true,p_price:50000}])
+    assert.deepEqual(await page.evaluate(async()=>{
+      const orig=window.fake.rpc
+      window.fake.rpc=async()=>{throw Error('offline')}
+      const state=await window.testPublication(true)
+      window.fake.rpc=orig
+      return state
+    }),{checkBuyNow:'sample'})
+    await page.evaluate(()=>{document.querySelector('#app').className='listing-summary__actions';window.renderMode('list')})
     await page.getByText('Buy Now options').waitFor()
     assert.equal(await page.locator('.bn-manage').count(),1)
     assert.equal(await page.evaluate(()=>window.calls.length),0)

@@ -14,7 +14,7 @@ import './ListingReview.css'
 const titles = {collection:'Buyer collection',seller_delivery:'Seller delivery',buyer_courier:'Buyer-arranged courier'}
 
 export default function ListingReview({form, files, setFiles, update, busy, previous, close, saveDraft,
-  onSubmit, error, sections, needsBrand}) {
+  onSubmit, error, sections, sellingOptions, needsBrand}) {
   const camera = useRef(null)
   const library = useRef(null)
   const picker = useRef(null)
@@ -99,6 +99,7 @@ export default function ListingReview({form, files, setFiles, update, busy, prev
           checked={form.deliveryOptions?.includes(value)??false} onChange={e=>toggle(value,e.target.checked)}/>{titles[value]}</label>)}
       </fieldset>
       {deliveryDetails}
+      {sellingOptions}
       </div>
       <div className="review-description">
       <label>Description<textarea {...field('description')} rows={3} placeholder="Mention wear, repairs and accessories"/></label>

@@ -1,3 +1,5 @@
+import ListingSaleMode from '../components/listing/ListingSaleMode'
+import { publicationState } from '../lib/publishSellingMode'
 import { useEffect, useState } from 'react'
 import { Link, useNavigate, useParams } from 'react-router-dom'
 import ListingForm from '../components/ListingForm'
@@ -41,6 +43,8 @@ function EditListingPage() {
   const { slug } = useParams()
   const { user } = useAuth()
   const [listing, setListing] = useState(null)
+  const [buyNowDraft, setBuyNowDraft] = useState(null)
+  const buyNow = listing?.status === 'draft' && listing.id === buyNowDraft && listing.quantity_total === 1
   const [form, setForm] = useState(null)
   const [categories, setCategories] = useState([])
   const [loading, setLoading] = useState(true)
@@ -268,12 +272,14 @@ function EditListingPage() {
       }
     }
 
+    const publication = redirect && listing.status === 'draft' && targetStatus === 'active'
+      ? await publicationState(data, buyNow) : null
     setListing(data)
 
     if (redirect) {
       setFormSuccess(successMessage)
       navigate(`/listings/${data.slug}`, {
-        replace: true, state: listing.status === 'draft' && targetStatus === 'active' ? { publishedListing: data.slug } : null,
+        replace: true, state: publication,
       })
       return { ok: true }
     }
@@ -412,10 +418,13 @@ function EditListingPage() {
         formError={formError}
         formSuccess={formSuccess}
         showQuantity={false}
+        sellingOptions={isDraft && <ListingSaleMode sellerId={user.id} quantity={listing.quantity_total}
+          disabled={submitting || uploadingImages} selected={buyNow}
+          onChange={enabled => setBuyNowDraft(enabled ? listing.id : null)} />}
         onSubmit={(event) => {
           event.preventDefault()
           if (isDraft) {
-            handlePublishDraft()
+            if (!buyNow || event.currentTarget.elements.saleConsent?.reportValidity()) handlePublishDraft()
             return
           }
           handleSaveChanges()
