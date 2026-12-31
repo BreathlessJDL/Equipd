@@ -153,8 +153,8 @@ function ShoppingMenu({ onClose, signedIn = false }) {
       </div>
       <h2>Get started</h2>
       <div className="shopping-menu__group">
-        {row('/buy-used-gym-equipment', 'Buying guide')}
-        {row('/sell-gym-equipment', 'Selling guide')}
+        {row('/buy-used-gym-equipment', 'Buying on Equipd')}
+        {row('/sell-gym-equipment', 'Selling on Equipd')}
       </div>
       {!signedIn && (
         <div className="shopping-menu__auth">
