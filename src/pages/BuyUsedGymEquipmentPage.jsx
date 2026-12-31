@@ -85,6 +85,7 @@ import {
   VALUATION_PATH,
 } from '../lib/buyUsedGymEquipmentPage.js'
 import './BuyUsedGymEquipmentPage.css'
+import '../components/marketing/MarketplaceHero.css'
 import './CommercialGymEquipmentPage.css'
 import '../components/ListingCard.css'
 
@@ -393,7 +394,7 @@ export default function BuyUsedGymEquipmentPage() {
       <JsonLd data={collectionSchema} />
       <FaqPageSchema schema={faqSchema} />
 
-      <header className="buy-page__hero shop-banner" aria-labelledby="buy-page-title">
+      <header className="buy-page__hero shop-banner marketplace-hero" aria-labelledby="buy-page-title">
         <div className="buy-page__visual-rail">
           <div className="buy-page__hero-grid">
             <div className="buy-page__hero-copy">
@@ -403,7 +404,10 @@ export default function BuyUsedGymEquipmentPage() {
               <h1 id="buy-page-title" className="buy-page__h1">
                 {BUY_USED_GYM_EQUIPMENT_H1}
               </h1>
-              <p className="buy-page__lead">{BUY_USED_GYM_EQUIPMENT_LEAD}</p>
+              <p className="buy-page__lead">
+                <span className="marketplace-hero__summary">{BUY_USED_GYM_EQUIPMENT_LEAD}</span>
+                <span className="marketplace-hero__brief">Compare prices and make an offer.</span>
+              </p>
               <div className="buy-page__actions">
                 <Link to={BUY_HERO_PRIMARY_CTA.to} className="buy-page__btn buy-page__btn--primary">
                   {BUY_HERO_PRIMARY_CTA.label}

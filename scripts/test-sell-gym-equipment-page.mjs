@@ -284,7 +284,7 @@ assert(!contentSource.includes('SELL_HERO_COLLAGE_PANELS'), 'collage panel expor
 assert(!contentSource.includes('hero-equipment'), 'old hero equipment paths removed from content')
 assert(!contentSource.includes('hero-selling-artwork'), 'opaque hero artwork paths removed')
 assert(SELL_GYM_EQUIPMENT_LEAD.includes('You do not need a valuation to list'), 'direct listing hero copy exported')
-assert(SELL_GYM_EQUIPMENT_H1 === 'With Equipd', 'visible hero H1')
+assert(SELL_GYM_EQUIPMENT_H1 === 'Sell your gym equipment', 'visible hero H1')
 assert(SELL_GYM_EQUIPMENT_META_DESCRIPTION.length >= 140 && SELL_GYM_EQUIPMENT_META_DESCRIPTION.length <= 165, 'meta description length')
 
 const cssSource = readFileSync(join(process.cwd(), 'src', 'pages', 'SellGymEquipmentPage.css'), 'utf8')
@@ -349,7 +349,7 @@ assert(
   'handwritten eyebrow styled for all hero widths',
 )
 assert(pageJsx.includes('sell-page__hero-eyebrow'), 'hero eyebrow present in markup')
-assert(pageJsx.includes('Sell it simply'), 'hero eyebrow copy')
+assert(pageJsx.includes('List on Equipd'), 'hero eyebrow copy')
 assert(/sell-page__hero-eyebrow" aria-hidden="true"/.test(pageJsx), 'eyebrow is decorative only')
 assert((pageJsx.match(/<h1/g) || []).length === 1, 'hero keeps a single H1')
 assert(pageJsx.includes('SELL_GYM_EQUIPMENT_H1'), 'hero H1 uses shared sell-page heading constant')

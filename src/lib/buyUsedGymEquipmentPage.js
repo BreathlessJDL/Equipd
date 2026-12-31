@@ -55,7 +55,7 @@ const BUY_USED_GYM_EQUIPMENT_WEBPAGE_SCHEMA_HEADLINE = BUY_USED_GYM_EQUIPMENT_H1
 export const BUY_USED_GYM_EQUIPMENT_EYEBROW = 'Find your next machine'
 
 export const BUY_USED_GYM_EQUIPMENT_LEAD =
-  'Browse used gym equipment for your home or gym across the UK. Compare asking prices, check collection or delivery with the seller and make an offer on Equipd.'
+  'Browse used gym equipment across the UK. Compare prices, check delivery options and make an offer directly to the seller.'
 
 export const BUY_HERO_PRIMARY_CTA = Object.freeze({
   to: BROWSE_PATH,

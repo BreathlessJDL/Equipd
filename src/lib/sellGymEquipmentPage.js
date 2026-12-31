@@ -30,13 +30,13 @@ export const SELL_GYM_EQUIPMENT_PAGE_TITLE =
 export const SELL_GYM_EQUIPMENT_META_DESCRIPTION =
   'Sell used home or commercial gym equipment on Equipd. Create a listing in minutes and reach serious buyers across the UK. Free valuation available if needed.'
 
-export const SELL_GYM_EQUIPMENT_H1 = 'With Equipd'
+export const SELL_GYM_EQUIPMENT_H1 = 'Sell your gym equipment'
 
 /** WebPage JSON-LD headline must match the visible hero H1. */
 const SELL_GYM_EQUIPMENT_WEBPAGE_SCHEMA_HEADLINE = SELL_GYM_EQUIPMENT_H1
 
 export const SELL_GYM_EQUIPMENT_LEAD =
-  'Sell used home or commercial gym equipment across the UK. Create a listing in minutes and reach serious fitness equipment buyers. You do not need a valuation to list. If you are unsure what price to ask, you can use our free equipment valuation tool first.'
+  'Reach buyers across the UK. Add photos, set your price and choose how to hand over your equipment. You do not need a valuation to list.'
 
 export const SELL_HERO_TRUST_ITEMS = Object.freeze([
   'Free to list',

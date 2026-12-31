@@ -1,0 +1,145 @@
+/* Shared Buy and Sell landing pages. The detailed marketplace illustration
+   is desktop-only. Phones use one photograph and a shorter introduction. */
+.buy-page.buy-page--marketplace-hub .shop-banner.marketplace-hero,
+.sell-page .marketplace-hero.sell-page__hero {
+  background: #fff8ef;
+  padding: 0;
+}
+.marketplace-hero .marketplace-hero__brief { display: none; }
+.marketplace-hero:is(.buy-page__hero,.sell-page__hero) :is(.buy-page__hero-eyebrow,.sell-page__hero-eyebrow) {
+  font: 700 clamp(23px, 2vw, 32px)/1.15 Caveat, cursive;
+  color: #bf440b;
+  letter-spacing: 0;
+  transform: none;
+  margin: 0;
+}
+:is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__h1,.sell-page__h1) {
+  font: 700 clamp(32px, 3.55vw, 58px)/1.12 var(--font-serif);
+  letter-spacing: -.045em;
+  text-wrap: balance;
+  margin: 10px 0 16px;
+  max-width: 18ch;
+  color: var(--color-navy);
+}
+.marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__actions,.sell-page__actions) {
+  display: flex;
+  flex-wrap: wrap;
+  gap: 12px;
+  margin: 22px 0 16px;
+}
+:is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__actions,.sell-page__actions) > * {
+  display: inline-flex;
+  align-items: center;
+  justify-content: center;
+  border-radius: 40px;
+  background: #c8480b;
+  color: white;
+  border: 1px solid transparent;
+  box-shadow: none;
+  padding: 0 21px;
+  min-height: 48px;
+  min-width: 0;
+  width: auto;
+  font-size: 15px;
+  font-weight: 650;
+}
+:is(.buy-page,.sell-page) .marketplace-hero :is(.buy-page__actions,.sell-page__actions) > :last-child:nth-child(2) {
+  color: #993809;
+  background: #fffcf8;
+  border-color: #e9b594;
+}
+.marketplace-hero :is(.buy-page__actions,.sell-page__actions) > :hover { filter: brightness(.94); }
+@media (min-width:768px) {
+  :is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__visual-rail,.sell-page__visual-rail) {
+    width: 86%;
+    max-width: 1360px;
+  }
+  :is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__hero-grid,.sell-page__hero-grid) {
+    display: grid;
+    grid-template-columns: 1fr 1.04fr;
+    align-items: center;
+    gap: 4%;
+    padding: 24px 0;
+  }
+  .buy-page.buy-page--marketplace-hub .marketplace-hero.shop-banner .buy-page__hero-copy,
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__hero-copy { padding: 10px 0; }
+  .buy-page.buy-page--marketplace-hub .marketplace-hero.shop-banner .buy-page__lead,
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__lead {
+    font-size: clamp(16px,1.22vw,19px);
+    line-height: 1.5;
+    color: #40546a;
+    margin: 0;
+    max-width: 46ch;
+    text-wrap: pretty;
+  }
+  .buy-page.buy-page--marketplace-hub .marketplace-hero.shop-banner .buy-page__hero-artwork-image,
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__hero-artwork-image {
+    max-height: clamp(310px,29vw,460px);
+    mix-blend-mode: multiply;
+  }
+  .marketplace-hero :is(.buy-page__trust,.sell-page__trust) { padding:0; border:none; margin:0; gap: 6px 16px; flex-wrap:wrap; }
+}
+@media (max-width: 767px) {
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__visual-rail { width:100%; }
+  .sell-page .marketplace-hero .sell-page__hero-grid { display:block; padding:0; }
+  .buy-page .marketplace-hero.shop-banner .buy-page__hero-copy,
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__hero-copy {
+    display: grid;
+    width: 100%;
+    max-width: 560px;
+    grid-template-columns: minmax(0,1fr) 40%;
+    grid-template-rows: 1fr auto 1fr auto;
+    padding: 20px 4.5%;
+    margin: auto;
+    gap: 8px 12px;
+    text-align:left;
+    align-items:center;
+  }
+  .marketplace-hero :is(.sell-page__trust,.buy-page__trust,.marketplace-hero__summary) { display:none; }
+  .marketplace-hero .marketplace-hero__brief {display:block;text-wrap:balance;}
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__hero-copy::after,
+  .buy-page .marketplace-hero.shop-banner .buy-page__hero-copy::after {
+    content:'';
+    grid-area:1/2/4/3;
+    width:100%;
+    aspect-ratio: .82;
+    border-radius: 15px;
+    background: url('/design-reference/mobile-buy-02.png') 93.5% center / 269% auto no-repeat;
+  }
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__hero-copy::after {
+    background-image: url('/design-reference/mobile-sell-02.png');
+    background-position: 93.5% 53%;
+  }
+  :is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__hero-eyebrow,.sell-page__hero-eyebrow) {
+    font-size: clamp(18px,5.3vw,25px);
+    align-self: end;
+  }
+  :is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__h1,.sell-page__h1) {
+    font-size: clamp(22px,6.65vw,35px);
+    margin:0;
+    line-height:1.08;
+  }
+  .buy-page .marketplace-hero.shop-banner .buy-page__lead,
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__lead {
+    display:block;
+    align-self:start;
+    font-size:clamp(13px,3.65vw,16px);
+    color:#40546a;
+    margin:0;
+    line-height:1.4;
+  }
+  .buy-page .marketplace-hero.shop-banner .buy-page__actions,
+  .sell-page .marketplace-hero.sell-page__hero .sell-page__actions {
+    grid-column:1/-1;
+    display:grid;
+    grid-template-columns: repeat(2,minmax(0,1fr));
+    gap:9px;
+    margin:10px 0 0;
+    width:100%;
+  }
+  :is(.buy-page,.sell-page) .marketplace-hero:is(.shop-banner,.sell-page__hero) :is(.buy-page__actions,.sell-page__actions) > * {
+    padding:0 3px;
+    font-size:clamp(12px,3.4vw,15px);
+    min-height:46px;
+  }
+}

@@ -31,6 +31,7 @@ import {
   VALUATION_PATH,
 } from '../lib/sellGymEquipmentPage.js'
 import './SellGymEquipmentPage.css'
+import '../components/marketing/MarketplaceHero.css'
 
 function TrustLine() {
   return (
@@ -297,26 +298,29 @@ export default function SellGymEquipmentPage() {
       <WebPageSchema schema={webPageSchema} />
       <FaqPageSchema schema={faqSchema} />
 
-      <section className="sell-page__hero" aria-labelledby="sell-page-title">
+      <section className="sell-page__hero marketplace-hero" aria-labelledby="sell-page-title">
         <div className="sell-page__visual-rail">
           <div className="sell-page__hero-grid">
             <div className="sell-page__hero-copy">
               <span className="sell-page__hero-eyebrow" aria-hidden="true">
-                Sell it simply
+                List on Equipd
               </span>
               <h1 id="sell-page-title" className="sell-page__h1">
                 {SELL_GYM_EQUIPMENT_H1}
               </h1>
-              <p className="sell-page__lead">{SELL_GYM_EQUIPMENT_LEAD}</p>
+              <p className="sell-page__lead">
+                <span className="marketplace-hero__summary">{SELL_GYM_EQUIPMENT_LEAD}</span>
+                <span className="marketplace-hero__brief">List for free and reach buyers across the UK.</span>
+              </p>
               <div className="sell-page__actions">
                 <ProtectedLink
                   to={CREATE_LISTING_PATH}
                   className="sell-page__btn sell-page__btn--primary"
                 >
-                  Create a Listing Now
+                  Create a listing
                 </ProtectedLink>
                 <Link to={VALUATION_PATH} className="sell-page__btn sell-page__btn--secondary">
-                  Get a Free Valuation
+                  Get a free valuation
                 </Link>
               </div>
               <TrustLine />
