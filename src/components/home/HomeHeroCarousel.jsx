@@ -160,7 +160,16 @@ function DesktopCampaign({slide, priority}) {
         <Link to={banner.href}>{banner.mobileLabel || banner.label}</Link>
       </div>
       <div className="desktop-campaign__art">
-        <img className="home-hero__image" src={'/design-reference/desktop-' + slide.id + '.webp'} width={banner.width} height={banner.height} alt="" fetchPriority={priority ? 'high' : 'low'} />
+        <div className="desktop-campaign__print">
+          <img
+            className="home-hero__image"
+            src={'/design-reference/desktop-' + slide.id + '.webp'}
+            width={banner.width}
+            height={banner.height}
+            alt=""
+            fetchPriority={priority ? 'high' : 'low'}
+          />
+        </div>
       </div>
     </div>
   )

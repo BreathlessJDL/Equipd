@@ -234,29 +234,121 @@
 .home-hero-carousel__dot::before {content:"";width:8px;height:8px;border-radius:50%;box-shadow:inset 0 0 0 1px #66768a}
 .home-hero-carousel__dot[aria-selected=true]::before {background:#ea5915;box-shadow:none}
 @media(min-width:768px){
-  .home-hero-carousel__stage {height:clamp(300px,24vw,390px);aspect-ratio:auto}
+  .home-hero-carousel__stage { height: clamp(300px,24vw,390px); aspect-ratio: auto; }
+  .home-hero-carousel .home-hero-carousel__dots {
+    left: calc(max(9%, (100% - 1380px) / 2) - 12px);
+    transform: none;
+    bottom: 4px;
+  }
 }
-.desktop-campaign{display:flex;align-items:center;justify-content:space-between;padding:0 14%;height:100%;background:#fff8ef;color:#10243b}
-.desktop-campaign span{font:700 clamp(24px,2vw,32px) Caveat,cursive;color:#bf440b}
-.desktop-campaign h2{font:700 clamp(30px,3.3vw,56px)/1.2 "Libre Baskerville",Georgia,serif;letter-spacing:-.045em;margin:6px 0}
-.desktop-campaign p{font-size:clamp(16px,1.35vw,21px);margin:0 0 20px}
-.desktop-campaign a{display:inline-flex;border-radius:30px;padding:13px 25px;color:white;background:#c8480b;text-decoration:none;font-weight:650}
-.desktop-campaign a:hover{background:#a43a0a}
-.desktop-campaign {position:relative;overflow:hidden;padding-inline:12%;isolation:isolate;}
-.desktop-campaign>div:first-child {max-width:51%;}
-.desktop-campaign__art {position:absolute;inset:0 0 0 auto;width:54%;overflow:hidden;z-index:-1;mask-image:linear-gradient(to right,transparent,#000 36%);}
-.desktop-campaign__art img {position:absolute;right:0;top:0;height:100%;width:100%;object-fit:cover;object-position:right;max-width:none;}
-.desktop-campaign--valuation .desktop-campaign__art,.desktop-campaign--coat-rack .desktop-campaign__art {width:48%;}
-.desktop-campaign--valuation .desktop-campaign__art img {object-position:88% center;}
-.desktop-campaign--coat-rack .desktop-campaign__art img {object-position:91% center;}
-.desktop-campaign--cardio .desktop-campaign__art {width:42%;}
-@media(min-width:1550px) {
- .desktop-campaign__art {max-width:960px}
- .desktop-campaign--cardio .desktop-campaign__art {max-width:720px;}
+.desktop-campaign {
+  display: grid;
+  grid-template-columns: 44% 56%;
+  align-items: center;
+  padding-inline: max(9%, (100% - 1380px) / 2);
+  height: 100%;
+  background: #fff9ef;
+  color: #10243b;
 }
-@media(min-width:768px) and (max-width:1200px) {
- .desktop-campaign--valuation .desktop-campaign__art img {object-fit:fill;width:287%;height:auto;right:-51%;top:50%;transform:translateY(-50%);}
- .desktop-campaign--valuation .desktop-campaign__art {mask-image:linear-gradient(to right,transparent,#000 16%);}
+
+.desktop-campaign span { font: 700 clamp(24px, 2.1vw, 34px)/1.1 Caveat, cursive; color: #bf440b; }
+.desktop-campaign h2 {
+  font: 700 clamp(28px, 3.5vw, 58px)/1.14 var(--font-serif);
+  letter-spacing: -.05em;
+  margin: 6px 0;
 }
-.desktop-campaign--cardio .desktop-campaign__art {width:min(38%,640px);}
-.desktop-campaign--valuation .desktop-campaign__art {max-width:860px;}
+.desktop-campaign p { font-size: clamp(16px, 1.35vw, 22px); margin: 0 0 20px; }
+.desktop-campaign a {
+  display: inline-flex;
+  border-radius: 30px;
+  padding: 13px 25px;
+  color: white;
+  background: #c8480b;
+  text-decoration: none;
+  font-weight: 650;
+}
+.desktop-campaign a:hover { background: #a43a0a; }
+
+/* Design 10. Each supporting photo is one quadrant of the equipment sheet.
+   The small inset avoids sampling pixels from a neighbouring photograph. */
+.desktop-campaign__art {
+  position: relative;
+  isolation: isolate;
+  width: 100%;
+  max-width: 706px;
+  aspect-ratio: 2.1;
+  justify-self: center;
+}
+.desktop-campaign__print,
+.desktop-campaign__art::before,
+.desktop-campaign__art::after {
+  position: absolute;
+  overflow: hidden;
+  border: clamp(4px, .5vw, 8px) solid white;
+  border-radius: clamp(8px, .9vw, 15px);
+  box-shadow: 0 12px 32px #48280924, 0 2px 5px #40250514;
+}
+.desktop-campaign__print {
+  inset: 0 22%;
+  transform: rotate(-1deg);
+  background: #fff9ef;
+}
+.desktop-campaign__art::before,
+.desktop-campaign__art::after {
+  content: '';
+  z-index: -1;
+  top: 12%;
+  height: 76%;
+  aspect-ratio: .86;
+  background: url('/homepage/equipment-prints.webp') no-repeat;
+  background-size: auto 203%;
+}
+.desktop-campaign__art::before {
+  left: 2%;
+  transform: rotate(-10deg);
+  background-position: var(--left-print, 2% 1%);
+}
+.desktop-campaign__art::after {
+  right: 2%;
+  transform: rotate(9deg);
+  background-position: var(--right-print, 98% 1%);
+}
+.desktop-campaign--coat-rack {
+  --left-print: 88% 99%;
+  --right-print: 12% 99%;
+  --subject: 74%;
+}
+.desktop-campaign--cardio {
+  --left-print: 12% 99%;
+  --subject: 71.5%;
+}
+.desktop-campaign--cardio .desktop-campaign__art::before {
+  /* Keep the flywheel on the visible edge of the left print. */
+  transform: rotate(-10deg) scaleX(-1);
+}
+/* Preserve the original equipment artwork and keep the old baked-in copy out of frame. */
+.desktop-campaign__print img.home-hero__image {
+  position: relative;
+  width: auto;
+  max-width: none;
+  height: 100%;
+  left: 50%;
+  transform: translateX(calc(-1 * var(--subject, 84%)));
+}
+.desktop-campaign--valuation { --subject: 67.5%; }
+.desktop-campaign--valuation .desktop-campaign__art { aspect-ratio: 2.32; }
+.desktop-campaign--valuation .desktop-campaign__print { inset: 0 34% 0 0; transform: none; }
+.desktop-campaign--valuation .desktop-campaign__print img.home-hero__image {
+  height: 124%;
+  top: -12%;
+}
+.desktop-campaign--valuation .desktop-campaign__art::before { content: none; }
+.desktop-campaign--valuation .desktop-campaign__art::after {
+  right: 1%;
+  top: 7%;
+  height: 86%;
+  aspect-ratio: 1.08;
+  background: url('/homepage/skillmill.jpg') right center / auto 91% no-repeat,
+    linear-gradient(155deg, #fffaf2, #f1dfc8);
+  background-blend-mode: multiply;
+}
