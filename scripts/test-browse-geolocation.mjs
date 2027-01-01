@@ -118,7 +118,7 @@ const filterSource = readFileSync('src/components/browse/BrowseDistanceFilter.js
 assert.match(filterSource, /type="range"/, 'distance filter uses a compact radius slider')
 assert.match(filterSource, /BROWSE_RADIUS_SLIDER_STEP/, 'slider uses 5-mile increments')
 assert.match(filterSource, /Use my current location/, 'distance filter offers explicit current location')
-assert.match(filterSource, /Enter a town or postcode/, 'distance filter offers manual town entry')
+assert.match(filterSource, /Enter a city or postcode/, 'distance filter offers manual city entry')
 assert.match(filterSource, /Change location/, 'selected location can be changed')
 assert.match(
   filterSource,

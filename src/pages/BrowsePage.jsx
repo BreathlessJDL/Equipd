@@ -26,6 +26,37 @@ import {
 } from '../lib/browsePageSeo'
 import { trackEquipmentSearch } from '../lib/buyerConversionAnalytics'
 import { fetchCategories } from '../lib/listings'
+import './BrowsePage.css'
+
+const shortcuts = [
+  ['All equipment'],
+  ['Treadmills', 'treadmill'],
+  ['Bikes', 'upright-bikes', 'spin-bikes', 'recumbent-bikes', 'assault-bike', 'upper-body-bikes'],
+  ['Rowers', 'rowers'],
+  ['Crosstrainers', 'crosstrainers'],
+  ['Multi-gyms', 'multi-gyms'],
+  ['Dumbbells', 'dumbbells'],
+  ['Benches', 'bench'],
+]
+
+function CategoryShortcuts({ categories, browse }) {
+  return (
+    <div className="market-shortcuts" role="group" aria-label="Quick equipment filters">
+      {shortcuts.map(([label, ...slugs]) => {
+        const ids = categories.filter(({ slug }) => slugs.includes(slug)).map(({ id }) => id)
+        if (slugs.length && !ids.length) return null
+        const selected = ids.length === browse.categoryIds.length &&
+          ids.every(id => browse.categoryIds.includes(id))
+        return (
+          <button key={label} type="button" aria-pressed={selected}
+            onClick={() => browse.setCategoryIds(ids)}>
+            {label}
+          </button>
+        )
+      })}
+    </div>
+  )
+}
 
 function BrowsePage() {
   usePageMeta({
@@ -144,75 +175,81 @@ function BrowsePage() {
 
   return (
     <MarketplaceBrowseShell>
-      <section className="listing-browse">
+      <section className="listing-browse market-browse">
         <div className="listing-browse__shell">
-          <h1 className="visually-hidden">Browse gym equipment</h1>
-
           {showDirectory && (
             <div id="locations" ref={directoryRef} tabIndex={-1} aria-label="Location directory">
               <HomeDiscoverySection directory />
             </div>
           )}
 
-          <ListingBrowseFilters
-            activeChips={browse.activeChips}
-            resultCount={loading || error ? null : listings.length + (hasMore ? "+" : "")}
-            idPrefix="browse"
-            categories={categories}
-            categoryId={browse.categoryId}
-            categoryIds={browse.categoryIds}
-            onCategoryChange={browse.setCategoryId}
-            onToggleCategoryId={browse.toggleCategoryId}
-            onClearCategories={browse.clearCategories}
-            condition={browse.condition}
-            conditions={browse.conditions}
-            onConditionChange={browse.setCondition}
-            onToggleCondition={browse.toggleCondition}
-            onClearConditions={browse.clearConditions}
-            brand={browse.brand}
-            brands={browse.brands}
-            onBrandChange={browse.setBrand}
-            onToggleBrand={browse.toggleBrand}
-            onClearBrands={browse.clearBrands}
-            sort={browse.sort}
-            onSortChange={browse.handleSortChange}
-            minPrice={browse.minPrice}
-            onMinPriceChange={browse.setMinPrice}
-            maxPrice={browse.maxPrice}
-            onMaxPriceChange={browse.setMaxPrice}
-            panelFilterCount={browse.panelFilterCount}
-            sortNotice={browse.sortNotice}
-            onApply={requestBrowseScroll}
-            onReset={browse.resetFilters}
-            {...getBrowseDistanceFilterProps(browse)}
-          />
-
-          <BrowseActiveFilterChips
-            chips={browse.activeChips}
-            onRemove={handleRemoveFilterChip}
-            onReset={browse.resetFilters}
-            showReset
-          />
-
-          <div ref={resultsRef} onClickCapture={rememberListing}>
-            <ListingBrowseResults
-              loading={loading}
-              loadingMore={loadingMore}
-              hasMore={hasMore}
-              onLoadMore={loadMore}
-              error={error}
-              listings={listings}
-              hasFilters={browse.hasFilters}
-              emptyMessage="No active listings yet. Check back soon or list your own equipment."
-              emptyFilteredMessage={getBrowseFilterEmptyMessage(browse.committedFilters)}
-              variant="home"
-              searchTerm={browse.search}
-              brand={browse.brands?.[0] || browse.brand || ''}
-              locationLabel={browse.locationSearch || ''}
-              onClearFilters={browse.resetFilters}
-              itemListId="browse"
-              itemListName="Browse listings"
+          <div className="market-layout" id="browse-filters-anchor">
+            <h1>Browse equipment</h1>
+            <CategoryShortcuts categories={categories} browse={browse} />
+            <ListingBrowseFilters
+              rating={browse.rating}
+              onRatingChange={browse.setRating}
+              activeChips={browse.activeChips}
+              idPrefix="browse"
+              categories={categories}
+              categoryId={browse.categoryId}
+              categoryIds={browse.categoryIds}
+              onCategoryChange={browse.setCategoryId}
+              onToggleCategoryId={browse.toggleCategoryId}
+              onClearCategories={browse.clearCategories}
+              condition={browse.condition}
+              conditions={browse.conditions}
+              onConditionChange={browse.setCondition}
+              onToggleCondition={browse.toggleCondition}
+              onClearConditions={browse.clearConditions}
+              brand={browse.brand}
+              brands={browse.brands}
+              onBrandChange={browse.setBrand}
+              onToggleBrand={browse.toggleBrand}
+              onClearBrands={browse.clearBrands}
+              sort={browse.sort}
+              onSortChange={browse.handleSortChange}
+              minPrice={browse.minPrice}
+              onMinPriceChange={browse.setMinPrice}
+              maxPrice={browse.maxPrice}
+              onMaxPriceChange={browse.setMaxPrice}
+              panelFilterCount={browse.panelFilterCount}
+              sortNotice={browse.sortNotice}
+              onApply={requestBrowseScroll}
+              onReset={browse.resetFilters}
+              {...getBrowseDistanceFilterProps(browse)}
             />
+
+            <div className="market-results">
+              <BrowseActiveFilterChips
+                chips={browse.activeChips}
+                onRemove={handleRemoveFilterChip}
+                onReset={browse.resetFilters}
+                showReset
+              />
+
+              <div ref={resultsRef} onClickCapture={rememberListing}>
+                <ListingBrowseResults
+                  loading={loading}
+                  loadingMore={loadingMore}
+                  hasMore={hasMore}
+                  onLoadMore={loadMore}
+                  error={error}
+                  listings={listings}
+                  hasFilters={browse.hasFilters}
+                  emptyMessage="No active listings yet. Check back soon or list your own equipment."
+                  emptyFilteredMessage={getBrowseFilterEmptyMessage(browse.committedFilters)}
+                  showSectionHeader={false}
+                  variant="home"
+                  searchTerm={browse.search}
+                  brand={browse.brands?.[0] || browse.brand || ''}
+                  locationLabel={browse.locationSearch || ''}
+                  onClearFilters={browse.resetFilters}
+                  itemListId="browse"
+                  itemListName="Browse listings"
+                />
+              </div>
+            </div>
           </div>
 
           <div className="listing-browse__directory">

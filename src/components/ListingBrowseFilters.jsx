@@ -6,9 +6,31 @@ import BrowseDistanceFilter from './browse/BrowseDistanceFilter'
 import BrowseLocationPrompt from './browse/BrowseLocationPrompt'
 import { LISTING_CONDITIONS } from '../lib/constants'
 import { BROWSE_RADIUS_UK_WIDE, getBrowseRadiusLabel, isBrowseRadiusSearchActive, parseBrowseRadiusMiles } from '../lib/listingDistance'
-import { buildBrandSelectOptions, buildCategoryFilterOptions } from '../lib/listingOptions'
+import { LISTING_RATING_OPTIONS, buildBrandSelectOptions, buildCategoryFilterOptions } from '../lib/listingOptions'
 import { BROWSE_SORT_OPTIONS } from '../lib/listingSort'
 import { shouldDismissBrowseFilterOnOutsidePointer } from '../lib/browseFilters'
+
+function FilterIcon() {
+  return (
+    <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
+      <path d="M2 5h4m4 0h8M2 15h8m4 0h4" />
+      <circle cx="8" cy="5" r="2" /><circle cx="12" cy="15" r="2" />
+    </svg>
+  )
+}
+
+function SidebarOptions({ options, selected, onToggle }) {
+  return (
+    <div className="market-options">
+      {options.map(({ label, value }) => (
+        <label key={value}>
+          <input type="checkbox" checked={selected.includes(value)} onChange={() => onToggle(value)} />
+          {label}
+        </label>
+      ))}
+    </div>
+  )
+}
 
 function FilterOptionList({
   options,
@@ -166,7 +188,7 @@ function FilterPill({
 }
 
 function ListingBrowseFilters({
-  activeChips, resultCount,
+  activeChips, resultCount, rating, onRatingChange,
   categories,
   categoryId,
   categoryIds = [],
@@ -435,6 +457,66 @@ function ListingBrowseFilters({
     )
   }
 
+  function renderMarketplaceFilters() {
+    return (
+      <>
+        <div className="market-location">
+          <FilterPill
+            id={rootId + '-distance'}
+            label={hasRadiusFilter ? distanceLabel : locationSearch || 'City or postcode'}
+            active={hasRadiusFilter || hasLocationFilter}
+            open={openMenu === 'distance'}
+            onToggle={() => toggleMenu('distance')}
+            align="right"
+            menuMinWidth={280}
+          >
+            {renderDistanceMenu()}
+          </FilterPill>
+        </div>
+        <aside className="market-sidebar" aria-label="Listing filters">
+          <h2>Filters <FilterIcon /></h2>
+          <details open>
+            <summary>Equipment type</summary>
+            <SidebarOptions options={categoryMenuOptions.slice(1)} selected={categoryIds} onToggle={onToggleCategoryId} />
+          </details>
+          <details open>
+            <summary>Price</summary>
+            {renderPriceMenu()}
+          </details>
+          <details open>
+            <summary>Condition</summary>
+            <SidebarOptions options={LISTING_CONDITIONS} selected={conditions} onToggle={onToggleCondition} />
+          </details>
+          <details open>
+            <summary>Brand</summary>
+            <SidebarOptions options={brandMenuOptions.slice(1)} selected={brands} onToggle={onToggleBrand} />
+          </details>
+        </aside>
+        <div className="market-toolbar">
+          <button type="button" className="market-mobile" aria-haspopup="dialog"
+            onClick={() => { setStartScreen(null); setMobileOpen(true); closeMenus() }}>
+            <FilterIcon /> Filters{panelFilterCount > 0 ? ' (' + panelFilterCount + ')' : ''}
+          </button>
+          <select className="market-use" aria-label="Equipment use" value={rating}
+            onChange={event => onRatingChange(event.target.value)}>
+            <option value="">All uses</option>
+            {LISTING_RATING_OPTIONS.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+          <select aria-label="Sort listings" value={sort} onChange={event => {
+            onSortChange(event.target.value)
+            handleApplyFilters()
+          }}>
+            {sortOptions.map(({ value, label }) => (
+              <option key={value} value={value}>{label}</option>
+            ))}
+          </select>
+        </div>
+      </>
+    )
+  }
+
   function renderDesktopBar() {
     return (
       <div className="listing-browse__filter-bar listing-browse__filter-bar--desktop">
@@ -517,16 +599,10 @@ function ListingBrowseFilters({
               setMobileOpen(true)
               setOpenMenu(null)
             }}>
-            {label === 'Filters' && <svg viewBox="0 0 20 20" width="16" height="16" fill="none" stroke="currentColor" strokeWidth="1.4" aria-hidden="true">
-              <path d="M2 5h4m4 0h8M2 15h8m4 0h4"/><circle cx="8" cy="5" r="2"/><circle cx="12" cy="15" r="2"/>
-            </svg>}
+            {label === 'Filters' && <FilterIcon />}
             {label}{label === 'Filters' && panelFilterCount > 0 ? ' (' + panelFilterCount + ')' : ''}
           </button>
         ))}
-        {idPrefix === 'browse' && <div className="browse-mobile-heading">
-          <h2>Available equipment</h2>
-          <button type="button" onClick={() => { setStartScreen('sort'); setMobileOpen(true) }}>{selectedSort.label}</button>
-        </div>}
       </div>
     )
   }
@@ -579,11 +655,12 @@ function ListingBrowseFilters({
   return (
     <div
       ref={rootRef}
-      id="browse-filters-anchor"
+      id={idPrefix === 'browse' ? undefined : 'browse-filters-anchor'}
       className="listing-browse__filters"
     >
-      {renderDesktopBar()}
-      {renderMobileBar()}
+      {idPrefix === 'browse' ? renderMarketplaceFilters() : (
+        <>{renderDesktopBar()}{renderMobileBar()}</>
+      )}
       {renderMobileDrawer()}
       <BrowseLocationPrompt
         open={locationPromptOpen}
